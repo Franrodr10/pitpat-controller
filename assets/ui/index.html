@@ -260,7 +260,7 @@ play(){
   else h+=`<button class="btn ${d.canUseAccessibility?"ghost":""}" data-do="native" data-m="startCapture">${d.canUseAccessibility?"Mejor compartir pantalla cada vez":"Compartir pantalla y jugar"}</button>`;
   h+=`</div>`;
   if(has)h+=`<h2>Mazo de la próxima partida</h2><div class="card"><select id="active" style="max-width:none;width:100%"><option value="">Reconocerlo solo</option>${k.decks.filter(x=>!x.partial).map(x=>`<option value="${x.id}"${x.active?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="soft small" style="margin-top:10px">Lee el nombre del mazo que eliges en Hearthstone y lo compara con tu mano. Si no lo tenías, lo guarda solo.</p></div>`;
-  h+=`<h2>Qué estoy leyendo</h2><div class="card">${l.frames?`<p class="small soft num">${plural(l.frames,"captura","capturas")} · ${l.readMillis} ms la última</p>`:""}<p class="lines">${l.lines.length?l.lines.map(esc).join("<br>"):"Nada todavía. Aquí aparece el texto que reconoce en la pantalla del juego."}</p></div>`;
+  h+=`<h2>Qué estoy leyendo</h2><div class="card">${l.frames?`<p class="small soft num">${plural(l.frames,"captura","capturas")} · ${l.readMillis} ms la última</p>`:""}${l.picturesWanted?`<p class="small soft num">Dibujos del mazo: ${l.pictures} de ${l.picturesWanted} listos${l.lookMillis?` · ${l.lookMillis} ms en buscarlos`:""}</p>`:""}<p class="lines">${l.lines.length?l.lines.map(esc).join("<br>"):"Nada todavía. Aquí aparece el texto que reconoce en la pantalla del juego."}</p></div>`;
   return h;
 },
 decks(){

@@ -50,6 +50,25 @@ object ScreenRegions {
     fun isResult(l: OcrLine): Boolean = l.centerX in 0.25f..0.75f && l.centerY in 0.2f..0.92f && l.height >= 0.028f
 }
 
+/** Una carta reconocida por su dibujo. Sin [sure], se parece pero no lo bastante: sirve para no darla por ida. */
+class ArtSeen(val dbfId: Int, val sure: Boolean)
+
+/**
+ * Lo que se ve sin leer texto: qué cartas del mazo asoman en la mano, están en la mesa propia o se enseñan ampliadas al robarlas.
+ * Solo dice algo de las cartas [searched]; las demás, aunque estén, no salen.
+ */
+class ArtLook(
+    val timestamp: Long,
+    val searched: Set<Int>,
+    val hand: List<ArtSeen>,
+    val board: List<Int> = emptyList(),
+    val popup: List<Int> = emptyList(),
+    /** La mano está desplegada y tapa parte de la mesa. */
+    val open: Boolean = false,
+    /** Los de la mesa más los que se parecen sin llegar: medio tapados por una animación, no muertos. */
+    val boardMaybe: List<Int> = board,
+)
+
 /**
  * Turns OCR frames of the Hearthstone screen into [GameEvent]s: game start (versus screen or
  * mulligan), classes (name plates, left = opponent), starting hand, drawn cards (enlarged on the
@@ -63,9 +82,13 @@ class VisionGameTracker(
     private val index: CardNameIndex,
     private val contextProvider: () -> Set<Int> = { emptySet() },
     private val opponentRepeatMillis: Long = 2_500,
-    private val popupRepeatMillis: Long = 4_000,
+    private val popupGapMillis: Long = 1_600,
     private val idleTimeoutMillis: Long = 4 * 60_000,
     private val minGameMillis: Long = 90_000,
+    /** Cartas que se lanzan o invocan solas al robarlas: se enseñan, pero nunca llegan a la mano. */
+    private val fleeting: Set<Int> = emptySet(),
+    /** Cuántas cartas de la mano devuelve al mazo esta al jugarla (0, todas), o nulo si ninguna. */
+    private val returnsHand: (Int) -> Int? = { null },
 ) {
     enum class Phase { IDLE, MULLIGAN, PLAYING, ENDED }
 
@@ -90,6 +113,9 @@ class VisionGameTracker(
         private set
     private var inspectKey: String? = null
     private var inspectFrames = 0
+
+    /** Cartas que debería haber en la mano según lo contado. */
+    val expectedInHand: Int get() = if (phase == Phase.PLAYING) game.drawn.keys.sumOf { inHand(it).coerceAtLeast(0) } else 0
 
     /** De quién es el turno; nulo si aún no se ha leído. */
     val ownTurn: Boolean? get() = game.turnState
@@ -161,7 +187,36 @@ class VisionGameTracker(
         val drawn = HashMap<String, Int>()
         val played = HashMap<String, Int>()
         val handMisses = HashMap<String, Pair<Int, Long>>()
-        val popupLastSeen = HashMap<String, Long>()
+
+        /** La carta que se enseña ampliada a la derecha: cuándo se empezó a ver, cuándo se vio por última vez y si ya se ha contado. */
+        val popups = HashMap<String, Popup>()
+
+        // Lo que dicen los dibujos
+        /** Capturas en las que se ha reconocido cada carta en la mano. */
+        val artSeen = HashMap<String, Int>()
+        val rising = HashMap<String, Pair<Int, Int>>()
+        val missing = HashMap<String, Pair<Int, Long>>()
+        /** Cuándo se dio por salida de la mano, y en qué turno. */
+        val leftAt = HashMap<String, Pair<Long, Int>>()
+        val board = HashMap<String, BoardCount>()
+        /** Marcadas a mano en la ventana: si luego se ven, ya están contadas. */
+        val credit = HashMap<String, Long>()
+        /** Contadas al verlas ampliadas y aún no vistas en la mano: capturas sin verlas. */
+        val unseen = HashMap<String, Pair<Int, Long>>()
+        /** Dadas por quemadas, y las que se sabe que su dibujo no sirve. */
+        val dismissed = HashSet<String>()
+        val blind = HashSet<String>()
+        /** Con la mano llena, una copia de más que se enseña y no llega se ha quemado. */
+        val burning = HashMap<String, Long>()
+        var openingLooks = 0
+        var openingSince = 0L
+        val openingMost = HashMap<String, Int>()
+        var openingChecked = false
+        var lastLook = 0L
+        var shuffleBack = 0
+        /** Dadas por devueltas al mazo al faltar de la mano. */
+        val sentBack = HashSet<String>()
+        var shuffleBackUntil = 0L
         /** Cuándo se vio llegar ampliada, recién robada. */
         val flewAt = HashMap<String, Long>()
         var turnAt = 0L
@@ -181,6 +236,27 @@ class VisionGameTracker(
         val theirs = HeroHealth()
     }
 
+    private class Popup(var since: Long, var last: Long) {
+        var sightings = 1
+        var counted = false
+    }
+
+    /** Copias de una carta en la mesa propia y cuándo cambió su número. */
+    private class BoardCount {
+        var count = 0
+        var looks = 0
+        var since = 0L
+        var last = 0L
+        var roseAt = 0L
+        var fellAt = 0L
+        var pending = 0
+        var pendingLooks = 0
+        /** Han dejado la mesa y falta confirmar que no han vuelto a la mano. */
+        var dead = 0
+        /** Esta tanda ya se ha descontado del mazo. */
+        var counted = false
+    }
+
     /** Vida de un héroe. El sitio del número se aprende al principio, cuando los dos tienen 30 o más. */
     private class HeroHealth {
         var x = -1f
@@ -198,6 +274,8 @@ class VisionGameTracker(
     }
 
     private var game = Game(0)
+    private var buttonAt = 0L
+    private var playingSince = 0L
 
     fun onFrame(frame: OcrFrame): List<GameEvent> {
         aspect = frame.aspect
@@ -401,7 +479,7 @@ class VisionGameTracker(
             if (line.continuesText(texts)) continue
             // Hero name above the class on the versus screen ("Broxigar" is also a card)
             if (labels.any { isDirectlyAbove(line, it) }) continue
-            val match = index.match(line.text, preferred) ?: continue
+            val match = index.match(line.text, preferred)?.takeIf { m -> m.dbfIds.any { it !in index.tokens || it in preferred } } ?: continue
             val key = match.dbfIds.minOrNull()?.toString() ?: continue
             ids[key] = match.dbfIds
             cards += CardLine(key, match.key, line, match.score >= 0.9 || match.dbfIds.any { it in preferred })
@@ -499,6 +577,7 @@ class VisionGameTracker(
         if (done) {
             finishMulligan(events)
             phase = Phase.PLAYING
+            playingSince = now
             onPlayingFrame(f, now, events)
         }
     }
@@ -556,6 +635,7 @@ class VisionGameTracker(
             game.turnOrderKnown = true
             events += GameEvent.TurnOrderDetected(friendlyWentFirst = false)
         }
+        if (f.turn != null) buttonAt = now
         f.turn?.let { handleTurn(it, f.yourTurnBanner, now, events) }
         readChoice(f, now)
         if (f.choice) f.cards.forEach { if (!ScreenRegions.isHand(it.line)) game.lastChoice[it.key] = now }
@@ -643,52 +723,362 @@ class VisionGameTracker(
         val candidates = ids[key] ?: return
         repeat(count) { events += GameEvent.FriendlyCardSeen(candidates, fromDeck) }
         game.drawn[key] = (game.drawn[key] ?: 0) + count
+        if (candidates.any { it in fleeting }) game.played[key] = game.drawn.getValue(key)
     }
 
     /**
-     * Counts copies received per card: more copies visible in the hand than counted means a draw was
-     * missed; an enlarged card on the right is a draw unless the card is already in hand (then it's
-     * just being inspected).
+     * Counts copies received per card: more copies visible in the hand than counted means a draw was missed; an enlarged card on
+     * the right is a draw unless the card is already in hand (then it's just being inspected).
      */
     private fun handleOwnCards(f: FrameInfo, now: Long, events: MutableList<GameEvent>) {
         val hand = f.cards.filter { ScreenRegions.isHand(it.line) }
         val handCounts = hand.groupingBy { it.key }.eachCount()
         for ((key, count) in handCounts) {
             val known = inHand(key)
-            if (count > known) {
+            // Esta captura puede ser de antes de que la carta saliera de la mano: leer tarda más que mirar los dibujos
+            val left = game.leftAt[key]
+            if (count > known && (left == null || now > left.first)) {
                 log { "Hand: ×$count (known $known) ${hand.filter { it.key == key }.joinToString { describe(it) }}" }
-                emitDraw(key, count - known, fromDeck = true, events)
+                arrive(key, count - known, now, events)
             }
             game.handMisses.remove(key)
         }
-        detectPlayedCards(hand, handCounts, now)
-        if (game.turnState == false || f.choice) return
+        detectPlayedCards(hand, handCounts, now, events)
+        val lookingAtHand = hand.count { ScreenRegions.isHandZoomRow(it.line) } >= 2
+        val row = if (f.choice) optionRow(f.cards.filter { !ScreenRegions.isHand(it.line) }) else emptyList()
         for (card in f.cards) {
-            if (!ScreenRegions.isDrawPopup(card.line)) continue
-            val last = game.popupLastSeen.put(card.key, now)
-            if (last != null && now - last < popupRepeatMillis) continue
-            if (inHand(card.key) > 0) continue
-            val chosen = game.lastChoice[card.key]?.let { now - it < CHOICE_MEMORY_MILLIS } == true
-            log { "Drawn${if (chosen) " (picked)" else ""}: ${describe(card)}" }
-            emitDraw(card.key, 1, fromDeck = !chosen, events)
-            game.flewAt[card.key] = now
+            if (!ScreenRegions.isDrawPopup(card.line) || card in row || f.choiceHeader) continue
+            ownPopup(card.key, now, lookingAtHand, events) { describe(card) }
+        }
+        // El turno propio empieza antes de que el botón cambie: lo robado mientras tanto cuenta en cuanto cambia
+        if (game.turnState != false) {
+            for ((key, popup) in game.popups) {
+                if (!popup.counted && now - popup.last <= PENDING_POPUP_MILLIS && inHand(key) == 0) ownPopup(key, popup.last, lookingAtHand, events, again = false) { "pendiente" }
+            }
+        }
+    }
+
+    /** Hay una carta ampliada en el sitio donde el juego enseña lo que robas. */
+    private fun ownPopup(key: String, now: Long, lookingAtHand: Boolean, events: MutableList<GameEvent>, again: Boolean = true, what: () -> String) {
+        val before = game.popups[key]
+        val popup = if (before == null || now - before.last > popupGapMillis) Popup(now, now).also { game.popups[key] = it } else before
+        if (again && popup === before) popup.sightings++
+        popup.last = max(popup.last, now)
+        if (popup.counted) return
+        if (ids[key].orEmpty().any { it in fleeting }) {
+            popup.counted = true
+            log { "Se lanza al robarla: ${what()}" }
+            emitDraw(key, 1, fromDeck = true, events)
+            return
+        }
+        val chosen = game.lastChoice[key]?.let { now - it < CHOICE_MEMORY_MILLIS } == true
+        if (inHand(key) > 0) {
+            // Ya se tiene una igual: o la está mirando, o es la segunda copia. Si su dibujo se reconoce, lo dirá la mano;
+            // si no, solo se cuenta lo que llega solo al empezar el turno
+            val turnDraw = !lookingAtHand && popup.since - game.turnAt in -TURN_LEAD_MILLIS..TURN_DRAW_MILLIS && game.turnState == true
+            if (artWorks(key) || !turnDraw || popup.sightings < 2 || chosen) return
+        } else if (game.turnState == false) {
+            // En el turno del rival también se roba, pero puede ser un esbirro propio que se está mirando
+            if (popup.sightings < 2 || lookingAtHand || (game.drawn[key] ?: 0) > 0 || artWorks(key)) return
+        } else if ((game.drawn[key] ?: 0) > 0 && artWorks(key)) {
+            return
+        }
+        popup.counted = true
+        log { "Drawn${if (chosen) " (picked)" else ""}: ${what()}" }
+        emitDraw(key, 1, fromDeck = !chosen, events)
+        game.flewAt[key] = now
+        if (inHand(key) == 1 && key !in game.artSeen) game.unseen[key] = 0 to now
+    }
+
+    /** En esta partida se ha reconocido el dibujo de esta carta en la mano: de ella manda lo que se ve ahí. */
+    private fun artWorks(key: String): Boolean = (game.artSeen[key] ?: 0) >= 2
+
+    /** Hay [count] copias más en la mano que las que se contaban. */
+    private fun arrive(key: String, count: Int, now: Long, events: MutableList<GameEvent>) {
+        repeat(count) {
+            val credit = game.credit[key]
+            val left = game.leftAt[key]
+            val shown = game.popups[key]?.since ?: 0L
+            val board = game.board[key]
+            // Un esbirro propio que acaba de irse de la mesa, o una carta que se había cogido para jugarla y se ha soltado
+            val bounced = board != null && now - board.fellAt < BOUNCE_MILLIS && shown < board.fellAt - RETURN_SLACK_MILLIS
+            val dropped = left != null && left.second == game.turnCounter && now - left.first < RETURN_MILLIS && shown < left.first &&
+                (board == null || board.roseAt < left.first - RETURN_SLACK_MILLIS)
+            // Elegida después de que saliera la otra copia; si se ofrecía antes, no tiene que ver
+            val chosen = game.lastChoice[key]?.let { now - it < CHOICE_MEMORY_MILLIS && (left == null || it > left.first) } == true
+            when {
+                game.dismissed.remove(key) -> {
+                    // Se dio por quemada y estaba en la mano: su dibujo no se reconoce (otra versión de la carta)
+                    game.played[key] = game.played.getValue(key) - 1
+                    game.blind += key
+                }
+                credit != null -> {
+                    game.credit.remove(key)
+                    if (now - credit < CREDIT_MILLIS) game.drawn[key] = (game.drawn[key] ?: 0) + 1 else emitDraw(key, 1, !chosen, events)
+                }
+                (game.played[key] ?: 0) > 0 && !chosen && (bounced || dropped) -> {
+                    log { "Vuelve a la mano: $key" }
+                    game.played[key] = game.played.getValue(key) - 1
+                    val same = ids[key].orEmpty()
+                    if (bounced) board!!.dead = 0 else events += if (game.sentBack.remove(key)) GameEvent.FriendlyCardSeen(same) else GameEvent.FriendlyCardUnplayed(same)
+                }
+                else -> emitDraw(key, 1, !chosen, events)
+            }
+            game.leftAt.remove(key)
+        }
+        game.flewAt[key] = now
+        game.popups[key]?.counted = true
+    }
+
+    /** El jugador ha marcado la carta a mano en la ventana. */
+    fun markedByHand(dbfId: Int) {
+        val key = keyOf(dbfId) ?: return
+        game.credit[key] = lastActivity
+    }
+
+    private fun keyOf(dbfId: Int): String? = keys.getOrPut(dbfId) {
+        val same = index.sameCard(dbfId)
+        same.minOrNull()?.toString()?.also { if (it !in ids) ids[it] = same }.orEmpty()
+    }.ifEmpty { null }
+    private val keys = HashMap<Int, String>()
+
+    /**
+     * Lo que dicen los dibujos, que se miran más a menudo que el texto. La mano se ve siempre, aunque esté cerrada: una copia más
+     * de las que se contaban es un robo, y una que falta mientras las demás siguen ahí ya no está en la mano.
+     */
+    fun onArt(look: ArtLook): List<GameEvent> {
+        if (phase != Phase.PLAYING || look.searched.isEmpty()) return emptyList()
+        val events = mutableListOf<GameEvent>()
+        val now = look.timestamp
+        if (now - game.lastLook > LOOK_GAP_MILLIS) {
+            game.missing.clear()
+            game.rising.clear()
+        }
+        game.lastLook = now
+        for (key in look.popup.mapNotNull(::keyOf).toSet()) ownPopup(key, now, false, events) { "dibujo de $key" }
+        val sure = look.hand.filter { it.sure }.mapNotNull { keyOf(it.dbfId) }.groupingBy { it }.eachCount()
+        val any = look.hand.mapNotNull { keyOf(it.dbfId) }.groupingBy { it }.eachCount()
+        for ((key, count) in sure) {
+            game.artSeen[key] = (game.artSeen[key] ?: 0) + 1
+            val known = inHand(key)
+            if (count <= known) {
+                game.rising.remove(key)
+                continue
+            }
+            val streak = (game.rising[key]?.takeIf { it.first == count }?.second ?: 0) + 1
+            if (streak >= LOOKS_TO_ARRIVE) {
+                log { "En la mano por el dibujo: $key ×$count (se contaban $known)" }
+                arrive(key, count - known, now, events)
+                game.rising.remove(key)
+            } else {
+                game.rising[key] = count to streak
+            }
+        }
+        game.rising.keys.retainAll(sure.keys)
+        val searched = look.searched.mapNotNull(::keyOf).toSet()
+        // Al empezar no se ha podido jugar nada: lo que falta es que no llegó a estar
+        when {
+            // La carta que se enseña al robarla puede tapar parte de la mano
+            look.popup.isNotEmpty() -> Unit
+            openingPending(now) -> checkOpeningHand(any, searched, now, events)
+            else -> checkGone(any, searched, now, events)
+        }
+        checkBurnt(look, sure, any, now, events)
+        // Un esbirro solo se da por muerto si se está viendo la mesa: ni con la mano desplegada ni eligiendo carta
+        val clear = !look.open && choice.isEmpty() && (sure.isNotEmpty() || game.drawn.keys.all { inHand(it) == 0 || !artWorks(it) })
+        checkBoard(look.board.mapNotNull(::keyOf).groupingBy { it }.eachCount(), look.boardMaybe.mapNotNull(::keyOf).groupingBy { it }.eachCount(), any, clear, now, events)
+        return events
+    }
+
+    /** Las que se enseñan al robarlas y no llegan a la mano: quemadas por tenerla llena, o lanzadas solas. */
+    private fun checkBurnt(look: ArtLook, sure: Map<String, Int>, any: Map<String, Int>, now: Long, events: MutableList<GameEvent>) {
+        for (key in sure.keys) game.unseen.remove(key)
+        val visible = !look.open && look.popup.isEmpty() && sure.size >= 2
+        for ((key, entry) in game.unseen.toList()) {
+            if (!visible || key in game.blind || (any[key] ?: 0) > 0) continue
+            val (looks, since) = entry
+            game.unseen[key] = looks + 1 to since
+            if (looks + 1 < UNSEEN_LOOKS || now - since < UNSEEN_MILLIS) continue
+            game.unseen.remove(key)
+            if (inHand(key) <= 0) continue
+            log { "No ha llegado a la mano: $key" }
+            game.played[key] = (game.played[key] ?: 0) + 1
+            game.dismissed += key
+        }
+        // Con diez cartas en la mano no cabe otra: la segunda copia se enseña y se destruye
+        if (!look.open && look.hand.size >= FULL_HAND) for (key in look.popup.mapNotNull(::keyOf)) {
+            if (inHand(key) > 0 && (game.board[key]?.count ?: 0) == 0 && game.popups[key]?.let { !it.counted && it.sightings >= 2 } == true) game.burning.putIfAbsent(key, now)
+        }
+        for ((key, at) in game.burning.toList()) {
+            if (now - at < BURN_MILLIS) continue
+            game.burning.remove(key)
+            if (game.popups[key]?.counted != false || inHand(key) <= 0) continue
+            log { "Quemada con la mano llena: $key" }
+            game.popups.getValue(key).counted = true
+            emitDraw(key, 1, fromDeck = true, events)
+            game.played[key] = (game.played[key] ?: 0) + 1
+        }
+    }
+
+    /** Cartas que se contaban en la mano y ya no se ven en ella. */
+    private fun checkGone(any: Map<String, Int>, searched: Set<String>, now: Long, events: MutableList<GameEvent>) {
+        // Primero las que devuelven la mano al mazo: las demás que falten se han ido con ellas
+        val mine = game.drawn.keys.filter { inHand(it) > 0 && it in searched && artWorks(it) }
+            .sortedBy { key -> if (ids[key].orEmpty().any { returnsHand(it) != null }) 0 else 1 }
+        for (key in mine) {
+            val known = inHand(key)
+            if (known <= 0) continue
+            val count = any[key] ?: 0
+            if (count >= known) {
+                game.missing.remove(key)
+                continue
+            }
+            val others = mine.filter { it != key }
+            // Si desaparecen todas a la vez, no se han jugado: la mano está abierta o tapada
+            val visible = count > 0 || others.any { (any[it] ?: 0) > 0 }
+            val alone = others.isEmpty() && now - buttonAt < ALONE_MILLIS
+            if (!visible && !alone) {
+                game.missing.remove(key)
+                continue
+            }
+            val (looks, since) = game.missing[key] ?: (0 to now)
+            game.missing[key] = looks + 1 to since
+            val own = game.turnState != false || since <= game.turnAt + TURN_LEAD_MILLIS
+            val patience = if (visible && own) GONE_MILLIS else GONE_SLOW_MILLIS
+            if (looks + 1 < LOOKS_TO_GO || now - since < patience) continue
+            log { "Ya no está en la mano: $key (${known - count})" }
+            leave(key, known - count, since, now, events)
+        }
+    }
+
+    /** [count] copias han salido de la mano desde [since]: se han jugado, o han vuelto al mazo por el efecto de otra carta. */
+    private fun leave(key: String, count: Int, since: Long, now: Long, events: MutableList<GameEvent>) {
+        game.played[key] = (game.played[key] ?: 0) + count
+        game.leftAt[key] = since to game.turnCounter
+        game.missing.remove(key)
+        game.handMisses.remove(key)
+        val candidates = ids[key] ?: return
+        var all = false
+        repeat(count) {
+            if (all) {
+                events += GameEvent.FriendlyCardShuffledBack(candidates)
+            } else if (game.shuffleBack > 0 && now < game.shuffleBackUntil && (game.board[key]?.roseAt ?: 0L) < since - RETURN_SLACK_MILLIS) {
+                game.shuffleBack--
+                game.sentBack += key
+                events += GameEvent.FriendlyCardShuffledBack(candidates)
+            } else {
+                game.sentBack -= key
+                events += GameEvent.FriendlyCardPlayed(candidates)
+                candidates.firstNotNullOfOrNull(returnsHand)?.let {
+                    handShuffled(it, now, events)
+                    all = it == 0
+                }
+            }
+        }
+    }
+
+    /** La carta que se acaba de jugar devuelve al mazo [count] cartas de la mano; con 0, todas. */
+    private fun handShuffled(count: Int, now: Long, events: MutableList<GameEvent>) {
+        if (count > 0) {
+            game.shuffleBack = count
+            game.shuffleBackUntil = now + SHUFFLE_BACK_MILLIS
+            return
+        }
+        for (key in game.drawn.keys.toList()) {
+            val held = inHand(key)
+            if (held <= 0) continue
+            game.played[key] = game.played.getOrElse(key) { 0 } + held
+            game.missing.remove(key)
+            ids[key]?.let { candidates -> repeat(held) { events += GameEvent.FriendlyCardShuffledBack(candidates) } }
+        }
+    }
+
+    private fun openingPending(now: Long): Boolean =
+        !game.openingChecked && game.fromStart && game.initialHand.isNotEmpty() && now - playingSince < OPENING_LIMIT_MILLIS
+
+    /** Nada más acabar el mulligan se ve qué cartas hay de verdad: si una que se creía conservada no está, volvió al mazo. */
+    private fun checkOpeningHand(any: Map<String, Int>, searched: Set<String>, now: Long, events: MutableList<GameEvent>) {
+        if (any.keys.count { inHand(it) > 0 } < 2) return
+        if (game.openingLooks++ == 0) game.openingSince = now
+        for ((key, count) in any) game.openingMost.merge(key, count, ::maxOf)
+        if (game.openingLooks < OPENING_LOOKS || now - game.openingSince < OPENING_MILLIS) return
+        game.openingChecked = true
+        for (key in game.initialHand.keys.toList()) {
+            if (key !in searched) continue
+            // Lo que se leyó ya confirmado el mulligan vale, salvo que el dibujo de esa carta se reconozca bien
+            val seen = game.openingMost[key] ?: 0
+            val back = inHand(key) - if (artWorks(key)) seen else max(seen, game.keptHand[key] ?: 0)
+            val candidates = ids[key] ?: continue
+            if (back <= 0) continue
+            log { "No está en la mano inicial: $key ×$back vuelve al mazo" }
+            repeat(back) { events += GameEvent.FriendlyCardMulliganed(candidates) }
+            game.drawn[key] = game.drawn.getValue(key) - back
+        }
+    }
+
+    /** Un esbirro del mazo que está en la mesa propia sin haber pasado por la mano ha salido directamente del mazo. */
+    private fun checkBoard(counts: Map<String, Int>, maybe: Map<String, Int>, hand: Map<String, Int>, clear: Boolean, now: Long, events: MutableList<GameEvent>) {
+        for (key in counts.keys + game.board.keys.toList()) {
+            val board = game.board.getOrPut(key) { BoardCount() }
+            val seen = (counts[key] ?: 0).let { if (clear) max(it, min(maybe[key] ?: 0, board.count)) else max(it, board.count) }
+            if (board.dead > 0 && clear && now - board.fellAt >= DEAD_MILLIS) {
+                ids[key]?.let { candidates -> repeat(board.dead) { events += GameEvent.FriendlyMinionDied(candidates) } }
+                board.dead = 0
+            }
+            if (seen == board.count) {
+                board.pendingLooks = 0
+                if (seen > 0) {
+                    board.last = now
+                    board.looks++
+                }
+            } else {
+                board.pendingLooks = if (board.pending == seen) board.pendingLooks + 1 else 1
+                board.pending = seen
+                if (board.pendingLooks < 2) continue
+                if (seen > board.count) {
+                    board.roseAt = now
+                    // Se acaba de ver caer y ya está otra vez: no había muerto
+                    board.dead = (board.dead - (seen - board.count)).coerceAtLeast(0)
+                    // Está en la mesa y falta en la mano: jugada, sin más comprobaciones
+                    val gone = inHand(key) - (hand[key] ?: 0)
+                    if (gone > 0 && artWorks(key) && clear) leave(key, min(gone, seen - board.count), now, now, events)
+                } else {
+                    board.fellAt = now
+                    board.dead += board.count - seen
+                }
+                if (board.count == 0) {
+                    board.counted = false
+                    board.looks = 0
+                    board.since = now
+                }
+                board.count = seen
+                board.pendingLooks = 0
+            }
+            if (board.count == 0 || board.looks < BOARD_LOOKS || now - board.since < BOARD_MILLIS) continue
+            // Si se robó una y sigue en la mano, la de la mesa es otra; si ya se jugó, puede ser ella misma
+            val drawn = game.drawn[key] ?: 0
+            val another = drawn == 1 && board.count == 1 && !board.counted && (game.played[key] ?: 0) == 0 && (hand[key] ?: 0) == 1 && game.missing[key] == null
+            if ((drawn > 0 && !another) || game.lastChoice[key]?.let { now - it < 10_000 } == true) continue
+            board.counted = true
+            log { "En la mesa sin haberse contado: $key" }
+            if (game.credit.remove(key) == null) emitDraw(key, 1, fromDeck = true, events) else game.drawn[key] = drawn + 1
+            game.played[key] = (game.played[key] ?: 0) + 1
         }
     }
 
     /** Conservative on purpose: wrongly "played" cards would be counted twice later. */
-    private fun detectPlayedCards(hand: List<CardLine>, handCounts: Map<String, Int>, now: Long) {
+    private fun detectPlayedCards(hand: List<CardLine>, handCounts: Map<String, Int>, now: Long, events: MutableList<GameEvent>) {
         val rowSize = hand.count { ScreenRegions.isHandZoomRow(it.line) }
         val expected = game.drawn.keys.sumOf { inHand(it) }
         if (rowSize < 3 || rowSize < expected - 1) return
         for (key in game.drawn.keys.toList()) {
             val known = inHand(key)
             val count = handCounts[key] ?: 0
-            if (known <= count) continue
+            if (known <= count || artWorks(key)) continue
             val (misses, since) = game.handMisses[key] ?: (0 to now)
             if (misses + 1 >= HAND_MISSES_FOR_PLAYED && now - since >= PLAYED_MIN_MILLIS) {
                 log { "Played: $key (missing from hand row)" }
-                game.played[key] = (game.played[key] ?: 0) + known - count
-                game.handMisses.remove(key)
+                leave(key, known - count, since, now, events)
             } else {
                 game.handMisses[key] = misses + 1 to since
             }
@@ -725,6 +1115,32 @@ class VisionGameTracker(
         private const val ARRIVAL_MILLIS = 3_000L
         private const val CHOICE_GONE_MILLIS = 1_200L
         private const val BANNER_HOLD_MILLIS = 3_000L
+
+        /** La carta se enseña un poco antes de que el botón diga que el turno es tuyo. */
+        private const val TURN_LEAD_MILLIS = 3_000L
+        private const val TURN_DRAW_MILLIS = 3_500L
+        private const val PENDING_POPUP_MILLIS = 3_500L
+        private const val RETURN_MILLIS = 25_000L
+        private const val RETURN_SLACK_MILLIS = 1_500L
+        private const val BOUNCE_MILLIS = 5_000L
+        private const val CREDIT_MILLIS = 60_000L
+        private const val LOOK_GAP_MILLIS = 3_000L
+        private const val LOOKS_TO_ARRIVE = 2
+        private const val LOOKS_TO_GO = 4
+        private const val GONE_MILLIS = 1_500L
+        private const val GONE_SLOW_MILLIS = 5_000L
+        private const val ALONE_MILLIS = 3_000L
+        private const val OPENING_LOOKS = 6
+        private const val OPENING_MILLIS = 2_500L
+        private const val OPENING_LIMIT_MILLIS = 40_000L
+        private const val SHUFFLE_BACK_MILLIS = 12_000L
+        private const val DEAD_MILLIS = 2_500L
+        private const val UNSEEN_LOOKS = 12
+        private const val UNSEEN_MILLIS = 6_000L
+        private const val FULL_HAND = 9
+        private const val BURN_MILLIS = 3_000L
+        private const val BOARD_LOOKS = 5
+        private const val BOARD_MILLIS = 1_500L
 
         fun replay(index: CardNameIndex, frames: List<OcrFrame>): List<GameEvent> {
             val tracker = VisionGameTracker(index)

@@ -21,6 +21,10 @@ object NativeOcr {
         handle: Long, pixels: IntArray, width: Int, height: Int, stride: Int,
         quads: FloatArray, resized: IntArray, count: Int, lineWidth: Int, allowed: ByteArray,
     ): FloatArray?
+    external fun findArt(
+        pixels: IntArray, width: Int, height: Int, stride: Int, left: Float, top: Float, step: Float, areaWidth: Int, areaHeight: Int,
+        packs: Array<IntArray>, arts: Array<FloatArray>, spans: IntArray, firstAngle: Int, lastAngle: Int, needed: FloatArray, slack: Float,
+    ): FloatArray?
 }
 
 /** Captura de pantalla en píxeles ARGB. */

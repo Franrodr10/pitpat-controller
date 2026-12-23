@@ -89,6 +89,12 @@ class OverlayRenderer(private val density: Float) {
         return text.measureText(shown)
     }
 
+    /** Con decimal si es pequeña: de 30 a 38 cartas, un 3,3 % pasa a 2,6 % y redondeando no se notaría. */
+    private fun odds(chance: Double): String {
+        val tenths = (chance * 1000).roundToInt()
+        return if (tenths >= 100 || tenths % 10 == 0) "${(chance * 100).roundToInt()}%" else "${tenths / 10},${tenths % 10}%"
+    }
+
     private fun ellipsize(value: String, maxWidth: Float): String {
         if (maxWidth == Float.MAX_VALUE || text.measureText(value) <= maxWidth) return value
         var end = value.length
@@ -123,7 +129,8 @@ class OverlayRenderer(private val density: Float) {
             model.warning != null -> model.warning.orEmpty()
             model.mulligan.isNotEmpty() -> "Mulligan"
             model.deckKnown && model.turn > 0 && model.inGame ->
-                "${model.left}/${model.total} · T${model.turn}" + (model.clock?.let { " · ${time(it.seconds)}" } ?: order(model))
+                // Con cartas añadidas o destruidas, «31/30» no se entendería
+                (if (model.added.isEmpty() && model.lost == 0 && model.left <= model.total) "${model.left}/${model.total}" else "${model.left} cartas") + " · T${model.turn}" + (model.clock?.let { " · ${time(it.seconds)}" } ?: order(model))
             model.clock != null && model.inGame -> "T${model.turn}" + model.clock?.let { " · ${time(it.seconds)}" }.orEmpty()
             else -> model.status
         }
@@ -284,17 +291,20 @@ class OverlayRenderer(private val density: Float) {
         }
 
         /** «− Coste 3 +», para las que dependen de lo que pase en la partida. */
-        fun costPicker(cost: Int) {
+        fun costPicker(cost: Int) = stepper("Coste $cost", "cost")
+
+        /** «− texto +»: cada lado lanza la acción con «:-1» o «:1». */
+        fun stepper(what: String, action: String) {
             val h = 26 * u
             if (visible(h)) {
                 val side = 30 * u
                 box(canvas, pad - 2 * u, y, width - pad + 2 * u, y + h - 3 * u, argb(0.95f, ROW), 4 * u)
                 val middle = y + (h - 3 * u) / 2
                 label(canvas, "−", pad + side / 2, middle, 15f, GOLD, strong = true, align = Paint.Align.CENTER)
-                label(canvas, "Coste $cost", width / 2, middle, 10.5f, WHITE, strong = true, align = Paint.Align.CENTER)
+                label(canvas, what, width / 2, middle, 10.5f, WHITE, strong = true, align = Paint.Align.CENTER)
                 label(canvas, "+", width - pad - side / 2, middle, 15f, GOLD, strong = true, align = Paint.Align.CENTER)
-                target(0f, y, width * 0.42f, y + h, Target.Action("cost:-1"))
-                target(width * 0.58f, y, width, y + h, Target.Action("cost:1"))
+                target(0f, y, width * 0.42f, y + h, Target.Action("$action:-1"))
+                target(width * 0.58f, y, width, y + h, Target.Action("$action:1"))
             }
             y += h
         }
@@ -376,11 +386,11 @@ class OverlayRenderer(private val density: Float) {
                 box(canvas, left, y, left + 2.5f * u, y + h - 1.5f * u, argb(dim, row.rarityColor), u)
                 val middle = y + (h - 1.5f * u) / 2
                 box(canvas, left + 4 * u, y + 2 * u, left + 20 * u, y + h - 3.5f * u, argb(dim, MANA), 3 * u)
-                label(canvas, row.cost.toString(), left + 12 * u, middle, 10.5f, argb(dim, 0xFFFFFF), strong = true, align = Paint.Align.CENTER)
+                label(canvas, if (row.dbfId == 0) "?" else row.cost.toString(), left + 12 * u, middle, 10.5f, argb(dim, 0xFFFFFF), strong = true, align = Paint.Align.CENTER)
                 var end = right - 4 * u
                 val chance = row.chance
                 if (odds && !gone && chance != null) {
-                    end -= label(canvas, "${(chance * 100).roundToInt()}%", end, middle, 8.5f, argb(0.75f, 0xFFFFFF), align = Paint.Align.RIGHT) + 4 * u
+                    end -= label(canvas, odds(chance), end, middle, 8.5f, argb(0.75f, 0xFFFFFF), align = Paint.Align.RIGHT) + 4 * u
                 }
                 if (row.count > 1) end -= label(canvas, "×${row.count}", end, middle, 10f, GOLD, strong = true, align = Paint.Align.RIGHT) + 3 * u
                 label(canvas, row.name, left + 24 * u, middle, 9.5f, argb(dim, 0xFFFFFF), maxWidth = end - left - 24 * u)
@@ -468,6 +478,16 @@ class OverlayRenderer(private val density: Float) {
                 )
             }
             for (row in model.deck) card(row, Target.DeckCard(row.dbfId), showOdds)
+            if (model.added.isNotEmpty()) {
+                y += 3 * u
+                title("Añadidas al mazo", GOLD)
+                for (row in model.added) card(row, Target.DeckCard(row.dbfId), showOdds)
+            }
+            if (model.deckKnown && model.inGame) {
+                y += 3 * u
+                if (model.lost > 0) note(if (model.lost == 1) "Se ha destruido 1 sin saber cuál." else "Se han destruido ${model.lost} sin saber cuáles.")
+                stepper("${model.left} en el mazo", "size")
+            }
             if (model.extra.isNotEmpty()) {
                 y += 3 * u
                 title(if (model.deckKnown) "Fuera del mazo" else "Cartas vistas")
@@ -556,7 +576,7 @@ class OverlayRenderer(private val density: Float) {
                 action("Acabar: perdí", "loss", RED)
             }
             action("Empezar de cero", "new", MUTED)
-            note("Toca cualquier carta para verla en grande; si tiene algo al azar, sale todo lo que puede tocar. ¿Se ha saltado una? Mantenla pulsada en Mazo para marcarla robada; con doble toque vuelve al mazo. En Rival, mantener pulsado la quita. Si ocultas la ventana, vuelve al salir y entrar en Hearthstone.")
+            note("Toca cualquier carta para verla en grande; si tiene algo al azar, sale todo lo que puede tocar. ¿Se ha saltado una? Mantenla pulsada en Mazo para marcarla robada; con doble toque vuelve al mazo. Si alguna carta mete otras en tu mazo, se suman solas; si no cuadra, corrígelo con − y + al final de la lista. En Rival, mantener pulsado la quita. Si ocultas la ventana, vuelve al salir y entrar en Hearthstone.")
         }
 
         fun action(name: String, id: String, color: Int) {

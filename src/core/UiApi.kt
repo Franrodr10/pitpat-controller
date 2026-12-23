@@ -117,6 +117,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
         val lines = JSONArray()
         capture.lines.take(14).forEach { lines.put(it) }
         return JSONObject().put("capturing", capture.active).put("frames", capture.frames).put("readMillis", capture.readMillis)
+            .put("pictures", capture.pictures).put("picturesWanted", capture.picturesWanted).put("lookMillis", capture.lookMillis)
             .put("lastFrameAgo", if (capture.lastFrameAt == 0L) -1 else clock() - capture.lastFrameAt)
             .put("inGame", model.inGame).put("status", model.status).put("deck", model.deckName).put("turn", model.turn)
             .put("left", model.left).put("total", model.total).put("opponent", classJson(model.opponentClass)).put("lines", lines)

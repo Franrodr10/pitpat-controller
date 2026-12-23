@@ -65,7 +65,11 @@ data class NameMatch(val key: String, val dbfIds: List<Int>, val score: Double)
  * Busca cartas por nombre tolerando fallos de lectura. Compara sin espacios, porque el lector se los come a menudo
  * («Déjà vu» → «Dejavu», «Agente del IV:7» → «AgentedelV:7»).
  */
-class CardNameIndex(names: List<Pair<Int, String>>) {
+class CardNameIndex(
+    names: List<Pair<Int, String>>,
+    /** Fichas: su nombre solo vale si se espera verlas en esta partida. */
+    val tokens: Set<Int> = emptySet(),
+) {
     private val byKey: Map<String, List<Int>> = names
         .mapNotNull { (id, name) -> compact(normalizeForSearch(name)).takeIf { it.length >= MIN_LENGTH }?.let { it to id } }
         .groupBy({ it.first }, { it.second })
@@ -84,6 +88,9 @@ class CardNameIndex(names: List<Pair<Int, String>>) {
     private var cachePreferred: Set<Int> = emptySet()
 
     val size: Int get() = byKey.size
+
+    /** Todas las impresiones de la misma carta, como las devuelve [match] al leer su nombre. */
+    fun sameCard(dbfId: Int): List<Int> = keysById[dbfId]?.firstOrNull()?.let { byKey[it] } ?: listOf(dbfId)
 
     fun match(raw: String, preferred: Set<Int> = emptySet()): NameMatch? {
         val full = normalizeForSearch(raw)

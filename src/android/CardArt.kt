@@ -100,22 +100,6 @@ class CardArt(context: Context, private val onReady: () -> Unit) {
         return null
     }
 
-    private fun download(url: String): ByteArray {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 8_000
-            connection.readTimeout = 15_000
-            connection.setRequestProperty("User-Agent", "TabernaTracker (Android)")
-            val code = connection.responseCode
-            if (code != 200) throw HttpError(code)
-            val bytes = connection.inputStream.use { it.readBytes() }
-            if (bytes.size > MAX_BYTES) throw IOException("Imagen demasiado grande")
-            return bytes
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private fun fade(source: Bitmap): Bitmap {
         val result = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
@@ -140,10 +124,26 @@ class CardArt(context: Context, private val onReady: () -> Unit) {
         }
     }
 
-    private companion object {
+    companion object {
+        fun download(url: String): ByteArray {
+            val connection = URL(url).openConnection() as HttpURLConnection
+            try {
+                connection.connectTimeout = 8_000
+                connection.readTimeout = 15_000
+                connection.setRequestProperty("User-Agent", "TabernaTracker (Android)")
+                val code = connection.responseCode
+                if (code != 200) throw HttpError(code)
+                val bytes = connection.inputStream.use { it.readBytes() }
+                if (bytes.size > MAX_BYTES) throw IOException("Imagen demasiado grande")
+                return bytes
+            } finally {
+                connection.disconnect()
+            }
+        }
+
         const val HOST = "https://art.hearthstonejson.com/v1"
-        const val RETRY_MILLIS = 60_000L
-        const val MAX_BYTES = 3 * 1024 * 1024
-        const val MAX_CACHE = 80L * 1024 * 1024
+        private const val RETRY_MILLIS = 60_000L
+        private const val MAX_BYTES = 3 * 1024 * 1024
+        private const val MAX_CACHE = 80L * 1024 * 1024
     }
 }

@@ -114,6 +114,10 @@ class OverlayModel(
     val fatigue: String?,
     /** Qué puede salir de la carta que se está mirando. */
     val focus: FocusView? = null,
+    /** Lo que ha entrado en el mazo durante la partida. Las que no se sabe cuáles son llevan dbfId 0. */
+    val added: List<CardRow> = emptyList(),
+    /** Cartas del mazo destruidas sin saber cuáles. */
+    val lost: Int = 0,
 )
 
 class CaptureStatus {
@@ -123,6 +127,14 @@ class CaptureStatus {
     @Volatile var readMillis = 0L
     @Volatile var error: String? = null
     @Volatile var lines: List<String> = emptyList()
+
+    /** Dibujos del mazo preparados y los que hacen falta. */
+    @Volatile var pictures = 0
+    @Volatile var picturesWanted = 0
+
+    /** Lo que se reconoce ahora mismo por los dibujos y lo que se tarda. */
+    @Volatile var seen = ""
+    @Volatile var lookMillis = 0L
 }
 
 /**
@@ -162,6 +174,9 @@ class Hub(
     val capture = CaptureStatus()
     val tracker = TrackerController(clock)
     private var vision: VisionGameTracker? = null
+    private var effects = DeckEffects(db)
+    /** Fichas que se lanzan o se invocan solas al robarlas. */
+    private var fleeting: Set<Int> = emptySet()
     private var index: CardNameIndex? = null
     private var indexLanguage: GameLanguage? = null
     private var staleIndex = false
@@ -203,6 +218,7 @@ class Hub(
         readFile("meta.json")?.let(::readMeta)
         readFile("mulligan.json")?.let(::readGuides)
         tracker.deckCandidates = { decks.filter { !it.partial }.sortedByDescending { it.updatedAt } + metaDecks().map { it.toDeck(settings.format, 0) } }
+        tracker.effects = { effects.of(it) }
         tracker.preferredOpponentIds = { metaDecks(gameFormat()).flatMapTo(HashSet()) { it.cards.keys } }
         settings.activeDeckId?.let { id -> deck(id)?.let { tracker.preselect(it) } }
         if (matches.any { it.deckId?.startsWith("meta-") == true }) adoptOldMatches()
@@ -230,6 +246,8 @@ class Hub(
     fun loadCards(database: CardDatabase) {
         db = database
         pools = PoolCalculator(database)
+        effects = DeckEffects(database)
+        fleeting = database.shuffledTokens.filterTo(HashSet()) { id -> database.byDbfId(id)?.textEn?.let { "Cast When Drawn" in it || "Casts When Drawn" in it || "Summoned When Drawn" in it } == true }
         setsOf = null
         cachedFocus = null
         // A mitad de partida se sigue con las cartas de antes: cambiarlas la cortaría
@@ -369,7 +387,10 @@ class Hub(
             indexLanguage = settings.language
             vision = null
         }
-        val reader = vision ?: VisionGameTracker(index!!, contextProvider = ::likelyCards).also { vision = it }
+        val reader = vision ?: VisionGameTracker(
+            index!!, contextProvider = ::likelyCards, fleeting = fleeting,
+            returnsHand = { id -> effects.of(id).firstOrNull { it.trigger == DeckTrigger.PLAY && it.kind == DeckChange.Kind.FROM_HAND }?.count },
+        ).also { vision = it }
         reader.decisionLog = notes?.let { list -> { note: String -> list.add(note); Unit } }
         val offerBefore = reader.mulliganOffer
         val phaseBefore = reader.phase
@@ -646,9 +667,50 @@ class Hub(
     private fun likelyCards(): Set<Int> {
         val result = HashSet<Int>()
         tracker.state?.deckCards?.keys?.let { result.addAll(it) }
+        // Las fichas que pueden estar ya en el mazo
+        tracker.state?.let { state ->
+            state.added.forEach { entry -> entry.dbfId?.let(result::add) }
+            (state.deckCards.keys + state.opponentCards).forEach { result.addAll(db.shuffledBy(it)) }
+        }
         decks.forEach { result.addAll(it.cards.keys) }
         metaDecks().forEach { result.addAll(it.cards.keys) }
         return result
+    }
+
+    /**
+     * Cartas cuyo dibujo hay que tener preparado: las del mazo con el que se juega (y lo que se le haya añadido), o las de todos los
+     * guardados de esa clase mientras no se sepa cuál es.
+     */
+    @Synchronized
+    fun picturesWanted(): List<Card> {
+        val state = tracker.state?.takeIf { inGame }
+        val ids = LinkedHashSet<Int>()
+        if (state != null && state.deckCards.isNotEmpty()) {
+            ids += state.deckCards.keys
+            state.added.forEach { entry -> entry.dbfId?.let(ids::add) }
+            // Las creadas durante la partida también están en la mano
+            ids += state.extraDraws.takeLast(12).mapNotNull { it.toIntOrNull() }
+        } else {
+            val chosen = if (inGame) null else deck(settings.activeDeckId) ?: menu.pickedName?.let { byName(it, null) }
+            val cls = state?.playerClass?.takeIf { it.isPlayable }
+            val candidates = if (chosen != null) listOf(chosen) else if (!inGame) emptyList() else decks.filter { !it.partial && (cls == null || it.heroClass == cls) }.sortedByDescending { it.updatedAt }
+            for (d in candidates) if (ids.size + d.cards.size <= MAX_PICTURES) ids += d.cards.keys
+        }
+        return ids.mapNotNull { db.byDbfId(it) }
+    }
+
+    val expectedInHand: Int get() = vision?.expectedInHand ?: 0
+
+    /** Lo que dicen los dibujos, varias veces por segundo. */
+    @Synchronized
+    fun onArt(look: ArtLook, notes: MutableList<String>? = null): List<GameEvent> {
+        val reader = vision ?: return emptyList()
+        reader.decisionLog = notes?.let { list -> { note: String -> list.add(note); Unit } }
+        val events = reader.onArt(look)
+        for (event in events) if (event !is GameEvent.GameEnded) tracker.onGameEvent(event, db)
+        if (events.any { it is GameEvent.FriendlyCardSeen }) askForGame()
+        if (events.isNotEmpty()) changed()
+        return events
     }
 
     /** Lectura rápida del centro de la pantalla cuando la partida puede estar acabando. Devuelve si ha acabado. */
@@ -843,7 +905,22 @@ class Hub(
 
     @Synchronized
     fun markDrawn(dbfId: Int) {
-        tracker.update { it.draw(dbfId) }
+        vision?.markedByHand(dbfId)
+        tracker.update { if (it.remainingOf(dbfId) > 0) it.draw(dbfId) else it.takeAdded(dbfId.takeIf { id -> id != 0 }) }
+        changed()
+    }
+
+    /** Corrige a mano cuántas cartas hay en el mazo: entran o salen de las que no se sabe cuáles son. */
+    @Synchronized
+    fun adjustDeck(by: Int) {
+        tracker.update { state ->
+            when {
+                by > 0 && state.lost > 0 -> state.copy(lost = state.lost - 1)
+                by > 0 -> state.addToDeck(AddedCards(null, by))
+                state.addedOf(null) > 0 -> state.takeAdded(null)
+                else -> state.loseFromDeck(-by)
+            }
+        }
         changed()
     }
 
@@ -1036,6 +1113,14 @@ class Hub(
         return CardRow(dbfId, db.name(dbfId, settings.language), card?.cost ?: 0, (card?.rarity ?: Rarity.FREE).color, count, chance, position)
     }
 
+    private fun addedRow(id: Int?, list: List<AddedCards>, state: TrackerState): CardRow {
+        val count = list.sumOf { it.count }
+        val chance = state.drawChance(id, settings.oddsDraws)
+        if (id != null) return row(id, count, chance)
+        val source = list.mapNotNull { it.source }.distinct().singleOrNull()
+        return CardRow(0, source?.let { "De ${db.name(it, settings.language)}" } ?: "Añadidas", 0, 0xFF9AA4B2, count, chance)
+    }
+
     private fun rows(cards: Map<Int, Int>): List<CardRow> =
         cards.map { (id, count) -> row(id, count) }.sortedWith(byKeys({ it.cost }, { it.name }))
 
@@ -1051,9 +1136,11 @@ class Hub(
         val guess = mulliganDeck(state)
         val known = state != null && state.deckCards.isNotEmpty()
         val deckRows = if (state == null) emptyList() else state.deckCards.keys
-            .map { id -> row(id, state.remainingOf(id), DrawOdds.within(state.remainingCount, state.remainingOf(id), settings.oddsDraws)) }
+            .map { id -> row(id, state.remainingOf(id) + state.addedOf(id), state.drawChance(id, settings.oddsDraws)) }
             .filter { it.count > 0 || !settings.hideDrawn }
             .sortedWith(byKeys({ it.cost }, { it.name }))
+        val addedRows = state?.added.orEmpty().filter { it.dbfId == null || it.dbfId !in state!!.deckCards }.groupBy { it.dbfId }
+            .map { (id, list) -> addedRow(id, list, state!!) }.sortedWith(byKeys({ if (it.dbfId == 0) 99 else it.cost }, { it.name }))
         val extra = state?.extraDraws.orEmpty().mapNotNull { id -> id.toIntOrNull() }.groupingBy { it }.eachCount()
         val opponent = state?.opponentCards.orEmpty()
         val opponentRows = opponent.distinct()
@@ -1073,6 +1160,8 @@ class Hub(
             wentFirst = state?.wentFirst,
             opponentClass = state?.opponentClass ?: HsClass.UNKNOWN,
             deck = deckRows,
+            added = addedRows,
+            lost = state?.lost ?: 0,
             extra = rows(extra),
             opponent = opponentRows,
             predictionName = prediction?.takeIf { it.matched >= 2 }?.deck?.displayName,
@@ -1386,8 +1475,8 @@ class Hub(
             fun version(reader: BufferedReader) = reader.use { it.readLine() }.orEmpty().trim().toIntOrNull() ?: 0
             if (file.exists() && version(file.bufferedReader()) > version(bundled())) {
                 val own = runCatching { file.bufferedReader().use { CardDatabase.read(it) } }.getOrNull()
-                // Las que bajó una versión anterior a la 1.4 no llevan los textos, que hacen falta para saber qué puede salir
-                if (own != null && own.cards.size > 5_000 && own.cards.any { it.textEn.isNotEmpty() }) return own
+                // Las que bajó una versión anterior no llevan los textos (1.3) o qué baraja cada una (1.6), que hacen falta
+                if (own != null && own.cards.size > 5_000 && own.cards.any { it.textEn.isNotEmpty() } && own.knowsShuffles) return own
             }
             return bundled().use { CardDatabase.read(it) }
         }
@@ -1409,6 +1498,7 @@ class Hub(
             set(java.util.Calendar.MILLISECOND, 0)
         }.timeInMillis
         const val CARDS_FILE = "cards.tsv"
+        private const val MAX_PICTURES = 70
         private const val GUIDE_MAX_AGE = 3L * 24 * 60 * 60 * 1000
         private const val GUIDE_RETRY = 6L * 60 * 60 * 1000
         const val NO_GUIDE = "HSReplay no tiene partidas suficientes de este mazo."

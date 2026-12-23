@@ -36,7 +36,61 @@ def clean(text, tags=None):
 
 # No se coleccionan, pero salen en sorteos fijos: Compañero animal, cartas de Sueño y las Aterrasemillas
 TOKENS = {'DREAM_01', 'DREAM_02', 'DREAM_03', 'DREAM_04', 'DREAM_05', 'NEW1_032', 'NEW1_033', 'NEW1_034', 'EDR_840t', 'EDR_840t1', 'EDR_840t2'}
+
+# ---- Qué ficha mete en el mazo cada carta que baraja algo. Se deduce del código, de la carta relacionada y del nombre
+SHUFFLES = re.compile(r"(?:shuffle|put|add)\b[^.]*\b(?:deck|decks)\b", re.I)
+FIXED = {'GDB_117': ['GDB_471t'] + ['GDB_471t%d' % i for i in range(2, 9)], 'TLC_518': ['TLC_513t2'], 'JAIL_442': ['JAIL_443t'],
+         **{x: ['TTN_450t', 'TTN_450t2', 'TTN_450t3'] for x in ('TTN_450', 'TTN_454', 'TTN_736', 'TTN_850')}, 'RLK_039': [], 'LEG_RLK_039': [], 'YOP_003': ['SCH_307t'], 'LOE_079': ['LOE_019t']}
+
+
+def single(name):
+    return ' '.join(w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w for w in name.lower().split())
+
+
+def shuffled():
+    """{carta: [fichas]} de las que barajan fichas con nombre propio."""
+    names, texts, tags, order = {}, {}, {}, []
+    for _, e in etree.iterparse(SRC, tag='Entity', huge_tree=True):
+        i, t, g = '', '', {}
+        for k in e.findall('Tag'):
+            n = int(k.get('enumID'))
+            if n == 185: i = k.findtext('enUS') or ''
+            elif n == 184: t = k.findtext('enUS') or ''
+            elif (k.get('value') or '').lstrip('-').isdigit(): g[n] = int(k.get('value'))
+        c = e.get('CardID')
+        names[c], texts[c], tags[c] = i, clean(t, g), g
+        order.append((c, int(e.get('ID'))))
+        e.clear()
+    by_dbf = {d: c for c, d in order}
+    playable = {c for c, _ in order if tags[c].get(202) in TYPES and tags[c].get(321) != 1 and tags[c].get(183) not in (1453, 1586, 18, 1658)}
+    by_name = {}
+    for c in sorted(playable):
+        by_name.setdefault(single(names[c]), c)
+    result = {}
+    for c, _ in order:
+        t = texts[c]
+        if tags[c].get(321) != 1 and tags[c].get(4445) != 1 or tags[c].get(183) in SKIP or not SHUFFLES.search(t): continue
+        base = c.replace('CORE_', '').replace('LEG_', '')
+        if base in FIXED:
+            result[c] = FIXED[base]
+            continue
+        phrase = ' '.join(m[0] for m in SHUFFLES.finditer(t))
+        words = [w.strip("'\u2018\u2019") for w in re.findall(r"[A-Z][\w'\u2019-]*(?: (?:of |the )?[A-Z][\w'\u2019-]*)*", phrase)]
+        near = sorted(x for x in playable if re.fullmatch(re.escape(base) + r't\d*', x))
+        related = by_dbf.get(tags[c].get(1452))
+        # Por orden: ficha propia con ese nombre, carta relacionada, única ficha propia, y una con ese nombre de la misma expansión
+        kin = [by_name[single(w)] for w in words if single(w) in by_name and single(w) != single(names[c])]
+        found = next((x for w in words for x in near if single(w) == single(names[x])), None) or \
+            (related if related in playable else None) or (near[0] if len(near) == 1 else None) or \
+            next((x for x in kin if x.split('_')[0] == base.split('_')[0] or x == 'BOT_511t'), None)
+        if found: result[c] = [found]
+    return result, texts
+
+
 cards, tokens, heroes, companions, build = [], [], [], [], ''
+into, all_texts = shuffled()
+TOKENS |= {x for v in into.values() for x in v}
+dbf_of = {}
 for ev, e in etree.iterparse(SRC, events=('start', 'end'), huge_tree=True):
     if ev == 'start':
         if e.tag == 'CardDefs':
@@ -57,6 +111,7 @@ for ev, e in etree.iterparse(SRC, events=('start', 'end'), huge_tree=True):
             except (TypeError, ValueError):
                 pass
     kind, cset, dbf = tags.get(202), tags.get(183), int(e.get('ID'))
+    dbf_of[e.get('CardID')] = dbf
     if kind == 3 and tags.get(199) in CLASS and tags.get(199) != 12 and e.get('CardID').startswith('HERO_'):
         heroes.append((dbf, CLASS[tags[199]]))
     # 4445: acompañantes de una carta Fabulosa; no se coleccionan sueltas, pero van en el mazo
@@ -92,6 +147,10 @@ with open(DST, 'w', encoding='utf-8') as f:
         if mine:
             f.write('B\t%d\t%s\n' % (c[0], '\t'.join(map(str, mine))))
         f.write('C\t' + '\t'.join(map(str, c)) + '\n')
+    # «S carta fichas…»: qué fichas mete en el mazo
+    for c, to in sorted(into.items()):
+        if to and c in dbf_of:
+            f.write('S\t%d\t%s\n' % (dbf_of[c], '\t'.join(str(dbf_of[x]) for x in to)))
     for c in tokens:
         f.write('T\t' + '\t'.join(map(str, c)) + '\n')
 print(build, len(cards), 'cartas,', len(heroes), 'héroes')

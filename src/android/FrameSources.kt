@@ -30,6 +30,9 @@ interface FrameSource {
     /** Entrega una captura, o null si ahora no hay. Nunca se solapan dos peticiones. */
     fun capture(onCapture: (Capture?) -> Unit)
     fun stop()
+
+    /** Milisegundos que hay que dejar entre capturas. */
+    val pause: Long get() = 0
 }
 
 const val MAX_CAPTURE_WIDTH = 2000
@@ -167,6 +170,9 @@ class ProjectionSource(private val context: Context, private val projection: Med
 class AccessibilitySource(private val service: AccessibilityService) : FrameSource {
     private lateinit var handler: Handler
     private var last: Bitmap? = null
+
+    /** El sistema rechaza las que van más seguidas. */
+    override val pause: Long get() = if (Build.VERSION.SDK_INT >= 31) 350 else 1_000
 
     override fun start(handler: Handler, onStopped: () -> Unit) {
         this.handler = handler

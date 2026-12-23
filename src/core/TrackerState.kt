@@ -3,6 +3,9 @@ package com.tabernatracker.app.core
 
 
 
+/** Cartas que no estaban en la lista y han entrado en el mazo. Sin [dbfId], no se sabe cuáles son. */
+data class AddedCards(val dbfId: Int?, val count: Int, val place: DeckPlace = DeckPlace.SHUFFLED, val source: Int? = null)
+
 data class TrackerState(
     val deckId: String?,
     val deckName: String,
@@ -21,14 +24,73 @@ data class TrackerState(
     val timeline: List<TimelineEvent> = emptyList(),
     val mulliganOffered: List<Int> = emptyList(),
     val mulliganKept: List<Int> = emptyList(),
+    /** Lo que han metido en el mazo las cartas jugadas y todavía no se ha robado. */
+    val added: List<AddedCards> = emptyList(),
+    /** Cartas del mazo destruidas sin saber cuáles. */
+    val lost: Int = 0,
+    /** Fichas robadas antes de confirmar que se jugó la carta que las mete. */
+    val early: Map<Int, Int> = emptyMap(),
 ) {
     val initialCount: Int get() = deckCards.values.sum()
-    val remainingCount: Int get() = remaining.values.sum()
-    val drawnCount: Int get() = initialCount - remainingCount
+
+    /** Las que quedan de la lista. */
+    val listCount: Int get() = remaining.values.sum()
+    val addedCount: Int get() = added.sumOf { it.count }
+
+    /** Las que quedan de verdad en el mazo, con las añadidas y sin las destruidas. */
+    val remainingCount: Int get() = (listCount + addedCount - lost).coerceAtLeast(0)
+    val drawnCount: Int get() = initialCount - listCount
 
     fun remainingOf(dbfId: Int): Int = remaining[dbfId] ?: 0
 
-    fun nextDrawChance(dbfId: Int): Double = DrawOdds.nextDraw(remainingCount, remainingOf(dbfId))
+    fun addedOf(dbfId: Int?, place: DeckPlace? = null): Int = added.sumOf { if (it.dbfId == dbfId && (place == null || it.place == place)) it.count else 0 }
+
+    /**
+     * Probabilidad de robar alguna copia en los próximos [draws] robos con lo que hay ahora en el mazo. Primero salen las que
+     * están encima, luego las mezcladas y al final las de debajo. Las destruidas no la cambian: no se sabe cuáles eran.
+     */
+    fun drawChance(dbfId: Int?, draws: Int): Double {
+        var left = draws
+        val top = added.filter { it.place == DeckPlace.TOP }.sumOf { it.count }
+        if (top > 0) {
+            if (addedOf(dbfId, DeckPlace.TOP) > 0) return DrawOdds.within(top, addedOf(dbfId, DeckPlace.TOP), left)
+            left -= top
+            if (left <= 0) return 0.0
+        }
+        val mixed = listCount + added.filter { it.place == DeckPlace.SHUFFLED }.sumOf { it.count }
+        val copies = (if (dbfId == null) 0 else remainingOf(dbfId)) + addedOf(dbfId, DeckPlace.SHUFFLED)
+        if (copies > 0) return DrawOdds.within(mixed, copies, left)
+        val under = addedOf(dbfId, DeckPlace.BOTTOM)
+        left -= (mixed - lost).coerceAtLeast(0)
+        return if (under == 0 || left <= 0) 0.0 else DrawOdds.within(added.filter { it.place == DeckPlace.BOTTOM }.sumOf { it.count }, under, left)
+    }
+
+    fun nextDrawChance(dbfId: Int): Double = drawChance(dbfId, 1)
+
+    fun addToDeck(cards: AddedCards): TrackerState {
+        if (cards.count <= 0) return this
+        val ahead = cards.dbfId?.let { early[it] } ?: 0
+        if (ahead > 0) return copy(early = early - cards.dbfId!!).addToDeck(cards.copy(count = cards.count - ahead))
+        val same = added.indexOfFirst { it.dbfId == cards.dbfId && it.place == cards.place && it.source == cards.source }
+        return copy(added = if (same < 0) added + cards else added.toMutableList().apply { this[same] = this[same].copy(count = this[same].count + cards.count) })
+    }
+
+    /** Se ha robado (o quitado a mano) una de las añadidas. */
+    fun takeAdded(dbfId: Int?): TrackerState {
+        val index = added.indexOfFirst { it.dbfId == dbfId && it.place == DeckPlace.TOP }.takeIf { it >= 0 }
+            ?: added.indexOfFirst { it.dbfId == dbfId && it.place == DeckPlace.SHUFFLED }.takeIf { it >= 0 } ?: added.indexOfFirst { it.dbfId == dbfId }
+        if (index < 0) return this
+        val left = added[index].count - 1
+        return copy(added = added.toMutableList().apply { if (left > 0) this[index] = this[index].copy(count = left) else removeAt(index) })
+    }
+
+    fun loseFromDeck(count: Int): TrackerState = copy(lost = (lost + count).coerceAtMost(listCount + addedCount))
+
+    fun wipeDeck(): TrackerState = copy(remaining = remaining.mapValues { 0 }, added = emptyList(), lost = 0)
+
+    /** Se destruyen las que cumplen [gone]. */
+    fun loseWhere(gone: (Int) -> Boolean): TrackerState =
+        copy(remaining = remaining.mapValues { (id, n) -> if (gone(id)) 0 else n }, added = added.filterNot { it.dbfId != null && gone(it.dbfId) })
 
     private fun event(type: TimelineType, dbfId: Int? = null, cardId: String? = null) =
         TimelineEvent(turn, type, dbfId, cardId)
@@ -112,6 +174,9 @@ data class TrackerState(
         timeline = emptyList(),
         mulliganOffered = emptyList(),
         mulliganKept = emptyList(),
+        added = emptyList(),
+        lost = 0,
+        early = emptyMap(),
     )
 
     fun toMatchRecord(

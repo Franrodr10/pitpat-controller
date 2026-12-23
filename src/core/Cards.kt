@@ -121,6 +121,8 @@ class CardDatabase(
     private val bundles: Map<Int, List<Int>> = emptyMap(),
     /** No se coleccionan ni se buscan al leer la pantalla; solo salen en sorteos. */
     private val tokens: List<Card> = emptyList(),
+    /** Fichas que cada carta mete en un mazo («Baraja 3 asteroides en tu mazo»). */
+    private val shuffles: Map<Int, List<Int>> = emptyMap(),
 ) {
     private val byDbf: Map<Int, Card> = HashMap<Int, Card>(cards.size * 2).apply { cards.forEach { put(it.dbfId, it) }; tokens.forEach { put(it.dbfId, it) } }
     private val tokenIds: Map<String, Card> = tokens.associateBy { it.id }
@@ -131,9 +133,15 @@ class CardDatabase(
 
     val isEmpty: Boolean get() = cards.isEmpty()
 
+    fun shuffledBy(dbfId: Int): List<Int> = shuffles[dbfId].orEmpty()
+
+    /** Fichas que pueden acabar en un mazo: se robarán y se leerán como las demás cartas. */
+    val shuffledTokens: Set<Int> by lazy(LazyThreadSafetyMode.PUBLICATION) { shuffles.values.flatten().toSet() }
+    val knowsShuffles: Boolean get() = shuffles.isNotEmpty()
+
     fun byDbfId(dbfId: Int): Card? = byDbf[dbfId]
 
-    fun copy(cards: List<Card>, heroes: Map<Int, HsClass>, version: String): CardDatabase = CardDatabase(cards, heroes, version, bundles, tokens)
+    fun copy(cards: List<Card>, heroes: Map<Int, HsClass>, version: String): CardDatabase = CardDatabase(cards, heroes, version, bundles, tokens, shuffles)
 
     /** Polvo para crear el mazo entero. Los acompañantes de una carta Fabulosa vienen con ella. */
     fun dust(deck: Map<Int, Int>): Int {
@@ -160,7 +168,12 @@ class CardDatabase(
             names += card.dbfId to card.name(language)
             if (language != GameLanguage.EN_US) names += card.dbfId to card.name(GameLanguage.EN_US)
         }
-        return CardNameIndex(names)
+        // Solo cuentan si en esta partida puede haberlas: hay fichas que se llaman como una escuela de magia
+        for (id in shuffledTokens) byDbf[id]?.let { card ->
+            names += id to card.name(language)
+            if (language != GameLanguage.EN_US) names += id to card.name(GameLanguage.EN_US)
+        }
+        return CardNameIndex(names, shuffledTokens - cards.mapTo(HashSet()) { it.dbfId })
     }
 
     /** El mismo formato que lee [read]. */
@@ -168,6 +181,7 @@ class CardDatabase(
         out.write("$version\n")
         for ((id, cls) in heroes) out.write("H\t$id\t${codeOf(cls)}\n")
         for ((id, list) in bundles) out.write("B\t$id\t${list.joinToString("\t")}\n")
+        for ((id, list) in shuffles) out.write("S\t$id\t${list.joinToString("\t")}\n")
         for (c in cards + tokens) {
             val fields = listOf(
                 if (c.id in tokenIds) "T" else "C", c.dbfId, c.id, c.cost, c.type.ordinal, c.rarity.ordinal, c.classes.map(::codeOf).joinToString(""), c.set,
@@ -201,6 +215,7 @@ class CardDatabase(
             val tokens = ArrayList<Card>()
             val heroes = HashMap<Int, HsClass>()
             val bundles = HashMap<Int, List<Int>>()
+            val shuffles = HashMap<Int, List<Int>>()
             val version = reader.readLine().orEmpty()
             while (true) {
                 val line = reader.readLine() ?: break
@@ -209,6 +224,8 @@ class CardDatabase(
                     heroes[f[1].toInt()] = classByCode[f[2][0]] ?: continue
                 } else if (f[0] == "B") {
                     bundles[f[1].toInt()] = f.drop(2).map { it.toInt() }
+                } else if (f[0] == "S") {
+                    shuffles[f[1].toInt()] = f.drop(2).map { it.toInt() }
                 } else if ((f[0] == "C" || f[0] == "T") && f.size >= 11) {
                     val classes = f[6].mapNotNullTo(LinkedHashSet()) { classByCode[it] }
                     if (classes.isEmpty()) classes += HsClass.NEUTRAL
@@ -222,7 +239,7 @@ class CardDatabase(
                     )
                 }
             }
-            return CardDatabase(cards, heroes, version, bundles, tokens)
+            return CardDatabase(cards, heroes, version, bundles, tokens, shuffles)
         }
     }
 }

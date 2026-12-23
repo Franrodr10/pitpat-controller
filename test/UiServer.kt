@@ -34,7 +34,7 @@ fun main(args: Array<String>) {
         val out: ByteArray = if (path.startsWith("/call/")) {
             val m = path.removePrefix("/call/"); val a = JSONObject(x.requestBody.bufferedReader().readText())
             (api.handle(m, a) ?: when (m) {
-                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", share == null).put("auto", share?.get("auto") == true).put("usage", share?.get("usage") == true).put("asksAlways", true).put("awake", false).put("restricted", true).put("overlay", share?.get("overlay") == true).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.6")
+                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", share == null).put("auto", share?.get("auto") == true).put("usage", share?.get("usage") == true).put("asksAlways", true).put("awake", false).put("restricted", true).put("overlay", share?.get("overlay") == true).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.7")
                 "autoOn" -> { share!!["auto"] = true; JSONObject().put("ok", true) }
                 "autoOff" -> { share!!["auto"] = false; JSONObject().put("ok", true) }
                 "openUsage" -> { share!!["usage"] = true; JSONObject().put("ok", true) }

@@ -17,6 +17,14 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
 
     private class SeenCard(val turn: Int, val candidates: List<Int>, val returned: Boolean)
 
+    /** Qué le hace cada carta al mazo, según su texto. */
+    var effects: (Int) -> List<DeckChange> = { emptyList() }
+
+    /** Cómo estaba el mazo antes del último cambio, por si la carta al final no se juega. */
+    private class Before(val source: Int, val turn: Int, val draws: Int, val remaining: Map<Int, Int>, val added: List<AddedCards>, val lost: Int)
+    private val before = ArrayDeque<Before>()
+    private var startDone = false
+
     private val seenCards = mutableListOf<SeenCard>()
     private var detectedPlayerClass: HsClass? = null
 
@@ -68,6 +76,8 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
         when (event) {
             GameEvent.GameStarted -> {
                 seenCards.clear()
+                before.clear()
+                startDone = false
                 detectedPlayerClass = null
                 val now = clock()
                 val base = selectedDeck?.let { TrackerState.start(it, now) } ?: TrackerState.empty(now)
@@ -78,7 +88,14 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
             is GameEvent.FriendlyCardMulliganed -> onFriendlyCardMulliganed(event.dbfIds, db)
             is GameEvent.MulliganDone -> onMulliganDone(event, db)
             is GameEvent.OpponentCardSeen -> onOpponentCardSeen(event.dbfIds, db)
-            is GameEvent.TurnChanged -> update { it.copy(turn = ((event.turn + 1) / 2).coerceAtLeast(1)) }
+            is GameEvent.TurnChanged -> {
+                update { it.copy(turn = ((event.turn + 1) / 2).coerceAtLeast(1)) }
+                startEffects(db)
+            }
+            is GameEvent.FriendlyCardPlayed -> changeDeck(event.dbfIds, DeckTrigger.PLAY, db)
+            is GameEvent.FriendlyCardUnplayed -> undoChange(event.dbfIds)
+            is GameEvent.FriendlyMinionDied -> changeDeck(event.dbfIds, DeckTrigger.DEATH, db)
+            is GameEvent.FriendlyCardShuffledBack -> shuffleBack(event.dbfIds, db)
             is GameEvent.TurnOrderDetected -> update { it.withWentFirst(event.friendlyWentFirst) }
             is GameEvent.GameEnded -> return finishGame(event.result)
         }
@@ -122,6 +139,62 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
             val updated = state.addOpponentCard(id)
             if (state.opponentClass == HsClass.UNKNOWN) updated.withOpponentClass(inferOpponentClass(updated, db)) else updated
         }
+        // Lo que el rival mete (o destruye) en el mazo propio
+        for (change in effects(id)) if (change.trigger == DeckTrigger.PLAY && change.theirs) apply(change, id, db)
+    }
+
+    /** Se ha jugado (o ha muerto) una carta propia: si su texto cambia el mazo, se cambia. */
+    private fun changeDeck(candidates: List<Int>, trigger: DeckTrigger, db: CardDatabase) {
+        val current = state ?: return
+        val id = candidates.firstOrNull { it in current.deckCards } ?: candidates.firstOrNull() ?: return
+        val changes = effects(id).filter { it.trigger == trigger && it.mine }
+        if (changes.isEmpty()) return
+        before.addLast(Before(id, current.turn, current.drawHistory.size, current.remaining, current.added, current.lost))
+        if (before.size > 8) before.removeFirst()
+        changes.forEach { apply(it, id, db) }
+    }
+
+    private fun apply(change: DeckChange, source: Int, db: CardDatabase) {
+        when (change.kind) {
+            DeckChange.Kind.ADD -> update { state ->
+                when {
+                    change.cards.isEmpty() -> state.addToDeck(AddedCards(null, change.count, change.place, source))
+                    // Una de cada («los 8 tripulantes»), o varias iguales; si hay más clases que cartas, no se sabe cuáles tocan
+                    change.cards.size == change.count -> change.cards.fold(state) { s, id -> s.addToDeck(AddedCards(id, 1, change.place, source)) }
+                    change.cards.size == 1 -> state.addToDeck(AddedCards(change.cards[0], change.count, change.place, source))
+                    else -> state.addToDeck(AddedCards(null, change.count, change.place, source))
+                }
+            }
+            // Lo cuenta quien mira la mano, que es quien sabe cuáles eran
+            DeckChange.Kind.FROM_HAND -> Unit
+            DeckChange.Kind.LOSE -> update { it.loseFromDeck(change.count) }
+            DeckChange.Kind.WIPE -> update { it.wipeDeck() }
+            DeckChange.Kind.LOSE_CHEAP -> update { state -> state.loseWhere { id -> (db.byDbfId(id)?.cost ?: 99) <= change.count } }
+            DeckChange.Kind.LOSE_ADDED -> update { it.copy(added = emptyList()) }
+        }
+    }
+
+    /** La carta se soltó sin jugarla: el mazo vuelve a como estaba. */
+    private fun undoChange(candidates: List<Int>) {
+        val current = state ?: return
+        val last = before.lastOrNull()?.takeIf { it.source in candidates && it.turn == current.turn } ?: return
+        before.removeLast()
+        update { if (it.drawHistory.size == last.draws) it.copy(remaining = last.remaining, added = last.added, lost = last.lost) else it.copy(added = it.added.filter { a -> a.source != last.source }) }
+    }
+
+    /** «Al empezar la partida»: con el mazo ya reconocido. */
+    private fun startEffects(db: CardDatabase) {
+        val current = state ?: return
+        if (startDone || current.deckCards.isEmpty()) return
+        startDone = true
+        for (id in current.deckCards.keys) for (change in effects(id)) if (change.trigger == DeckTrigger.START && change.mine) apply(change, id, db)
+    }
+
+    private fun shuffleBack(candidates: List<Int>, db: CardDatabase) {
+        val current = state ?: return
+        val own = candidates.firstOrNull { current.remainingOf(it) < (current.deckCards[it] ?: 0) }
+        if (own != null) seenCards += SeenCard(current.turn, candidates, returned = true)
+        update { if (own != null) it.returnToDeck(own) else it.addToDeck(AddedCards(candidates.firstOrNull { id -> db.byDbfId(id) != null }, 1)) }
     }
 
     private fun inferOpponentClass(state: TrackerState, db: CardDatabase): HsClass =
@@ -179,8 +252,17 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
 
     private fun drawSeen(state: TrackerState, candidates: List<Int>, db: CardDatabase): TrackerState {
         val id = candidates.firstOrNull { state.remainingOf(it) > 0 }
-        if (id != null) return state.draw(id)
+        // Con copias añadidas encima del mazo, son las primeras en salir
+        if (id != null && state.addedOf(id, DeckPlace.TOP) == 0) return state.draw(id)
+        candidates.firstOrNull { state.addedOf(it) > 0 }?.let { return state.takeAdded(it) }
         val card = db.byDbfId(candidates.first())
+        // Una carta de otra lista que llega del mazo: es una de las que entraron sin saber cuáles eran
+        if (candidates.none { it in state.deckCards }) {
+            if (card != null && state.added.any { it.dbfId == null && (it.source == null || DeckEffects.couldBe(db.byDbfId(it.source), card)) }) return state.takeAdded(null).addExtraDraw(card.dbfId.toString())
+            candidates.firstOrNull { it in db.shuffledTokens }?.let { token ->
+                if (state.deckCards.keys.any { token in db.shuffledBy(it) }) return state.copy(early = state.early + (token to (state.early[token] ?: 0) + 1))
+            }
+        }
         val withExtra = state.addExtraDraw(candidates.first().toString())
         val cls = card?.hsClass
         return if (state.playerClass == HsClass.UNKNOWN && cls != null && cls.isPlayable) withExtra.copy(playerClass = cls) else withExtra
@@ -205,6 +287,9 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
             wentFirst = current.wentFirst,
             extraDraws = current.extraDraws.filter { it !in seenIds },
             timeline = current.timeline.filter { it.type == TimelineType.OPPONENT_PLAY },
+            added = current.added,
+            lost = current.lost,
+            early = current.early,
         )
         for (seen in seenCards) {
             state = state.copy(turn = seen.turn)

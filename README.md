@@ -2,7 +2,7 @@
 
 > App independiente de PitPat Controller. Vive en esta rama solo para poder descargarla.
 
-**Descarga directa:** [TabernaTracker-1.6-compartir.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/TabernaTracker-1.6-compartir.apk)
+**Descarga directa:** [TabernaTracker-1.7-compartir.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/TabernaTracker-1.7-compartir.apk)
 
 Tracker de mazos para Hearthstone en Android. Lee la pantalla con reconocimiento de texto dentro del móvil.
 
@@ -10,20 +10,22 @@ Tracker de mazos para Hearthstone en Android. Lee la pantalla con reconocimiento
 - Los datos de la comunidad (mazos, niveles, enfrentamientos, mulligan, Descubrir y Arena) salen de la parte pública de HSReplay.net: Bronce a Oro, sin cuenta. No es una API oficial y puede cambiar. Ojo: con el parámetro `Region` rechaza las consultas.
 - `Pools.kt` interpreta el texto inglés de las cartas para saber qué puede salir de cada efecto al azar. Si no entiende una frase, no enseña nada. Las imágenes salen de HearthstoneJSON y se guardan en la caché del móvil.
 - `WatchService` (con `AutoStart.kt`, que decide) espera a que se abra Hearthstone y saca él solo el permiso de compartir pantalla (`AskActivity`). Usa el acceso a datos de uso, no la accesibilidad. Hasta Android 13 el permiso se reutiliza mientras la app siga viva; desde el 14 hay que aceptarlo en cada sesión.
+- `ArtFinder.kt` y `HandReader.kt` reconocen las cartas del mazo por su dibujo en la mano (cerrada o desplegada), en la mesa y al robarlas, varias veces por segundo; la cuenta pesada está en `jni/hsocr.c`. `VisionGameTracker.kt` lo combina con el texto.
+- `DeckEffects.kt` lee en el texto de cada carta si mete o destruye cartas del mazo, y los porcentajes de robo se recalculan con lo que hay de verdad.
 - `SyncJob` lo pone todo al día una vez al día; las cartas nuevas vienen de HearthstoneJSON.com.
 - Licencia GPL-3.0 (`LICENSE`). Se basa en [HS Deck Tracker for Android](https://github.com/stroexd/hs-deck-tracker-android), de stroexd y colaboradores. Los archivos derivados lo indican en su primera línea.
 
 ## Descargar
 
-- `TabernaTracker-1.6.apk`: seguimiento automático (servicio de accesibilidad).
-- `TabernaTracker-1.6-compartir.apk`: sin accesibilidad; se comparte la pantalla en cada partida. Es la que hay que usar si el móvil bloquea la otra.
+- `TabernaTracker-1.7.apk`: seguimiento automático (servicio de accesibilidad).
+- `TabernaTracker-1.7-compartir.apk`: sin accesibilidad; se comparte la pantalla en cada partida. Es la que hay que usar si el móvil bloquea la otra.
 
 ## Carpetas
 
 | Carpeta | Contenido |
 |---|---|
 | `src/core` | Seguimiento, mazos, estadísticas. No depende de Android |
-| `src/ocr`, `jni` | Lectura de texto: PP-OCRv5 sobre ONNX Runtime |
+| `src/ocr`, `jni` | Lectura de texto (PP-OCRv5 sobre ONNX Runtime) y búsqueda de dibujos. `jni/build.sh` compila la parte en C |
 | `src/android` | Servicios, ventana flotante y actividad |
 | `assets/ui` | Pantallas de la app (HTML) |
 | `test` | Partida simulada, capturas de la ventana y de la interfaz |

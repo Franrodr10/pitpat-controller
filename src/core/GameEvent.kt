@@ -46,6 +46,14 @@ sealed interface GameEvent {
 
     /** Fin del mulligan: lo que se ofreció y lo que quedó en la mano (candidatos por carta). */
     data class MulliganDone(val offered: List<List<Int>>, val kept: List<List<Int>>) : GameEvent
+    /** Una carta propia ha salido de la mano para jugarse… */
+    data class FriendlyCardPlayed(val dbfIds: List<Int>) : GameEvent
+    /** …o no: se ha soltado y ha vuelto. */
+    data class FriendlyCardUnplayed(val dbfIds: List<Int>) : GameEvent
+    /** Una carta de la mano ha vuelto al mazo por el efecto de otra. */
+    data class FriendlyCardShuffledBack(val dbfIds: List<Int>) : GameEvent
+    /** Un esbirro propio ha dejado la mesa y no ha vuelto a la mano. */
+    data class FriendlyMinionDied(val dbfIds: List<Int>) : GameEvent
     data class OpponentCardSeen(val dbfIds: List<Int>) : GameEvent
 
     /** Counts the turns of both players. */

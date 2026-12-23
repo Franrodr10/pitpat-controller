@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.tabernatracker.app.core.GameEvent
 import com.tabernatracker.app.core.OcrLine
+import com.tabernatracker.app.ocr.ArgbImage
 import java.io.File
 import java.io.OutputStream
 import java.text.SimpleDateFormat
@@ -21,7 +22,7 @@ class Diagnostics(private val context: Context) {
     private val time = SimpleDateFormat("HHmmss_SSS", Locale.ROOT)
     private var lastShot = 0L
 
-    fun record(lines: List<OcrLine>, events: List<GameEvent>, notes: List<String>, shot: Capture, aspect: Float) {
+    fun record(lines: List<OcrLine>, events: List<GameEvent>, notes: List<String>, shot: ArgbImage, aspect: Float) {
         dir.mkdirs()
         val now = System.currentTimeMillis()
         val stamp = time.format(Date(now))
@@ -36,9 +37,11 @@ class Diagnostics(private val context: Context) {
         lastShot = now
         val shots = dir.listFiles { file -> file.name.endsWith(".jpg") }.orEmpty().sortedBy { it.lastModified() }
         if (shots.size >= MAX_SHOTS) shots.take(shots.size - MAX_SHOTS + 1).forEach { it.delete() }
-        val small = Bitmap.createScaledBitmap(shot.bitmap, 1000, 1000 * shot.bitmap.height / shot.bitmap.width, true)
+        val whole = Bitmap.createBitmap(shot.pixels, 0, shot.stride, shot.width, shot.height, Bitmap.Config.ARGB_8888)
+        val small = Bitmap.createScaledBitmap(whole, 1000, 1000 * whole.height / whole.width, true)
         File(dir, "$stamp.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 60, it) }
-        if (small !== shot.bitmap) small.recycle()
+        small.recycle()
+        if (small !== whole) whole.recycle()
     }
 
     companion object {

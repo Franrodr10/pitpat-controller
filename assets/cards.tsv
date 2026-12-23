@@ -7356,14 +7356,166 @@ C	132671	BE_EVENT_101	6	1	3	M	EVENT	Llegada de los Titanes	Llegada de los titane
 C	132673	BE_EVENT_102	5	1	3	S	EVENT	Terraformación oscura		Dark Terraforming					SHADOW			Inflige 5 p. de daño a un esbirro. Sigue por la izquierda y la derecha reduciendo el daño infligido en 1 p.	Deal 5 damage to a minion. This continues to the left and right with 1 less damage.
 C	133415	BE_861	4	0	1	N	BE	Gólem cristalino		Crystalline Golem		2	5	ELEMENTAL		TAUNT,DEATHRATTLE,REBORN		Provocar, Renacer, Último aliento: Repone 3 p. de salud a tu héroe.	Taunt, Reborn Deathrattle: Restore 3 Health to your hero.
 C	134936	BE_859	4	0	2	U	BE	Astudraco recolector	Dracovulpis buscador	Foraging Slyvern		2	4	BEAST		TAUNT,DEATHRATTLE		Provocar, Último aliento: Roba una cantidad de cartas equivalente al ataque de este esbirro.	Taunt Deathrattle: Draw cards equal to this minion's Attack.
+S	2587	2847
+S	129137	129250
+S	48753	48752
+S	56444	57478
+S	56717	56718
+S	56420	56626
+S	56510	56656
+S	56689	57782
+S	57166	57172
+S	56451	57631
+S	56534	57155
+S	56530	57156
+S	127033	127024
+S	127051	127024
+S	127058	127024
+S	40486	41842
+S	120393	64851
+S	51735	48752
+S	51738	48752
+S	61157	61591
+S	55104	55111
+S	55421	55437
+S	55030	55778
+S	114884	115184
+S	92332	92333
+S	145	1720
+S	110908	110883	111907	111908	111909	111910	111911	111912	111913
+S	110921	111919
+S	110744	110737
+S	110872	110737
+S	113677	110737
+S	2024	2221
+S	125893	127174
+S	125917	127507
+S	126255	129675
+S	126419	126421
+S	126423	126424
+S	2874	2997
+S	2951	2992
+S	9081	9082
+S	43228	45869
+S	43424	46545
+S	46454	46467
+S	77033	86229
+S	108980	48752
+S	105570	48752
+S	71254	71255
+S	71292	71291
+S	59089	59723
+S	58796	59723
+S	59724	59723
+S	59725	59723
+S	65693	65694
+S	64014	64015
+S	64388	64851
+S	120083	120142
+S	120482	120483
+S	120484	120483
+S	120485	120483
+S	117700	119563
+S	117599	42013
+S	104637	104638
+S	105472	108611
+S	50454	50455
+S	97099	97529
+S	97269	101924	101927	101928
+S	97282	101924	101927	101928
+S	98283	101924	101927	101928
+S	97683	101924	101927	101928
+S	54016	54017
+S	53938	56265
+S	41935	41491
+S	41357	41356
+S	41890	41889
+S	106301	106364
+S	106620	106621
+S	102658	2221
+S	102659	48752
+S	101269	100963
+S	101271	100963
+S	100103	100102
+S	61941	59723
+T	2847	AT_035t	3	1	0	R	TGT	¡Emboscada nerubiana!	Emboscada nerubiana	Nerubian Ambush!								Este hechizo se lanza al robarlo. Invocas un nerubiano 4/4 para tu oponente.	Casts When Drawn Summon a 4/4 Nerubian for your opponent.
+T	129250	BE_153t	2	1	0	P	BE	Juicio final		Final Reckoning					HOLY	LIFESTEAL		Robo de vida Inflige 3 p. de daño a todos los esbirros enemigos.	Lifesteal Deal 3 damage to all enemy minions.
+T	48752	BOT_511t	5	1	0	N	BOOMSDAY	Bomba		Bomb								Este hechizo se lanza al robarlo. Recibes 5 p. de daño.	Casts When Drawn You take 5 damage.
+T	57478	BT_019t	8	0	0	P	BLACK_TEMPLE	Murgorgoteo supremo	Murgurgle Supremo	Murgurgle Prime		6	3	MECHANICAL,MURLOC		BATTLECRY,DIVINE_SHIELD		Escudo divino Grito de batalla: Invoca a cuatro múrlocs aleatorios y les otorga Escudo divino.	Divine Shield Battlecry: Summon 4 random Murlocs. Give them Divine Shield.
+T	56718	BT_028t	7	0	0	M	BLACK_TEMPLE	Solarian suprema	Solarian Suprema	Solarian Prime		7	7	DEMON		BATTLECRY,SPELLPOWER		+1 p. de daño con hechizos Grito de batalla: Lanza 5 hechizos de mago aleatorios (contra los enemigos, si es posible).	Spell Damage +1 Battlecry: Cast 5 random Mage spells (targets enemies if possible).
+T	56626	BT_109t	7	0	0	C	BLACK_TEMPLE	Vashj suprema	Vashj Suprema	Vashj Prime		5	4	MECHANICAL,NAGA		BATTLECRY,SPELLPOWER		+1 p. de daño con hechizos Grito de batalla: Roba 3 hechizos. Cuestan (3) cristales menos.	Spell Damage +1 Battlecry: Draw 3 spells. Reduce their Cost by (3).
+T	56656	BT_123t	8	0	0	W	BLACK_TEMPLE	Kargath supremo	Kargath Supremo	Kargath Prime		10	10	MECHANICAL		RUSH		Embestir Cuando este esbirro ataca y mata a otro, obtienes 10 p. de armadura.	Rush. Whenever this attacks and kills a minion, gain 10 Armor.
+T	57782	BT_136t	10	0	0	U	BLACK_TEMPLE	Msshi'fn supremo	Msshi'fn Supremo	Msshi'fn Prime		9	9	MECHANICAL		TAUNT,CHOOSE_ONE		Provocar Elige una: Invoca a un gigante fúngico 9/9 con Provocar, o bien con Embestir.	Taunt Choose One - Summon a 9/9 Fungal Giant with Taunt; or Rush.
+T	57172	BT_197t	7	0	0	S	BLACK_TEMPLE	Relicario supremo	Relicario Supremo	Reliquary Prime		6	8			TAUNT,LIFESTEAL		Provocar Robo de vida Esquivo en el turno de tu oponente.	Taunt, Lifesteal Elusive on your opponent's turn.
+T	57631	BT_210t	8	0	0	H	BLACK_TEMPLE	Zixor supremo	Zixor Supremo	Zixor Prime		4	4	BEAST,MECHANICAL		BATTLECRY,RUSH		Embestir Grito de batalla: Invoca 3 copias de este esbirro.	Rush Battlecry: Summon 3 copies of this minion.
+T	57155	BT_309t	8	0	0	B	BLACK_TEMPLE	Kanrethad supremo	Kanrethad Supremo	Kanrethad Prime		7	6	DEMON,MECHANICAL		BATTLECRY		Grito de batalla: Invoca a tres demonios amistosos que hayan muerto durante esta partida.	Battlecry: Summon 3 friendly Demons that died this game.
+T	57156	BT_713t	6	0	0	R	BLACK_TEMPLE	Akama supremo	Akama Supremo	Akama Prime		6	5	DRAENEI		STEALTH		Sigilo permanente.	Permanently Stealthed.
+T	127024	CAP_400t2t	3	0	0	B	ESCAPEFROM_VIOLET_HOLD	Diablillo chivato	Diablinformante	Imp-formant		3	3	DEMON		LIFESTEAL		Robo de vida Se invoca al robarlo (para tu oponente)	Lifesteal Summoned When Drawn (for your opponent)
+T	41842	CFM_324t	5	0	0	C	GANGS	Guardián de la tormenta	El Guardián de la tormenta	The Storm Guardian		10	10			TAUNT		Provocar	Taunt
+T	61591	DMF_514t	3	1	0	R	DARKMOON_FAIRE	Tiques	Vales	Tickets								Este hechizo se lanza al robarlo. Invoca a un oso de peluche 3/3.	Casts When Drawn Summon a 3/3 Plush Bear.
 T	340	DREAM_01	2	0	0	N	EXPERT1	Hermana sonriente		Laughing Sister		3	5					Esquivo	Elusive
 T	301	DREAM_02	2	1	0	N	EXPERT1	Ysera despierta	El despertar de Ysera	Ysera Awakens					NATURE			Inflige 5 p. de daño a todos los personajes menos a Ysera.	Deal 5 damage to all characters except Ysera.
 T	489	DREAM_03	4	0	0	N	EXPERT1	Draco esmeralda		Emerald Drake		7	6	DRAGON					
 T	808	DREAM_04	0	1	0	N	EXPERT1	Sueño		Dream					NATURE			Devuelve a un esbirro a la mano de su dueño.	Return a minion to its owner's hand.
 T	217	DREAM_05	0	1	0	N	EXPERT1	Pesadilla		Nightmare					SHADOW			Otorga +5/+5 a un esbirro. Al comienzo de tu siguiente turno, lo destruye.	Give a minion +5/+5. At the start of your next turn, destroy it.
+T	55111	DRG_036t	5	1	0	R	DRAGONS	Vela de Aterracera	Vela de Ceratroz	Waxadred's Candle								Este hechizo se lanza al robarlo. Invoca a Aterracera.	Casts When Drawn Summon Waxadred.
+T	55437	DRG_071t	1	0	0	N	DRAGONS	Albatros		Albatross		1	1	BEAST					
+T	55778	DRG_320t	9	1	0	U	DRAGONS	Portal del sueño	Portal onírico	Dream Portal					NATURE			Este hechizo se lanza al robarlo. Invoca a un dragón aleatorio.	Casts When Drawn Summon a random Dragon.
+T	115184	EDR_260t	4	0	0	N	EMERALD_DREAM	Ilusión		Illusion		4	5	DRAGON		TAUNT		Se invoca al robarlo, Provocar.	Summoned When Drawn Taunt
 T	114655	EDR_840t	2	0	0	D	EMERALD_DREAM	Aterrasemilla canina	Sabueso de Semilla maldita	Hound Dreadseed		4	4	BEAST,UNDEAD				En Letargo durante 2 turnos. Cuando despierta, otorga +3 p. de ataque a tu héroe este turno.	Dormant for 2 turns. When this awakens, give your hero +3 Attack this turn.
 T	114658	EDR_840t1	1	0	0	D	EMERALD_DREAM	Aterrasemilla córvida	Cuervo de Semilla maldita	Crow Dreadseed		3	3	BEAST,UNDEAD				Esquivo En Letargo durante 1 turno.	Elusive Dormant for 1 turn.
 T	114661	EDR_840t2	3	0	0	D	EMERALD_DREAM	Aterrasemilla serpentígera	Serpiente de Semilla maldita	Serpent Dreadseed		5	5	BEAST,UNDEAD		TAUNT,LIFESTEAL		Provocar Robo de vida En Letargo durante 3 turnos.	Taunt, Lifesteal Dormant for 3 turns.
+T	92333	ETC_113t	2	1	0	N	BATTLE_OF_THE_BANDS	Instantánea de Fizzle		Fizzle's Snapshot								Añade las cartas fotografiadas a tu mano. (Una vez por partida).	Add the snapshotted cards to your hand. (Once per game)
+T	1720	EX1_345t	0	0	0	S	EXPERT1	Sombra de la nada		Shadow of Nothing		0	1					¡Los Juegos mentales han fracasado! ¡Tu oponente no tenía esbirros!	Mindgames whiffed! Your opponent had no minions!
+T	111919	GDB_234t	5	1	0	W	SPACE	Espora replicante		Replicating Spore								Invoca un esbirro aleatorio de coste 5. Tus futuras esporas replicantes también lo invocarán.	Summon a random 5-Cost minion. Your future Replicating Spores summon it as well.
+T	110737	GDB_430	1	1	0	N	SPACE	Asteroide		Asteroid								Este hechizo se lanza al robarlo. Inflige	Casts When Drawn Deal
+T	110883	GDB_471t	4	0	0	D	SPACE	Tripulante de ingeniería	Tripulante de motores	Engine Crewmate		4	4	DRAENEI		BATTLECRY,DIVINE_SHIELD		Escudo divino Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Divine Shield Battlecry: Summon every adjoining Crewmate.
+T	111907	GDB_471t2	4	0	0	D	SPACE	Tripulante de táctica	Tripulante de tácticas	Tactical Crewmate		4	4	DRAENEI		TAUNT,BATTLECRY		Provocar Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Taunt Battlecry: Summon every adjoining Crewmate.
+T	111908	GDB_471t3	4	0	0	D	SPACE	Tripulante de artillería		Gunner Crewmate		4	4	DRAENEI		BATTLECRY,RUSH		Embestir Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano	Rush Battlecry: Summon every adjoining Crewmate.
+T	111909	GDB_471t4	4	0	0	D	SPACE	Tripulante de puente	Tripulante de navegación	Helm Crewmate		4	4	DRAENEI		BATTLECRY,WINDFURY		Viento furioso Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Windfury Battlecry: Summon every adjoining Crewmate.
+T	111910	GDB_471t5	4	0	0	D	SPACE	Tripulante de reconocimiento		Recon Crewmate		4	4	DRAENEI		BATTLECRY		Esquivo Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Elusive Battlecry: Summon every adjoining Crewmate.
+T	111911	GDB_471t6	4	0	0	D	SPACE	Tripulante de investigación		Research Crewmate		4	4	DRAENEI		BATTLECRY,POISONOUS		Veneno Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Poisonous Battlecry: Summon every adjoining Crewmate.
+T	111912	GDB_471t7	4	0	0	D	SPACE	Tripulante de clínica	Tripulante de ayuda médica	Medical Crewmate		4	4	DRAENEI		BATTLECRY,LIFESTEAL		Robo de vida Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Lifesteal Battlecry: Summon every adjoining Crewmate.
+T	111913	GDB_471t8	4	0	0	D	SPACE	Tripulante de administración		Admin Crewmate		4	4	DRAENEI		BATTLECRY,REBORN		Renacer Grito de batalla: Invoca a todos los tripulantes que estén en la misma sucesión que este en tu mano.	Reborn Battlecry: Summon every adjoining Crewmate.
+T	2221	GVG_056t	6	1	0	W	GVG	Mina enterrada		Burrowing Mine								Este hechizo se lanza al robarlo. Recibes 10 p. de daño.	Casts When Drawn You take 10 damage.
+T	127174	JAIL_386t	1	1	0	W	ESCAPEFROM_VIOLET_HOLD	¡Equipamiento encontrado!	¡Armadura encontrada!	Found Gear!								Este hechizo se lanza al robarlo Obtienes 2 p. de armadura.	Casts When Drawn Gain 2 Armor.
+T	127507	JAIL_399t1	8	0	0	B	ESCAPEFROM_VIOLET_HOLD	Diabuelilla	Diablilla abuela	Grandmother Imp		8	8	DEMON		TAUNT,LIFESTEAL		Provocar Robo de vida	Taunt Lifesteal
+T	129675	JAIL_443t	1	1	0	K	ESCAPEFROM_VIOLET_HOLD	Añublo	Peste	Blight								Este hechizo se lanza al robarlo Inflige 2 p. de daño a tu héroe.	Casts When Drawn Deal 2 damage to your hero.
+T	126421	JAIL_879t	4	1	0	H	ESCAPEFROM_VIOLET_HOLD	Trampa de bestias activada	Cable trampa de bestias activado	Tripped Beast Tripwire								Este hechizo se lanza al robarlo Invoca una bestia aleatoria de coste 5.	Casts When Drawn Summon a random 5-Cost Beast.
+T	126424	JAIL_881t	3	1	0	H	ESCAPEFROM_VIOLET_HOLD	Trampa Arcana activada	Cable trampa arcano activado	Tripped Arcane Tripwire					ARCANE			Este hechizo se lanza al robarlo Inflige 4 p. de daño que se reparte entre todos los enemigos.	Casts When Drawn Deal 4 damage split among all enemies.
+T	2997	LOE_002t	3	1	0	M	LOE	Antorcha crepitante	Antorcha ardiente	Roaring Torch					FIRE			Inflige 6 p. de daño.	Deal 6 damage.
+T	2992	LOE_019t	2	1	0	N	LOE	Mapa del mono dorado	Mapa de la ruta al Mono dorado	Map to the Golden Monkey								Mete el mono dorado en tu mazo. Roba una carta.	Shuffle the Golden Monkey into your deck. Draw a card.
+T	9082	LOE_110t	4	1	0	N	LOE	Maldición ancestral		Ancient Curse					SHADOW			Este hechizo se lanza al robarlo. Recibes 7 p. de daño.	Casts When Drawn You take 7 damage.
+T	45869	LOOT_026t	4	0	0	R	LOOTAPALOOZA	Araña de línea Ley		Leyline Spider		4	4	BEAST					
+T	46545	LOOT_106t	5	1	0	M	LOOTAPALOOZA	Pergamino de maravilla	Pergamino de las maravillas	Scroll of Wonder								Este hechizo se lanza al robarlo. Lanza un hechizo aleatorio.	Casts When Drawn Cast a random spell.
+T	46467	LOOT_526t	4	1	0	N	LOOTAPALOOZA	Vela de la oscuridad		Darkness Candle								Este hechizo se lanza al robarlo. Sopla una vela.	Casts When Drawn Snuff out a candle.
+T	86229	MAW_005t	0	1	0	C	REVENDRETH	Incriminación	Incriminado	Framed						OVERLOAD		Este hechizo se lanza al robarlo Sobrecarga: (2)	Casts When Drawn Overload: (2)
 T	959	NEW1_032	3	0	0	H	LEGACY	Misha		Misha		4	4	BEAST		TAUNT		Provocar	Taunt
 T	226	NEW1_033	3	0	0	H	LEGACY	Leokk		Leokk		2	4	BEAST				Tus demás esbirros tienen +1 p. de ataque.	Your other minions have +1 Attack.
 T	100	NEW1_034	3	0	0	H	LEGACY	Bufar		Huffer		4	2	BEAST		CHARGE		Cargar	Charge
+T	71255	ONY_028t	6	1	0	S	ALTERAC_VALLEY	Fragmento de Mi'da		Fragment of Mi'da					HOLY			Este hechizo se lanza al robarlo. Invoca a Mi'da la Luz pura.	Casts When Drawn Summon Mi'da, Pure Light.
+T	71291	ONY_034t	1	1	0	B	ALTERAC_VALLEY	Agonía		Agony					SHADOW			Este hechizo se lanza al robarlo. Recibes 1 p. de daño de fatiga.	Casts When Drawn Take 1 Fatigue damage.
+T	59723	SCH_307t	0	1	0	BD	SCHOLOMANCE	Trozo de alma	Fragmento de alma	Soul Fragment					SHADOW			Este hechizo se lanza al robarlo Restaura 2 p. de salud a tu héroe.	Casts When Drawn Restore 2 Health to your hero.
+T	65694	SW_097t	1	1	0	W	STORMWIND	Piezas de gólem		Golem Parts								Este hechizo se lanza al robarlo. Invoca un gólem dañado 2/1.	Casts When Drawn Summon a 2/1 Damaged Golem.
+T	64015	SW_311t	1	1	0	R	STORMWIND	Sangrar	Sangrado	Bleed								Este hechizo se lanza al robarlo. Inflige 2 p. de daño al héroe enemigo.	Casts When Drawn Deal 2 damage to the enemy hero.
+T	64851	SW_439t	1	1	0	U	STORMWIND	Bellota		Acorn								Este hechizo se lanza al robarlo. Invoca a una ardilla 2/1.	Casts When Drawn Summon a 2/1 Squirrel.
+T	120142	TIME_020t2t	1	0	0	D	TIME_TRAVEL	Ur'zul a la fuga	Ur'zul fugitivo	Fleeing Ur'zul		1	1	DEMON		DEATHRATTLE		Último aliento: Tu oponente roba una carta y mete el Segundo Portal a Argus en su mazo.	Deathrattle: Your opponent draws a card. Shuffle the Second Portal to Argus into their deck.
+T	120483	TIME_025t	0	1	0	B	TIME_TRAVEL	Triturador del Tiempo	Desgarro temporal	Shred of Time								Este hechizo se lanza al robarlo Inflige 3 p. de daño a tu héroe.	Casts When Drawn Deal 3 damage to your hero.
+T	119563	TLC_513t2	3	0	0	R	THE_LOST_CITY	Ninja tortoliano	Ninja tortollano	Tortollan Ninja		3	3			STEALTH		Se invoca al robarlo. Sigilo.	Summoned When Drawn Stealth
+T	104638	TOY_829t	2	1	0	K	WHIZBANGS_WORKSHOP	Cabeza del Jinete		Horseman's Head								¡Al robarla, se lanza al enemigo temeroso con acierto! ¡Llena tu poder de héroe con las almas de los no-muertos!	When Drawn, this Casts and your enemy will cower! Imbue the souls of Undead into your Hero Power!
+T	108611	TOY_879t	2	1	0	S	WHIZBANGS_WORKSHOP	Caja reembalada	Caja reempaquetada	Repackaged Box								Añade a tu mano los esbirros resellados.	Add the resealed minions to your hand.
+T	50455	TRL_541t	1	1	0	N	TROLL	Sangre corrupta		Corrupted Blood					SHADOW			Este hechizo se lanza al robarlo. Sufres 3 p. de daño y mete dos copias en tu mazo.	Casts When Drawn Take 3 damage. After you draw, shuffle two copies of this into your deck.
+T	97529	TTN_083t	8	0	0	N	TITANS	Tirano de escarcha		Frost Tyrant		8	8					Se invoca al robarla.	Summoned When Drawn
+T	101924	TTN_450t	1	1	0	K	TITANS	Peste de sangre		Blood Plague								Este hechizo se lanza al robarlo. Recibes 2 p. de daño. Restaura 2 p. de salud al héroe enemigo.	Casts When Drawn Take 2 damage. Restore 2 Health to the enemy hero.
+T	101927	TTN_450t2	1	1	0	K	TITANS	Peste profana	Peste impía	Unholy Plague								Este hechizo se lanza al robarlo. Recibes 2 p. de daño. Invoca un no-muerto 2/2 para tu oponente.	Casts When Drawn Take 2 damage. Summon a 2/2 Undead for your opponent.
+T	101928	TTN_450t3	1	1	0	K	TITANS	Peste de escarcha		Frost Plague								Este hechizo se lanza al robarlo. Recibes 2 p. de daño. La siguiente carta que juegues cuesta (1) cristal más. (10 como máximo).	Casts When Drawn Take 2 damage. Your next card costs (1) more (up to 10).
+T	54017	ULD_286t	4	1	0	R	ULDUM	Sombra		Shadow					SHADOW			Este hechizo se lanza al robarlo. Invoca una copia de .	Casts When Drawn Summon a .
+T	56265	ULD_324t	1	0	0	B	ULDUM	Diablillo inútil		Worthless Imp		1	1	DEMON					
+T	41491	UNG_851t1	2	1	0	N	UNGORO	Sobre de Un'Goro	Paquete de Un'Goro	Un'Goro Pack								Añade 5 cartas de Viaje a Un'Goro a tu mano.	Add 5 Journey to Un'Goro cards to your hand.
+T	41356	UNG_914t1	1	0	0	H	UNGORO	Patriarca raptor		Raptor Patriarch		4	5	BEAST					
+T	42013	UNG_920t2	1	0	0	H	UNGORO	Prole de Carnassa	Crías de Carnassa	Carnassa's Brood		3	2	BEAST		BATTLECRY		Grito de batalla: Roba una carta.	Battlecry: Draw a card.
+T	41889	UNG_957t1	5	0	0	W	UNGORO	Matriarca cuernoatroz		Direhorn Matriarch		8	12	BEAST		TAUNT		Provocar	Taunt
+T	106364	VAC_321t	1	1	0	N	ISLAND_VACATION	Erupción		Eruption					FIRE			Este hechizo se lanza al robarlo. Inflige	Casts When Drawn Deal
+T	106621	VAC_933t	1	1	0	D	ISLAND_VACATION	Paracaídas		Parachute								Este hechizo se lanza al robarlo Invoca a un pirata 1/1 con Cargar.	Casts When Drawn Summon a 1/1 Pirate with Charge.
+T	100963	WW_044t	3	1	0	N	WILD_WEST	Barril de lodo	Barril de residuos	Barrel of Sludge					FEL			Cuando se juega, se descarta o se destruye, inflige 4 p. de daño al enemigo con menos salud.	When this is played, discarded, or destroyed, deal 4 damage to the lowest Health enemy.
+T	100102	WW_331t	0	1	0	N	WILD_WEST	Brebaje de culebras	Aceite de culebra	Snake Oil						TRADEABLE		Comerciable Inflige 0 p. de daño. Esto parece inútil...	Tradeable Deal 0 damage. This seems useless...

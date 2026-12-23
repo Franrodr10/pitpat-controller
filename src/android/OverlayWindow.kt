@@ -235,6 +235,10 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
             hub.stepFocusCost(id.substring(5).toInt())
             return
         }
+        if (id.startsWith("size:")) {
+            hub.adjustDeck(id.substring(5).toInt())
+            return
+        }
         when (id) {
             "win" -> hub.manualFinish(MatchResult.WIN)
             "loss" -> hub.manualFinish(MatchResult.LOSS)
@@ -288,7 +292,8 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
 
                 // En el mazo hay que esperar por si es un doble toque, que devuelve la carta
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                    look((pressed as? Target.DeckCard ?: return false).dbfId)
+                    val target = (pressed as? Target.DeckCard)?.takeIf { it.dbfId != 0 } ?: return false
+                    look(target.dbfId)
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     return true
                 }
