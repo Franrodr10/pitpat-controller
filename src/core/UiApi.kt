@@ -17,6 +17,8 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
         "archetype" -> archetype(args.optInt("id"))
         "rising" -> rising()
         "arena" -> arena(args.optString("query"), args.optString("class"))
+        "card" -> card(args)
+        "findCards" -> findCards(args.optString("query"))
         "updateDeck" -> JSONObject().put("ok", hub.updateDeck(args.optString("id")))
         "metaDeck" -> metaDeck(args.optString("id"))
         "stats" -> stats(args)
@@ -50,6 +52,49 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
         val card = hub.db.byDbfId(dbfId)
         return JSONObject().put("dbf", dbfId).put("name", hub.db.name(dbfId, language)).put("cost", card?.cost ?: 0).put("count", count)
             .put("rarity", "#%06X".format((card?.rarity ?: Rarity.FREE).color and 0xFFFFFF))
+    }
+
+    // ---------- Fichas de cartas ----------
+
+    private fun optionJson(c: Card): JSONObject = cardJson(c.dbfId, 1).put("id", c.id).put("text", c.text)
+
+    /** Una carta y todo lo que puede salir de ella. La clase es la del mazo desde el que se abre, la suya o la que se elija. */
+    private fun card(args: JSONObject): JSONObject {
+        val card = hub.db.byDbfId(args.optInt("dbf")) ?: return JSONObject().put("missing", true)
+        val deck = hub.deck(args.optString("deckId")) ?: hub.metaDeck(args.optString("metaId"))
+        val chosen = HsClass.values().firstOrNull { it.name == args.optString("class") && it.isPlayable }
+        val cls = chosen ?: deck?.heroClass ?: card.classes.firstOrNull { it.isPlayable } ?: HsClass.playable.first()
+        val format = deck?.format ?: hub.settings.format
+        val limit = args.optInt("limit", 60)
+        val view = hub.poolsOf(card.dbfId, cls, format, deck?.cards.orEmpty(), hub.community.choices(card.dbfId, format), limit = limit)
+        val groups = JSONArray()
+        for (g in view?.groups.orEmpty()) {
+            val rows = JSONArray()
+            for (r in g.rows) {
+                val row = JSONObject().put("dbf", r.dbfId).put("id", r.id).put("name", r.name).put("cost", r.cost).put("rarity", "#%06X".format(r.rarityColor and 0xFFFFFF))
+                    .put("stats", r.stats).put("text", r.text).put("chance", FocusBuilder.percent(r.chance))
+                r.rate?.let { row.put("rate", it) }
+                rows.put(row)
+            }
+            groups.put(JSONObject().put("title", g.title).put("detail", g.detail).put("summary", g.summary).put("count", g.count).put("rows", rows)
+                .also { o -> g.uniform?.let { o.put("each", FocusBuilder.percent(it)) } })
+        }
+        // El grupo depende de la clase solo en las neutrales que descubren o que miran «tu clase»
+        val asks = deck == null && card.isNeutral && hub.poolsDependOnClass(card.dbfId)
+        return optionJson(card).put("groups", groups).put("folder", language.folder).put("format", format.spanishName).put("random", hub.hasPools(card.dbfId)).put("class", classJson(cls))
+            .also { o -> if (asks) o.put("classes", JSONArray().also { a -> HsClass.playable.forEach { a.put(classJson(it)) } }) }
+    }
+
+    private fun findCards(query: String): JSONObject {
+        // Sin espacios ni apóstrofos: «nzoth» encuentra «N'Zoth»
+        fun tight(text: String) = normalizeForSearch(text).replace(" ", "")
+        val words = tight(query)
+        val list = JSONArray()
+        if (words.length < 2) return JSONObject().put("cards", list).put("total", 0)
+        val found = hub.db.cards.filter { hub.isLegal(it) && words in tight(it.name(language)) }.distinctBy { it.name(GameLanguage.EN_US) }
+            .sortedWith(byKeys({ if (tight(it.name(language)).startsWith(words)) 0 else 1 }, { it.name(language) }))
+        found.take(40).forEach { list.put(optionJson(it).put("random", hub.hasPools(it.dbfId))) }
+        return JSONObject().put("cards", list).put("total", found.size).put("format", hub.settings.format.spanishName)
     }
 
     private fun cardList(cards: Map<Int, Int>): JSONArray {
@@ -344,7 +389,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
 
     private fun set(args: JSONObject): JSONObject {
         val patch = hub.settings.toJson()
-        for (key in listOf("language", "side", "opacity", "scale", "showOdds", "hideDrawn", "format", "diagnostics", "oddsDraws", "autoUpdate", "autoDecks")) {
+        for (key in listOf("language", "side", "opacity", "scale", "showOdds", "hideDrawn", "format", "diagnostics", "oddsDraws", "autoUpdate", "autoDecks", "showPools")) {
             if (args.has(key)) patch.put(key, args.get(key))
         }
         hub.update { Settings.fromJson(patch) }

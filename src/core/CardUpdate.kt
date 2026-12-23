@@ -1,6 +1,7 @@
 package com.tabernatracker.app.core
 
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.util.Locale
 
@@ -25,9 +26,9 @@ class CardUpdate(private val file: File, private val base: String) {
         val version = latestVersion() ?: return null
         if (version <= (current.version.toIntOrNull() ?: 0)) return null
         val folder = version.toString()
-        val mexican = names(Http.get(url(folder, "esMX")).body)
-        val english = names(Http.get(url(folder, "enUS")).body)
-        val next = merge(current, Http.get(url(folder, "esES")).body, mexican, english, folder)
+        val mexican = strings(Http.get(url(folder, "esMX")).body, "name")
+        val body = Http.get(url(folder, "enUS")).body
+        val next = merge(current, Http.get(url(folder, "esES")).body, mexican, strings(body, "name"), strings(body, "text"), folder)
         val tmp = File(file.path + ".tmp")
         tmp.bufferedWriter().use { next.write(it) }
         if (!tmp.renameTo(file)) {
@@ -41,16 +42,27 @@ class CardUpdate(private val file: File, private val base: String) {
         private val types = mapOf("MINION" to CardType.MINION, "SPELL" to CardType.SPELL, "WEAPON" to CardType.WEAPON, "HERO" to CardType.HERO, "LOCATION" to CardType.LOCATION)
         private val skippedSets = setOf("VANILLA", "PLACEHOLDER_202204")
 
-        private fun names(json: String): Map<Int, String> {
+        private fun strings(json: String, field: String): Map<Int, String> {
             val list = JSONArray(json)
             val result = HashMap<Int, String>(list.length() * 2)
-            for (i in 0 until list.length()) list.optJSONObject(i)?.let { result[it.optInt("dbfId")] = it.optString("name") }
+            for (i in 0 until list.length()) list.optJSONObject(i)?.let { result[it.optInt("dbfId")] = it.optString(field) }
             return result
         }
 
+        private val marks = Regex("<[^>]+>|\\[x\\]")
+        private val plural = Regex("\\|4\\(([^,)]*),([^)]*)\\)")
+        private val counters = Regex("\\([^()]*\\{\\d\\}[^()]*\\)|\\{\\d\\}")
+        private val blanks = Regex("[\\s_&\\u00a0]+")
+
+        /** Igual que en tools/gencards.py: el texto como se lee en la carta. */
+        fun cleanText(text: String): String = text.replace(marks, "").substringBefore('~').substringBefore('@').replace(plural, "$2").replace(counters, "")
+            .replace(blanks, " ").replace("$", "").replace("#", "").trim()
+
+        private fun JSONObject.list(key: String): List<String> = optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+
         private fun clean(name: String) = name.replace('\t', ' ').replace('\n', ' ').trim()
 
-        fun merge(current: CardDatabase, spanish: String, mexican: Map<Int, String>, english: Map<Int, String>, version: String): CardDatabase {
+        fun merge(current: CardDatabase, spanish: String, mexican: Map<Int, String>, english: Map<Int, String>, englishText: Map<Int, String>, version: String): CardDatabase {
             val cards = LinkedHashMap<Int, Card>()
             current.cards.forEach { cards[it.dbfId] = it }
             val heroes = HashMap(current.heroes)
@@ -72,12 +84,17 @@ class CardUpdate(private val file: File, private val base: String) {
                     continue
                 }
                 if (classes.isEmpty()) classes += HsClass.NEUTRAL
-                val mechanics = o.optJSONArray("mechanics")?.let { m -> (0 until m.length()).map { m.optString(it) } }.orEmpty()
+                val mechanics = o.list("mechanics").toSet()
+                val before = cards[id]
                 val rarity = Rarity.values().firstOrNull { it.name == o.optString("rarity").uppercase(Locale.ROOT) } ?: Rarity.FREE
                 cards[id] = Card(
                     id, o.optString("id"), o.optInt("cost"), type, rarity, classes, set,
                     arrayOf(name, clean(mexican[id].orEmpty()).ifEmpty { name }, clean(english[id].orEmpty()).ifEmpty { name }),
                     discovers = mechanics.any { it == "DISCOVER" || it == "DREDGE" || it == "ADAPT" }, secret = "SECRET" in mechanics,
+                    attack = if (o.has("attack")) o.optInt("attack") else null, health = if (o.has("health")) o.optInt("health") else if (o.has("durability")) o.optInt("durability") else null,
+                    races = o.list("races").ifEmpty { listOf(o.optString("race")).filter { it.isNotEmpty() } }.toSet(), school = o.optString("spellSchool"), mechanics = mechanics,
+                    runes = o.optJSONObject("runeCost")?.let { c -> "B".repeat(c.optInt("blood")) + "F".repeat(c.optInt("frost")) + "U".repeat(c.optInt("unholy")) } ?: before?.runes.orEmpty(),
+                    text = cleanText(o.optString("text")), textEn = cleanText(englishText[id].orEmpty()),
                 )
             }
             return current.copy(cards.values.sortedBy { it.dbfId }, heroes, version)

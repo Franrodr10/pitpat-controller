@@ -4,9 +4,13 @@ errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def page(port,w=390,h=800):
-        c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5,has_touch=True,is_mobile=True,locale='es-ES'); g=c.new_page()
+        c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5,has_touch=True,is_mobile=True,locale='es-ES'); g=c.new_page(); c.route('**://art.hearthstonejson.com/**',art)
         g.on('pageerror',lambda e:errs.append(str(e))); g.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'favicon' not in m.text else None)
         g.goto(f'http://localhost:{port}/'); g.wait_for_timeout(300); return g
+    import io,zlib,colorsys
+    from PIL import Image
+    def art(r):
+        k=zlib.crc32(r.request.url.encode()); w,h=(256,59) if 'tiles' in r.request.url else (512,774); c=tuple(int(255*v) for v in colorsys.hsv_to_rgb(k%97/97,.55,.6)); o=io.BytesIO(); Image.new('RGB',(w,h),c).save(o,'PNG'); r.fulfill(body=o.getvalue(),content_type='image/png')
     n=0
     def shot(g,name): g.screenshot(path=f'out/ui_{name}.png')
     def full(g,name):
@@ -29,6 +33,9 @@ with sync_playwright() as p:
     g.click('[data-do=match]'); full(g,'match'); g.click('[data-do=flip]'); g.click('[data-do=back]')
     g.click('[data-do=history]'); full(g,'history'); g.click('[data-do=result][data-id=UNKNOWN]'); g.click('[data-do=match]'); assert 'Fue victoria' in g.inner_text('main'); full(g,'unknown'); g.click('[data-do=flip][data-r=WIN]'); assert 'Victoria' in g.inner_text('h1')
     g.click('[data-tab=decks]'); g.click('.row:has-text("Caza mayor")'); g.wait_for_timeout(100); full(g,'partial'); assert '18 de 30' in g.inner_text('main')
+    g.click('[data-tab=decks]'); g.click('[data-do=search]'); g.fill('#cardQ','gu'); shot(g,'search'); g.fill('#cardQ','guia del lab'); g.wait_for_timeout(80); assert 'Al azar' in g.inner_text('#found'); g.click('#found .o'); g.wait_for_timeout(150); full(g,'card'); assert '132 opciones' in g.inner_text('main') and 'coste 2' in g.inner_text('main') and '0,8' in g.inner_text('main'); g.click('[data-do=moreCards]'); g.wait_for_timeout(100); assert g.evaluate("document.querySelectorAll('.o').length")>100
+    g.click('.o'); g.wait_for_timeout(100); g.click('[data-do=back]'); g.click('[data-do=back]'); assert g.input_value('#cardQ')=='guia del lab'; g.fill('#cardQ','zzzz'); assert 'Ninguna carta' in g.inner_text('#found'); g.fill('#cardQ','qonzu'); assert 'onzu' in g.inner_text('#found'); g.fill('#cardQ','criatura de locura'); g.click('#found .o'); g.wait_for_timeout(80); a=g.inner_text('main'); g.click('.chip[data-id=MAGE]'); g.wait_for_timeout(80); assert g.inner_text('main')!=a; full(g,'card2')
+    g.click('[data-tab=decks]'); g.click('[data-do=deck]'); g.wait_for_timeout(300); g.click('.c'); g.wait_for_timeout(100); full(g,'card3'); g.click('[data-do=back]')
     g.click('[data-tab=meta]'); full(g,'tiers'); assert 'Nivel 1' in g.inner_text('main'); g.click('[data-do=archetype]'); full(g,'archetype'); assert 'Contra los más jugados' in g.inner_text('main'); g.click('[data-do=back]')
     g.click('[data-do=view][data-id=decks]'); full(g,'meta'); g.click('[data-do=sort][data-id=wr]'); g.click('[data-do=metaDeck]'); g.wait_for_timeout(700); full(g,'metadeck'); assert 'contra cada clase' in g.inner_text('main'); g.click('[data-do=saveMeta]'); g.wait_for_timeout(100); assert 'Guardado' in g.inner_text('#toast')
     g.click('[data-do=back]'); g.click('[data-do=cls][data-id=MAGE]'); assert 'Mage' in g.inner_text('main') or 'Mago' in g.inner_text('main')

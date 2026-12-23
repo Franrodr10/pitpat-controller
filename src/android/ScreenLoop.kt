@@ -27,7 +27,7 @@ class ScreenLoop(
     private val context: Context,
     private val source: FrameSource,
     private val isActive: () -> Boolean,
-    private val mask: () -> Rect?,
+    private val mask: () -> List<Rect>,
     private val onStopped: () -> Unit,
 ) {
     private val hub = context.app.hub
@@ -111,7 +111,7 @@ class ScreenLoop(
     private fun process(shot: Capture) {
         hub.capture.active = true
         val (realWidth, realHeight) = realDisplaySize(context)
-        val covered = mask()?.let { scaleMask(it, shot.width, shot.height, realWidth, realHeight) }
+        val covered = mask().map { scaleMask(it, shot.width, shot.height, realWidth, realHeight) }
         val print = try {
             fingerprint(shot, covered)
         } catch (e: Exception) {
@@ -125,7 +125,8 @@ class ScreenLoop(
         val reuse = known != null && before != null && now - lastReadAt < maxReuse() && isSimilar(print, before)
         if (stopped.get()) return
         worker.execute {
-            if (!reuse && hub.watchingEnd && readEnd(shot, aspect)) {
+            // Con una carta en grande encima, el centro no es del juego
+            if (!reuse && hub.watchingEnd && covered.size < 2 && readEnd(shot, aspect)) {
                 handler.post {
                     lastLines = null
                     lastPrint = null
@@ -173,12 +174,12 @@ class ScreenLoop(
         }
     }
 
-    private fun read(shot: Capture, covered: Rect?): List<OcrLine>? {
+    private fun read(shot: Capture, covered: List<Rect>): List<OcrLine>? {
         val engine = reader() ?: return null
         val started = SystemClock.elapsedRealtime()
         return try {
             val lines = engine.read(image(shot)) { box ->
-                covered != null && covered.intersects(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
+                covered.any { it.intersects(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt()) }
             }
             hub.capture.readMillis = SystemClock.elapsedRealtime() - started
             hub.capture.lines = lines.map { it.text }
@@ -211,14 +212,14 @@ class ScreenLoop(
     }
 
     /** Brillo de una rejilla gruesa sin la ventana flotante: basta para notar si algo ha cambiado. */
-    private fun fingerprint(shot: Capture, covered: Rect?): IntArray {
+    private fun fingerprint(shot: Capture, covered: List<Rect>): IntArray {
         val cellWidth = shot.width / GRID_X
         val cellHeight = shot.height / GRID_Y
         val result = IntArray(GRID_X * GRID_Y)
         for (gy in 0 until GRID_Y) for (gx in 0 until GRID_X) {
             val left = gx * cellWidth
             val top = gy * cellHeight
-            if (covered != null && covered.intersects(left, top, left + cellWidth, top + cellHeight)) {
+            if (covered.any { it.intersects(left, top, left + cellWidth, top + cellHeight) }) {
                 result[gy * GRID_X + gx] = -1
                 continue
             }

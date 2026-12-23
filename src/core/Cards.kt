@@ -64,6 +64,9 @@ enum class GameFormat(val id: Int, val spanishName: String) {
 enum class GameLanguage(val label: String) {
     ES_ES("Español (España)"), ES_MX("Español (Latinoamérica)"), EN_US("Inglés");
 
+    /** Como lo llama HearthstoneJSON: «esES». */
+    val folder: String get() = name.substring(0, 2).lowercase() + name.substring(3)
+
     companion object {
         fun fromName(name: String?): GameLanguage = values().firstOrNull { it.name == name } ?: ES_ES
     }
@@ -81,6 +84,17 @@ class Card(
     /** Al jugarla se elige entre varias cartas (Descubrir, Dragar o Adaptar). */
     val discovers: Boolean = false,
     val secret: Boolean = false,
+    val attack: Int? = null,
+    val health: Int? = null,
+    /** Tipos de esbirro, como los llama el juego por dentro (BEAST, DRAGON…). */
+    val races: Set<String> = emptySet(),
+    val school: String = "",
+    /** Palabras clave: TAUNT, DEATHRATTLE… */
+    val mechanics: Set<String> = emptySet(),
+    val runes: String = "",
+    val text: String = "",
+    /** El texto en inglés es el que se interpreta para calcular qué puede salir. */
+    val textEn: String = "",
 ) {
     /** Lo que cuesta crearla; las de Esencial y las gratuitas no cuestan nada. */
     val dust: Int get() = if (set == "CORE" || set == "EVENT") 0 else when (rarity) {
@@ -103,14 +117,18 @@ class CardDatabase(
     val heroes: Map<Int, HsClass> = emptyMap(),
     val version: String = "",
     private val bundles: Map<Int, List<Int>> = emptyMap(),
+    /** No se coleccionan ni se buscan al leer la pantalla; solo salen en sorteos. */
+    private val tokens: List<Card> = emptyList(),
 ) {
-    private val byDbf: Map<Int, Card> = HashMap<Int, Card>(cards.size * 2).apply { cards.forEach { put(it.dbfId, it) } }
+    private val byDbf: Map<Int, Card> = HashMap<Int, Card>(cards.size * 2).apply { cards.forEach { put(it.dbfId, it) }; tokens.forEach { put(it.dbfId, it) } }
+    private val tokenIds: Map<String, Card> = tokens.associateBy { it.id }
+    fun token(id: String): Card? = tokenIds[id]
 
     val isEmpty: Boolean get() = cards.isEmpty()
 
     fun byDbfId(dbfId: Int): Card? = byDbf[dbfId]
 
-    fun copy(cards: List<Card>, heroes: Map<Int, HsClass>, version: String): CardDatabase = CardDatabase(cards, heroes, version, bundles)
+    fun copy(cards: List<Card>, heroes: Map<Int, HsClass>, version: String): CardDatabase = CardDatabase(cards, heroes, version, bundles, tokens)
 
     /** Polvo para crear el mazo entero. Los acompañantes de una carta Fabulosa vienen con ella. */
     fun dust(deck: Map<Int, Int>): Int {
@@ -145,10 +163,11 @@ class CardDatabase(
         out.write("$version\n")
         for ((id, cls) in heroes) out.write("H\t$id\t${codeOf(cls)}\n")
         for ((id, list) in bundles) out.write("B\t$id\t${list.joinToString("\t")}\n")
-        for (c in cards) {
+        for (c in cards + tokens) {
             val fields = listOf(
-                "C", c.dbfId, c.id, c.cost, c.type.ordinal, c.rarity.ordinal, c.classes.map(::codeOf).joinToString(""), c.set,
+                if (c.id in tokenIds) "T" else "C", c.dbfId, c.id, c.cost, c.type.ordinal, c.rarity.ordinal, c.classes.map(::codeOf).joinToString(""), c.set,
                 c.names[0], if (c.names[1] == c.names[0]) "" else c.names[1], c.names[2], (if (c.discovers) "D" else "") + (if (c.secret) "S" else ""),
+                c.attack ?: "", c.health ?: "", c.races.joinToString(","), c.school, c.mechanics.joinToString(","), c.runes, c.text, c.textEn,
             )
             out.write(fields.joinToString("\t") + "\n")
         }
@@ -156,6 +175,11 @@ class CardDatabase(
 
     companion object {
         val EMPTY = CardDatabase(emptyList())
+        /** Las mismas combinaciones se repiten en miles de cartas: se comparte el conjunto. */
+        private val shared = HashMap<String, Set<String>>()
+        private fun codes(field: String?): Set<String> =
+            if (field.isNullOrEmpty()) emptySet() else synchronized(shared) { shared.getOrPut(field) { field.split(',').toCollection(LinkedHashSet()) } }
+
         private fun codeOf(cls: HsClass): Char = classByCode.entries.first { it.value == cls }.key
         private val classByCode: Map<Char, HsClass> = mapOf(
             'K' to HsClass.DEATHKNIGHT, 'D' to HsClass.DEMONHUNTER, 'U' to HsClass.DRUID, 'H' to HsClass.HUNTER,
@@ -169,6 +193,7 @@ class CardDatabase(
          */
         fun read(reader: BufferedReader): CardDatabase {
             val cards = ArrayList<Card>(8000)
+            val tokens = ArrayList<Card>()
             val heroes = HashMap<Int, HsClass>()
             val bundles = HashMap<Int, List<Int>>()
             val version = reader.readLine().orEmpty()
@@ -179,17 +204,20 @@ class CardDatabase(
                     heroes[f[1].toInt()] = classByCode[f[2][0]] ?: continue
                 } else if (f[0] == "B") {
                     bundles[f[1].toInt()] = f.drop(2).map { it.toInt() }
-                } else if (f[0] == "C" && f.size >= 11) {
+                } else if ((f[0] == "C" || f[0] == "T") && f.size >= 11) {
                     val classes = f[6].mapNotNullTo(LinkedHashSet()) { classByCode[it] }
                     if (classes.isEmpty()) classes += HsClass.NEUTRAL
-                    cards += Card(
+                    (if (f[0] == "T") tokens else cards) += Card(
                         f[1].toInt(), f[2], f[3].toInt(), CardType.values()[f[4].toInt()], Rarity.values()[f[5].toInt()],
                         classes, f[7], arrayOf(f[8], f[9].ifEmpty { f[8] }, f[10]),
                         discovers = 'D' in f.getOrElse(11) { "" }, secret = 'S' in f.getOrElse(11) { "" },
+                        attack = f.getOrNull(12)?.toIntOrNull(), health = f.getOrNull(13)?.toIntOrNull(), races = codes(f.getOrNull(14)),
+                        school = f.getOrElse(15) { "" }, mechanics = codes(f.getOrNull(16)), runes = f.getOrElse(17) { "" },
+                        text = f.getOrElse(18) { "" }, textEn = f.getOrElse(19) { "" },
                     )
                 }
             }
-            return CardDatabase(cards, heroes, version, bundles)
+            return CardDatabase(cards, heroes, version, bundles, tokens)
         }
     }
 }

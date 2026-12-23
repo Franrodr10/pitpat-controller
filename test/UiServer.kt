@@ -32,7 +32,7 @@ fun main(args: Array<String>) {
         val out: ByteArray = if (path.startsWith("/call/")) {
             val m = path.removePrefix("/call/"); val a = JSONObject(x.requestBody.bufferedReader().readText())
             (api.handle(m, a) ?: when (m) {
-                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", true).put("restricted", true).put("overlay", false).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.2")
+                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", true).put("restricted", true).put("overlay", false).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.4")
                 "loadGuide" -> { val d = hub.deck(a.optString("id")) ?: hub.metaDeck(a.optString("id")); JSONObject().put("ok", true).put("guideError", d?.let { hub.refreshGuide(it, a.optBoolean("force")).also { _ -> hub.refreshMatchups(d) } } ?: "") }
                 "refreshMeta" -> JSONObject().put("event", "meta").put("problem", hub.refreshMeta(true) ?: hub.refreshReport(true) ?: "")
                 "loadArena" -> JSONObject().put("event", "arena").put("problem", hub.community.refreshArena(hub.db, true) ?: "")

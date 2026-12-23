@@ -23,11 +23,13 @@ data class Settings(
     val autoUpdate: Boolean = true,
     /** Guardar solos los mazos con los que se juega. */
     val autoDecks: Boolean = true,
+    /** Al mantener pulsada una carta con azar, enseñar qué puede salir. */
+    val showPools: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("language", language.name).put("side", side.name).put("opacity", opacity.toDouble()).put("scale", scale.toDouble())
         .put("showOdds", showOdds).put("hideDrawn", hideDrawn).put("format", format.name).put("diagnostics", diagnostics)
-        .put("oddsDraws", oddsDraws).put("autoUpdate", autoUpdate).put("autoDecks", autoDecks)
+        .put("oddsDraws", oddsDraws).put("autoUpdate", autoUpdate).put("autoDecks", autoDecks).put("showPools", showPools)
         .also { o -> activeDeckId?.let { o.put("activeDeckId", it) } }
 
     companion object {
@@ -46,6 +48,7 @@ data class Settings(
             oddsDraws = o.optInt("oddsDraws", 1).takeIf { it in ODDS } ?: 1,
             autoUpdate = o.optBoolean("autoUpdate", true),
             autoDecks = o.optBoolean("autoDecks", true),
+            showPools = o.optBoolean("showPools", true),
         )
     }
 }
@@ -62,10 +65,10 @@ class CardRow(
 )
 
 /** [keep]: parte de los jugadores que se la queda; nulo si no hay datos de HSReplay. */
-class MulliganRow(val name: String, val cost: Int, val advice: Advice, val detail: String, val keep: Double?)
+class MulliganRow(val dbfId: Int, val name: String, val cost: Int, val advice: Advice, val detail: String, val keep: Double?)
 
 /** Una carta entre las que elegir (Descubrir o Arena). [rate]: victorias al elegirla, si se sabe. */
-class PickRow(val name: String, val cost: Int, val rate: Double?, val detail: String, val best: Boolean)
+class PickRow(val dbfId: Int, val name: String, val cost: Int, val rate: Double?, val detail: String, val best: Boolean)
 
 /** [share]: parte de los mazos del meta de su clase que lo llevan. */
 class SecretRow(val name: String, val cost: Int, val share: Double?)
@@ -109,6 +112,8 @@ class OverlayModel(
     val crowdMatchups: List<String>,
     val secrets: List<SecretRow>,
     val fatigue: String?,
+    /** Qué puede salir de la carta que se está mirando. */
+    val focus: FocusView? = null,
 )
 
 class CaptureStatus {
@@ -224,6 +229,9 @@ class Hub(
     @Synchronized
     fun loadCards(database: CardDatabase) {
         db = database
+        pools = PoolCalculator(database)
+        setsOf = null
+        cachedFocus = null
         // A mitad de partida se sigue con las cartas de antes: cambiarlas la cortaría
         if (inGame) staleIndex = true else index = null
         // Los códigos guardados no llevan los acompañantes de las cartas Fabulosas
@@ -374,10 +382,12 @@ class Hub(
                 turnStartedAt = 0
                 myMillis = 0
                 theirMillis = 0
+                focusId = null
             }
             if (event is GameEvent.TurnChanged) countTurn(reader.ownTurn != true)
             if (event is GameEvent.GameEnded) finish(event.result, event.sure) else tracker.onGameEvent(event, db)
         }
+        followFinger(reader)
         val inMenu = !inGame && readMenu(frame)
         val drafting = if (inGame) arenaWatcher.reset() else arenaWatcher.onFrame(frame, index!!, community.arena?.cards?.keys.orEmpty())
         if (drafting && arenaWatcher.pick != null) onNetwork { if (community.refreshArena(db, force = false) == null) changed() }
@@ -419,6 +429,119 @@ class Hub(
         if (ids.isNotEmpty()) onNetwork { if (community.refreshChoices(ids, format)) changed() }
         val list = currentDeck(state)?.let(::metaTwin)?.id ?: return
         if (asked.add("$list-$format")) onNetwork { if (community.refreshByClass(list, format)) changed() }
+    }
+
+    // ---------- Qué puede salir ----------
+
+    private var pools = PoolCalculator(db)
+    private var focusId: Int? = null
+    private var focusRival = false
+    private var focusPinned = false
+    private var focusUntil = 0L
+
+    /** La carta que se mantiene pulsada en el juego se queda en la ventana unos segundos después de soltarla. */
+    private fun followFinger(reader: VisionGameTracker) {
+        if (reader.choice.size >= 2 && !focusPinned) focusId = null
+        if (!settings.showPools) return
+        val own = tracker.state?.deckCards?.keys.orEmpty()
+        val held = reader.inspected.let { ids -> ids.firstOrNull { it in own } ?: ids.firstOrNull { db.byDbfId(it) != null } } ?: return
+        if (held == focusId) {
+            focusUntil = clock() + FOCUS_MILLIS
+            return
+        }
+        if (pools.pools(held).isEmpty()) return
+        focusId = held
+        focusRival = false
+        focusPinned = false
+        focusUntil = clock() + FOCUS_MILLIS
+        askChoices(held)
+        changed()
+    }
+
+    private fun askChoices(id: Int) {
+        val format = gameFormat()
+        if (db.byDbfId(id)?.discovers == true && community.choices(id, format) == null && asked.add("$id-$format")) onNetwork { if (community.refreshChoices(listOf(id), format)) changed() }
+    }
+
+    /** Abre a mano lo que puede salir de una carta. Devuelve false si no tiene nada al azar. */
+    @Synchronized
+    fun openFocus(dbfId: Int, rival: Boolean = false): Boolean {
+        if (pools.pools(dbfId).isEmpty()) return false
+        focusId = dbfId
+        focusRival = rival
+        focusPinned = true
+        if (focusView() == null) {
+            focusId = null
+            return false
+        }
+        askChoices(dbfId)
+        changed()
+        return true
+    }
+
+    /** Al tocar la lista deja de cerrarse sola. */
+    @Synchronized
+    fun keepFocus() {
+        focusPinned = true
+    }
+
+    @Synchronized
+    fun closeFocus() {
+        focusId = null
+        changed()
+    }
+
+    private class CachedFocus(val key: List<Any?>, val view: FocusView?)
+    private var cachedFocus: CachedFocus? = null
+
+    private fun focusView(): FocusView? {
+        val id = focusId ?: return null
+        if (!focusPinned && clock() >= focusUntil) {
+            focusId = null
+            return null
+        }
+        val state = tracker.state
+        val cls = (if (focusRival) state?.opponentClass else state?.playerClass) ?: HsClass.UNKNOWN
+        val format = gameFormat()
+        val rates = if (focusRival) null else community.choices(id, format)
+        val left = if (state == null || focusRival) emptyMap() else state.deckCards.keys.associateWith { state.remainingOf(it) }
+        // La ventana se repinta cada segundo: solo se recalcula si cambia algo
+        val key = listOf(id, cls, format, rates?.size, left, settings.language, focusPinned, db.version)
+        cachedFocus?.let { if (it.key == key) return it.view }
+        val view = poolsOf(id, cls, format, left, rates, focusPinned, FocusBuilder.OVERLAY_ROWS)
+        cachedFocus = CachedFocus(key, view)
+        return view
+    }
+
+    /** Qué puede salir de una carta jugada por [cls] en ese formato. */
+    fun poolsOf(id: Int, cls: HsClass, format: GameFormat, deck: Map<Int, Int>, rates: Map<Int, ChoiceStat>?, pinned: Boolean = true, limit: Int = Int.MAX_VALUE): FocusView? =
+        FocusBuilder(db, pools).build(id, cls, format == GameFormat.WILD, standardSets(), deck, rates, settings.language, pinned, limit)
+
+    fun hasPools(id: Int): Boolean = pools.pools(id).isNotEmpty()
+    fun poolsDependOnClass(id: Int): Boolean = pools.pools(id).any { !it.fromDeck && (it.filter.owner == Owner.MINE_OR_NEUTRAL || it.filter.owner == Owner.MINE || it.filter.owner == Owner.OTHER) }
+
+    /** Que se pueda jugar en el formato elegido en Ajustes. */
+    fun isLegal(card: Card): Boolean = settings.format == GameFormat.WILD || card.set in standardSets()
+
+    private var setsOf: List<MetaDeck>? = null
+    private var sets: Set<String> = PoolCalculator.STANDARD
+
+    /**
+     * Las expansiones de Estándar cambian cada año: valen las que de verdad se ven en sus mazos. Las cartas con versión en el
+     * conjunto Esencial no cuentan, porque en los mazos salen a veces con la impresión antigua.
+     */
+    private fun standardSets(): Set<String> {
+        val decks = meta[GameFormat.STANDARD].orEmpty()
+        if (setsOf !== decks) {
+            val core = db.cards.filter { it.set == "CORE" }.mapTo(HashSet()) { it.name(GameLanguage.EN_US) }
+            val seen = decks.flatMapTo(HashSet()) { it.cards.keys }.mapNotNull { db.byDbfId(it) }.filter { it.name(GameLanguage.EN_US) !in core }
+                .groupingBy { it.set }.eachCount().filterValues { it >= 5 }.keys
+            val real = if (seen.size in 4..11) seen + "CORE" else PoolCalculator.STANDARD
+            // Hasta la rotación solo pueden entrar expansiones, no salir
+            sets = if (clock() < NEXT_ROTATION) real + PoolCalculator.STANDARD else real
+            setsOf = decks
+        }
+        return sets
     }
 
     /** Lo que se lee ahora mismo como opciones de Descubrir. */
@@ -465,6 +588,7 @@ class Hub(
         matches = matches + record
         saveMatches()
         playedName = null
+        focusId = null
         if (settings.activeDeckId == null) tracker.preselect(null)
         val today = today()
         say(if (result == MatchResult.UNKNOWN) "Partida guardada sin resultado" else "${result.spanishName} guardada · hoy ${today.wins}–${today.losses}")
@@ -760,9 +884,7 @@ class Hub(
         lastSecrets?.let { if (it.cls == cls && it.decks === decks) return it.rows }
         val ofClass = decks.filter { it.heroClass == cls }
         val games = ofClass.sumOf { it.games.toLong() }
-        // Las expansiones de Estándar cambian cada año: valen las que de verdad se ven en sus mazos
-        val legal = if (format == GameFormat.WILD) null
-        else decks.flatMapTo(HashSet()) { it.cards.keys }.mapNotNull { db.byDbfId(it)?.set }.groupingBy { it }.eachCount().filterValues { it >= 5 }.keys
+        val legal = if (format == GameFormat.WILD) null else standardSets()
         val rows = db.cards.filter { it.secret && cls in it.classes && (legal == null || it.set in legal) }.groupBy { it.name(GameLanguage.EN_US) }.values.map { same ->
             val ids = same.mapTo(HashSet()) { it.dbfId }
             val with = ofClass.filter { d -> d.cards.keys.any { it in ids } }.sumOf { it.games.toLong() }
@@ -819,7 +941,7 @@ class Hub(
         val top = rates.filterNotNull().maxOrNull()
         return options.mapIndexed { i, ids ->
             val id = ids.first()
-            PickRow(db.name(id, settings.language), db.byDbfId(id)?.cost ?: 0, rates[i], detail(i), rates[i] != null && rates[i] == top)
+            PickRow(id, db.name(id, settings.language), db.byDbfId(id)?.cost ?: 0, rates[i], detail(i), rates[i] != null && rates[i] == top)
         }
     }
 
@@ -887,6 +1009,7 @@ class Hub(
                 in 1..5 -> if (state.remainingCount == 1) "Fatiga tras el próximo robo" else "Fatiga en ${state.remainingCount} robos"
                 else -> null
             },
+            focus = focusView(),
         )
     }
 
@@ -917,10 +1040,10 @@ class Hub(
             val keep = crowd?.keep
             if (keep == null) {
                 val detail = if (hint.games >= MulliganGuide.MIN_GAMES) "${own} al quedártela" else listOfNotNull("por coste", own).joinToString(" · ")
-                MulliganRow(card.name, card.cost, hint.advice, detail, null)
+                MulliganRow(card.dbfId, card.name, card.cost, hint.advice, detail, null)
             } else {
                 val detail = listOfNotNull(crowd.inHand?.let { "gana ${percent(it)}" }, own).joinToString(" · ")
-                MulliganRow(card.name, card.cost, MulliganGuide.byCrowd(keep), detail, keep)
+                MulliganRow(card.dbfId, card.name, card.cost, MulliganGuide.byCrowd(keep), detail, keep)
             }
         }
     }
@@ -1177,7 +1300,8 @@ class Hub(
             fun version(reader: BufferedReader) = reader.use { it.readLine() }.orEmpty().trim().toIntOrNull() ?: 0
             if (file.exists() && version(file.bufferedReader()) > version(bundled())) {
                 val own = runCatching { file.bufferedReader().use { CardDatabase.read(it) } }.getOrNull()
-                if (own != null && own.cards.size > 5_000) return own
+                // Las que bajó una versión anterior a la 1.4 no llevan los textos, que hacen falta para saber qué puede salir
+                if (own != null && own.cards.size > 5_000 && own.cards.any { it.textEn.isNotEmpty() }) return own
             }
             return bundled().use { CardDatabase.read(it) }
         }
@@ -1185,6 +1309,9 @@ class Hub(
         /** HSReplay renueva el listado cada día. */
         private const val META_MAX_AGE = 12L * 60 * 60 * 1000
         private const val MIN_PATCH_DECKS = 150
+        /** 1 de marzo de 2027: la rotación de Estándar es cada primavera. */
+        private const val NEXT_ROTATION = 1_803_859_200_000L
+        private const val FOCUS_MILLIS = 7_000L
         private const val PICKED_MAX_AGE = 15L * 60 * 1000
 
         fun startOfDay(time: Long): Long = java.util.Calendar.getInstance().apply {

@@ -76,7 +76,7 @@ class TrackerService : AccessibilityService() {
         if (loop == null) {
             lateinit var started: ScreenLoop
             started = ScreenLoop(
-                this, AccessibilitySource(this), isActive = { inFront }, mask = { window.bounds },
+                this, AccessibilitySource(this), isActive = { inFront }, mask = { window.covered },
                 onStopped = { handler.post { if (loop === started) loop = null } },
             )
             loop = started
@@ -158,7 +158,7 @@ class CaptureService : Service() {
             window.show()
             lateinit var started: ScreenLoop
             started = ScreenLoop(
-                this, ProjectionSource(this, projection), isActive = { true }, mask = { window.bounds },
+                this, ProjectionSource(this, projection), isActive = { true }, mask = { window.covered },
                 onStopped = { handler.post { if (loop === started) stopSelf() } },
             )
             loop = started

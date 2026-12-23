@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
@@ -28,7 +29,7 @@ import kotlin.math.abs
 
 /**
  * La ventana flotante, en el hueco que deja el tablero a izquierda o derecha. La usan el servicio de accesibilidad
- * y el de compartir pantalla. Solo se toca desde el hilo principal, salvo [bounds].
+ * y el de compartir pantalla. Solo se toca desde el hilo principal, salvo [covered].
  */
 class OverlayWindow(private val context: Context, windowType: Int, private val onHide: () -> Unit) {
     private val app = context.app
@@ -38,16 +39,31 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
     private val density = context.resources.displayMetrics.density
     private val handler = Handler(Looper.getMainLooper())
     private val renderer = OverlayRenderer(density)
+    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val art = CardArt(context) {
+        view?.invalidate()
+        peek.refresh()
+    }
+    private val peek: CardPeek = CardPeek(context, windowType, art, renderer)
     private var view: PanelView? = null
     private var collapsed = false
     private var side = hub.settings.side
     private val listener: () -> Unit = { refresh() }
     private val expire = Runnable { refresh() }
 
-    /** Lo que tapa en la pantalla, para que la lectura lo ignore. */
     @Volatile
-    var bounds: Rect? = null
-        private set
+    private var bounds: Rect? = null
+
+    /** Lo que tapa en la pantalla, para que la lectura lo ignore. */
+    val covered: List<Rect> get() = listOfNotNull(bounds, peek.bounds)
+
+    init {
+        renderer.art = { canvas, id, box ->
+            val image = art.tile(id)
+            if (image != null) canvas.drawBitmap(image, null, box, smooth)
+            image != null
+        }
+    }
 
     private val params = WindowManager.LayoutParams(
         1, 1, windowType,
@@ -98,6 +114,7 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
     }
 
     fun hide() {
+        peek.close()
         view?.visibility = View.GONE
         bounds = null
     }
@@ -106,6 +123,7 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         val current = view ?: return
         view = null
         bounds = null
+        peek.close()
         handler.removeCallbacks(expire)
         app.unlisten(listener)
         displayManager.unregisterDisplayListener(rotation)
@@ -127,7 +145,7 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         panel.invalidate()
         // El reloj del turno va por segundos; los avisos («Victoria guardada») caducan solos
         handler.removeCallbacks(expire)
-        handler.postDelayed(expire, if (panel.model.clock != null && !collapsed && panel.visibility == View.VISIBLE) 1_000 else 6_500)
+        handler.postDelayed(expire, if ((panel.model.clock != null || panel.model.focus != null) && !collapsed && panel.visibility == View.VISIBLE) 1_000 else 6_500)
     }
 
     private fun px(dp: Float): Int = (dp * density).toInt()
@@ -187,6 +205,18 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         hub.update { it.copy(side = nearest) }
     }
 
+    /** Una carta sin nada al azar se ve en grande; con azar, sale lo que puede tocar. */
+    private fun look(dbfId: Int, rival: Boolean = false) {
+        if (!hub.openFocus(dbfId, rival)) showCard(dbfId)
+    }
+
+    private fun showCard(dbfId: Int) {
+        val card = hub.db.byDbfId(dbfId) ?: return
+        // Mientras se miran opciones, la lista no se cierra sola
+        hub.keepFocus()
+        peek.show(card, hub.settings.language, bounds ?: return)
+    }
+
     private fun setCollapsed(value: Boolean) {
         collapsed = value
         place()
@@ -219,7 +249,9 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         var model: OverlayModel = hub.overlay()
         var alphaLevel = 0.92f
         private var tab = Tab.DECK
-        private val scrolls = FloatArray(Tab.values().size)
+        private val scrolls = FloatArray(Tab.values().size + 1)
+        private var focused = 0
+        private val page: Int get() = if (model.focus != null) scrolls.size - 1 else tab.ordinal
         private var dragging = false
         private var pressed: Target? = null
         private var lastX = 0f
@@ -234,6 +266,9 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
                     when (val target = pressed) {
                         is Target.Collapse -> setCollapsed(!collapsed)
                         is Target.SelectTab -> tab = target.tab
+                        is Target.Card -> showCard(target.dbfId)
+                        is Target.OpponentCard -> look(target.dbfId, rival = true)
+                        is Target.CloseFocus -> hub.closeFocus()
                         is Target.Action -> {
                             act(target.id)
                             if (target.id == "deck" || target.id == "new") tab = Tab.DECK
@@ -242,6 +277,13 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
                     }
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     invalidate()
+                    return true
+                }
+
+                // En el mazo hay que esperar por si es un doble toque, que devuelve la carta
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    look((pressed as? Target.DeckCard ?: return false).dbfId)
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     return true
                 }
 
@@ -265,7 +307,8 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
                 override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
                     if (dragging || pressed is Target.Header || pressed is Target.Collapse) return false
                     val limit = (renderer.contentHeight - renderer.bodyHeight).coerceAtLeast(0f)
-                    scrolls[tab.ordinal] = (scrolls[tab.ordinal] + distanceY).coerceIn(0f, limit)
+                    if (model.focus != null) hub.keepFocus()
+                    scrolls[page] = (scrolls[page] + distanceY).coerceIn(0f, limit)
                     invalidate()
                     return true
                 }
@@ -277,11 +320,16 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
                 renderer.drawBubble(canvas, model, alphaLevel)
                 return
             }
-            renderer.draw(canvas, width.toFloat(), height.toFloat(), model, tab, scrolls[tab.ordinal], alphaLevel)
+            val focus = model.focus?.dbfId ?: 0
+            if (focus != focused) {
+                focused = focus
+                scrolls[scrolls.size - 1] = 0f
+            }
+            renderer.draw(canvas, width.toFloat(), height.toFloat(), model, tab, scrolls[page], alphaLevel)
             // La lista ha menguado: se recoloca y se pinta otra vez
             val limit = (renderer.contentHeight - renderer.bodyHeight).coerceAtLeast(0f)
-            if (scrolls[tab.ordinal] > limit) {
-                scrolls[tab.ordinal] = limit
+            if (scrolls[page] > limit) {
+                scrolls[page] = limit
                 postInvalidateOnAnimation()
             }
         }

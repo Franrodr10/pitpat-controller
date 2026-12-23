@@ -78,6 +78,12 @@ class VisionGameTracker(
         private set
     private var choiceSeenAt = 0L
 
+    /** Carta que el jugador tiene ampliada ahora mismo porque la mantiene pulsada. */
+    var inspected: List<Int> = emptyList()
+        private set
+    private var inspectKey: String? = null
+    private var inspectFrames = 0
+
     /** De quién es el turno; nulo si aún no se ha leído. */
     val ownTurn: Boolean? get() = game.turnState
 
@@ -101,6 +107,8 @@ class VisionGameTracker(
         val coin: Boolean,
         val goesFirst: Boolean,
         val choice: Boolean,
+        /** Con el rótulo de «Elige una», no solo por ver varias cartas en fila. */
+        val choiceHeader: Boolean,
         val friendlyClass: HsClass?,
         val opponentClass: HsClass?,
         val cards: List<CardLine>,
@@ -147,6 +155,9 @@ class VisionGameTracker(
         val played = HashMap<String, Int>()
         val handMisses = HashMap<String, Pair<Int, Long>>()
         val popupLastSeen = HashMap<String, Long>()
+        /** Cuándo se vio llegar ampliada, recién robada. */
+        val flewAt = HashMap<String, Long>()
+        var turnAt = 0L
         val lastChoice = HashMap<String, Long>()
 
         val opponentLastSeen = HashMap<String, Long>()
@@ -279,6 +290,7 @@ class VisionGameTracker(
         phase = Phase.ENDED
         endedAt = now
         choice = emptyList()
+        inspected = emptyList()
     }
 
     /** Ya se ve un menú o la partida siguiente, dos capturas seguidas. */
@@ -395,6 +407,7 @@ class VisionGameTracker(
             coin = coin,
             goesFirst = goesFirst,
             choice = choiceHeader || isCardRow(outsideHand),
+            choiceHeader = choiceHeader,
             friendlyClass = friendly,
             opponentClass = opponent,
             cards = cards,
@@ -427,6 +440,7 @@ class VisionGameTracker(
         events += GameEvent.GameStarted
         game = Game(now)
         choice = emptyList()
+        inspected = emptyList()
         lastActivity = now
     }
 
@@ -537,6 +551,7 @@ class VisionGameTracker(
         readChoice(f, now)
         if (f.choice) f.cards.forEach { if (!ScreenRegions.isHand(it.line)) game.lastChoice[it.key] = now }
         handleOwnCards(f, now, events)
+        readInspected(f, now)
         handleOpponent(f, now, events)
         if (f.turn != null || f.cards.isNotEmpty()) lastActivity = now
         if (now - lastActivity > idleTimeoutMillis) {
@@ -555,6 +570,27 @@ class VisionGameTracker(
         } else if (choice.isNotEmpty() && now - choiceSeenAt > CHOICE_GONE_MILLIS) {
             choice = emptyList()
         }
+    }
+
+    /**
+     * Una carta ampliada fuera de la fila de la mano que no acaba de llegar ni es del rival: el jugador la mantiene pulsada.
+     * Al lado pueden salir cartas relacionadas; manda la que está en la mano.
+     */
+    private fun readInspected(f: FrameInfo, now: Long) {
+        val card = if (f.choiceHeader || f.mulliganSignal) null else {
+            val big = f.cards.filter {
+                !ScreenRegions.isHand(it.line) && now - (game.flewAt[it.key] ?: 0L) > ARRIVAL_MILLIS &&
+                    !(ScreenRegions.isDrawPopup(it.line) && now - game.turnAt < ARRIVAL_MILLIS)
+            }
+            val lookingAtHand = f.cards.count { ScreenRegions.isHandZoomRow(it.line) } >= 2
+            val held = big.filter { inHand(it.key) > 0 && (game.turnState != false || lookingAtHand || !ScreenRegions.isOpponentPopup(it.line)) }
+            // En la mesa también vale, pero solo en el turno propio: en el del rival es lo que está jugando
+            held.singleOrNull() ?: big.singleOrNull()?.takeIf { held.isEmpty() && game.turnState == true && !f.choice }
+        }
+        inspectFrames = if (card != null && card.key == inspectKey) inspectFrames + 1 else 1
+        inspectKey = card?.key
+        val sure = card != null && (inspectFrames >= 2 || (card.strong && inHand(card.key) > 0))
+        inspected = if (sure) ids[card!!.key].orEmpty() else emptyList()
     }
 
     /** Los nombres que están a la misma altura, de izquierda a derecha. */
@@ -587,6 +623,7 @@ class VisionGameTracker(
             game.turnCounter++
         }
         game.turnState = own
+        game.turnAt = now
         events += GameEvent.TurnChanged(game.turnCounter)
     }
 
@@ -624,6 +661,7 @@ class VisionGameTracker(
             val chosen = game.lastChoice[card.key]?.let { now - it < CHOICE_MEMORY_MILLIS } == true
             log { "Drawn${if (chosen) " (picked)" else ""}: ${describe(card)}" }
             emitDraw(card.key, 1, fromDeck = !chosen, events)
+            game.flewAt[card.key] = now
         }
     }
 
@@ -674,6 +712,7 @@ class VisionGameTracker(
         private const val MID_GAME_AFTER_END_MILLIS = 120_000L
         private const val MULLIGAN_TIMEOUT_MILLIS = 60_000L
         private const val CHOICE_MEMORY_MILLIS = 6_000L
+        private const val ARRIVAL_MILLIS = 3_000L
         private const val CHOICE_GONE_MILLIS = 1_200L
         private const val BANNER_HOLD_MILLIS = 3_000L
 

@@ -5,7 +5,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import com.tabernatracker.app.core.Advice
+import com.tabernatracker.app.core.Card
 import com.tabernatracker.app.core.CardRow
+import com.tabernatracker.app.core.CardType
+import com.tabernatracker.app.core.FocusBuilder
+import com.tabernatracker.app.core.FocusView
+import com.tabernatracker.app.core.GameLanguage
+import com.tabernatracker.app.core.OptionRow
 import com.tabernatracker.app.core.Settings
 import com.tabernatracker.app.core.HsClass
 import com.tabernatracker.app.core.MatchResult
@@ -24,8 +30,12 @@ sealed class Target {
     object Body : Target()
     class SelectTab(val tab: Tab) : Target()
     class DeckCard(val dbfId: Int) : Target()
-    class OpponentCard(val index: Int) : Target()
+    class OpponentCard(val index: Int, val dbfId: Int) : Target()
     class Action(val id: String) : Target()
+
+    /** Una carta que se puede ver en grande. */
+    class Card(val dbfId: Int) : Target()
+    object CloseFocus : Target()
 }
 
 /**
@@ -43,6 +53,9 @@ class OverlayRenderer(private val density: Float) {
     var scale = 1f
     var showOdds = true
     var oddsDraws = 1
+
+    /** Pinta el dibujo de una carta en ese hueco. Devuelve false si aún no lo tiene. */
+    var art: ((Canvas, String, RectF) -> Boolean)? = null
     private val unit: Float get() = density * scale
 
     /** Alto total del contenido de la pestaña, para el desplazamiento. */
@@ -121,6 +134,12 @@ class OverlayRenderer(private val density: Float) {
         canvas.drawRect(width - 20 * u, 15 * u, width - 9 * u, 17 * u, fill)
         targets += RectF(width - button, 0f, width, head) to Target.Collapse
 
+        val focus = model.focus
+        if (focus != null) {
+            focus(canvas, width, height, head, pad, focus, scroll)
+            return
+        }
+
         // Pestañas
         val tabs = 24 * u
         val names = listOf(Tab.DECK to "Mazo", Tab.OPPONENT to "Rival", Tab.MENU to "•••")
@@ -150,11 +169,65 @@ class OverlayRenderer(private val density: Float) {
         }
         contentHeight = body.y + scroll - top
         canvas.restore()
+        scrollBar(canvas, width, top, scroll)
+    }
+
+    private fun scrollBar(canvas: Canvas, width: Float, top: Float, scroll: Float) {
+        val u = unit
         if (contentHeight > bodyHeight + 1) {
             val size = max(14 * u, bodyHeight * bodyHeight / contentHeight)
             val at = top + (bodyHeight - size) * (scroll / (contentHeight - bodyHeight)).coerceIn(0f, 1f)
             box(canvas, width - 2.5f * u, at, width - 1 * u, at + size, argb(0.5f, 0xFFFFFF), u)
         }
+    }
+
+    /** Lo que puede salir de una carta ocupa el sitio de las pestañas hasta que se cierra. */
+    private fun focus(canvas: Canvas, width: Float, height: Float, head: Float, pad: Float, view: FocusView, scroll: Float) {
+        val u = unit
+        val bar = 28 * u
+        val close = 30 * u
+        label(canvas, view.name, pad, head + bar / 2, 11f, GOLD, strong = true, maxWidth = width - close - pad)
+        fill.color = MUTED
+        val cx = width - close / 2
+        val cy = head + bar / 2
+        fill.strokeWidth = 1.8f * u
+        canvas.drawLine(cx - 4.5f * u, cy - 4.5f * u, cx + 4.5f * u, cy + 4.5f * u, fill)
+        canvas.drawLine(cx - 4.5f * u, cy + 4.5f * u, cx + 4.5f * u, cy - 4.5f * u, fill)
+        targets += RectF(0f, head, width - close, head + bar) to Target.Card(view.dbfId)
+        targets += RectF(width - close, head, width, head + bar) to Target.CloseFocus
+        val top = head + bar
+        bodyHeight = height - top - 4 * u
+        targets += RectF(0f, top, width, height) to Target.Body
+        canvas.save()
+        canvas.clipRect(0f, top, width, top + bodyHeight)
+        val body = Body(canvas, width, pad, top, top + bodyHeight, top - scroll)
+        body.focus(view)
+        contentHeight = body.y + scroll - top
+        canvas.restore()
+        scrollBar(canvas, width, top, scroll)
+    }
+
+    /** Líneas del texto de cada carta: medirlas cuesta y la lista se repinta cada segundo. */
+    private val wrapped = HashMap<Int, List<String>>()
+    private var wrappedFor = 0f
+
+    /** La carta escrita, mientras llega su imagen o si no hay conexión. */
+    fun drawCard(canvas: Canvas, width: Float, height: Float, card: Card, language: GameLanguage, loading: Boolean) {
+        val u = unit
+        val pad = 14 * u
+        box(canvas, 0f, 0f, width, height, argb(0.98f, PANEL), 12 * u)
+        box(canvas, pad, pad, pad + 30 * u, pad + 30 * u, argb(1f, MANA), 6 * u)
+        label(canvas, card.cost.toString(), pad + 15 * u, pad + 15 * u, 17f, WHITE, strong = true, align = Paint.Align.CENTER)
+        label(canvas, card.name(language), pad + 38 * u, pad + 15 * u, 13f, WHITE, strong = true, maxWidth = width - 2 * pad - 38 * u)
+        val body = Body(canvas, width, pad, 0f, height, pad + 46 * u)
+        for (line in body.wrap(card.text, 12f, width - 2 * pad)) {
+            label(canvas, line, pad, body.y, 12f, WHITE)
+            body.y += 17 * u
+        }
+        if (card.type == CardType.MINION || card.type == CardType.WEAPON) {
+            label(canvas, "${card.attack ?: 0}/${card.health ?: 0}", width - pad, height - pad - 8 * u, 18f, GOLD, strong = true, align = Paint.Align.RIGHT)
+        }
+        label(canvas, if (loading) "Bajando la imagen…" else "Sin conexión", pad, height - pad - 6 * u, 9f, MUTED)
     }
 
     private fun time(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
@@ -210,6 +283,66 @@ class OverlayRenderer(private val density: Float) {
             return lines
         }
 
+        fun focus(view: FocusView) {
+            view.groups.forEachIndexed { i, g ->
+                if (i > 0) y += 8 * u
+                title(g.title, GOLD)
+                y -= 3 * u
+                note(g.detail)
+                val each = g.uniform?.let { if (g.title.startsWith("Descubre")) "sale el ${FocusBuilder.percent(it)} de las veces" else "${FocusBuilder.percent(it)} cada una" }
+                if (g.count == 1) note("Solo puede ser esta") else note(listOfNotNull("${g.count} opciones", each).joinToString(", ") + if (g.summary.isEmpty()) "" else ". ${g.summary}")
+                for (row in g.rows) option(row)
+                if (g.count > g.rows.size) note("Y ${g.count - g.rows.size} más. En la app están todas.")
+            }
+        }
+
+        /** Dibujo, coste, nombre y probabilidad; debajo, lo que hace. */
+        fun option(row: OptionRow) {
+            if (wrappedFor != width * u) {
+                wrapped.clear()
+                wrappedFor = width * u
+            }
+            val lines = wrapped.getOrPut(row.dbfId) {
+                val all = wrap(listOf(row.stats, row.text).filter { it.isNotEmpty() }.joinToString("  "), 8.5f, width - 2 * pad)
+                if (all.size <= TEXT_LINES) all else all.take(TEXT_LINES - 1) + all.drop(TEXT_LINES - 1).joinToString(" ")
+            }
+            val strip = 22 * u
+            val rate = row.rate?.let { "Gana el ${(it * 100).roundToInt()} % al elegirla" }
+            val h = strip + (lines.size + if (rate != null) 1 else 0) * 11.5f * u + 6 * u
+            if (visible(h)) {
+                val left = pad - 2 * u
+                val right = width - pad + 2 * u
+                val bottom = y + strip - u
+                box(canvas, left, y, right, bottom, argb(0.95f, ROW), 3 * u)
+                art?.invoke(canvas, row.id, RectF(right - min((bottom - y) * 4.34f, right - left - 24 * u), y, right, bottom))
+                box(canvas, left, y, left + 2.5f * u, bottom, row.rarityColor.toInt(), u)
+                val middle = (y + bottom) / 2
+                box(canvas, left + 4 * u, y + 2.5f * u, left + 20 * u, bottom - 2.5f * u, argb(1f, MANA), 3 * u)
+                label(canvas, row.cost.toString(), left + 12 * u, middle, 10.5f, WHITE, strong = true, align = Paint.Align.CENTER)
+                val chance = FocusBuilder.percent(row.chance)
+                text.typeface = bold
+                text.textSize = 9f * u
+                val used = text.measureText(chance)
+                box(canvas, right - used - 8 * u, y + 3 * u, right - 2 * u, bottom - 3 * u, argb(0.78f, INK), 3 * u)
+                label(canvas, chance, right - 5 * u, middle, 9f, WHITE, strong = true, align = Paint.Align.RIGHT)
+                val room = right - used - 11 * u - left - 24 * u
+                // Una sombra mínima para que se lea encima del dibujo
+                label(canvas, row.name, left + 24.6f * u, middle + 0.7f * u, 9.5f, argb(0.85f, INK), strong = true, maxWidth = room)
+                label(canvas, row.name, left + 24 * u, middle, 9.5f, WHITE, strong = true, maxWidth = room)
+                var at = y + strip + 6 * u
+                if (rate != null) {
+                    label(canvas, rate, pad, at, 8.5f, GREEN, strong = true)
+                    at += 11.5f * u
+                }
+                for (line in lines) {
+                    label(canvas, line, pad, at, 8.5f, MUTED, maxWidth = width - 2 * pad)
+                    at += 11.5f * u
+                }
+                target(left, y, right, y + h, Target.Card(row.dbfId))
+            }
+            y += h
+        }
+
         fun card(row: CardRow, target: Target?, odds: Boolean) {
             val h = 21 * u
             if (visible(h)) {
@@ -248,6 +381,7 @@ class OverlayRenderer(private val density: Float) {
                     val used = label(canvas, row.rate?.let { "${(it * 100).roundToInt()} %" } ?: "–", right - 5 * u, y + 10 * u, 12f, color, strong = true, align = Paint.Align.RIGHT)
                     label(canvas, row.name, left + 8 * u, y + 10 * u, 9.5f, WHITE, strong = true, maxWidth = right - left - used - 18 * u)
                     label(canvas, row.detail, left + 8 * u, y + 23.5f * u, 8.5f, MUTED, maxWidth = right - left - 12 * u)
+                    target(left, y, right, y + h, Target.Card(row.dbfId))
                 }
                 y += h
             }
@@ -314,7 +448,7 @@ class OverlayRenderer(private val density: Float) {
             if (model.extra.isNotEmpty()) {
                 y += 3 * u
                 title(if (model.deckKnown) "Fuera del mazo" else "Cartas vistas")
-                for (row in model.extra) card(row, null, false)
+                for (row in model.extra) card(row, Target.Card(row.dbfId), false)
             }
         }
 
@@ -342,6 +476,7 @@ class OverlayRenderer(private val density: Float) {
                     val used = label(canvas, word, right - 5 * u, y + 10 * u, if (keep != null) 12f else 10f, color, strong = true, align = Paint.Align.RIGHT)
                     label(canvas, row.name, left + 8 * u, y + 10 * u, 9.5f, WHITE, strong = true, maxWidth = right - left - used - 18 * u)
                     label(canvas, row.detail, left + 8 * u, y + 23.5f * u, 8.5f, MUTED, maxWidth = right - left - 12 * u)
+                    target(left, y, right, y + h, Target.Card(row.dbfId))
                 }
                 y += h
             }
@@ -356,12 +491,12 @@ class OverlayRenderer(private val density: Float) {
             for (line in model.crowdMatchups) note("HSReplay: ganas el $line")
             model.matchup?.let { note("Tú: $it") }
             if (model.opponent.isEmpty()) note("Todavía no ha jugado cartas que haya podido leer.")
-            for (row in model.opponent) card(row, Target.OpponentCard(row.index), false)
+            for (row in model.opponent) card(row, Target.OpponentCard(row.index, row.dbfId), false)
             model.predictionName?.let { name ->
                 y += 4 * u
                 title("Puede ser: $name", GOLD)
                 note(model.predictionDetail)
-                for (row in model.predicted) card(row, null, false)
+                for (row in model.predicted) card(row, Target.Card(row.dbfId), false)
             }
             if (model.secrets.isNotEmpty()) {
                 y += 4 * u
@@ -398,7 +533,7 @@ class OverlayRenderer(private val density: Float) {
                 action("Acabar: perdí", "loss", RED)
             }
             action("Empezar de cero", "new", MUTED)
-            note("¿Se ha saltado una carta? Mantenla pulsada en Mazo para marcarla robada; con doble toque vuelve al mazo. En Rival, mantener pulsado la quita. Si ocultas la ventana, vuelve al salir y entrar en Hearthstone.")
+            note("Toca cualquier carta para verla en grande; si tiene algo al azar, sale todo lo que puede tocar. ¿Se ha saltado una? Mantenla pulsada en Mazo para marcarla robada; con doble toque vuelve al mazo. En Rival, mantener pulsado la quita. Si ocultas la ventana, vuelve al salir y entrar en Hearthstone.")
         }
 
         fun action(name: String, id: String, color: Int) {
@@ -414,6 +549,7 @@ class OverlayRenderer(private val density: Float) {
 
     companion object {
         const val BUBBLE = 40f
+        private const val TEXT_LINES = 3
         private const val PANEL = 0x17141DL
         private const val INK = 0x0C0A11L
         private const val ROW = 0x2A2533L
