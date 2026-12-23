@@ -4,6 +4,10 @@
     <string name="tracker_description">Muestra tu mazo y las cartas del rival encima de Hearthstone.\n\nMientras Hearthstone está delante, hace capturas de pantalla y lee el texto dentro del móvil. Solo mira qué app está abierta: no lee el contenido de otras apps ni toca nada por ti.</string>
     <color name="background">#14111A</color>
     <color name="icon_background">#231A2E</color>
+    <style name="AskTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:colorBackground">@color/background</item>

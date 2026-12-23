@@ -11,6 +11,8 @@ import android.util.Log
 /** Una vez al día, con red, pone al día los mazos del meta y las guías aunque no se abra la app. */
 class SyncJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
+        // Si el móvil lo cerró para ahorrar batería, vuelve a estar pendiente
+        WatchService.start(this)
         app.sync { jobFinished(params, false) }
         return true
     }

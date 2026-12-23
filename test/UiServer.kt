@@ -24,6 +24,8 @@ fun main(args: Array<String>) {
         hub.restore(JSONObject().put("app", "taberna-tracker").put("decks", JSONArray().put(part.toJson())).put("matches", extra).toString()) }
     val api = UiApi(hub) { now }
     var accessibility = args[1] == "1"
+    // La edición de compartir pantalla, con los permisos que se van dando
+    val share: HashMap<String, Boolean>? = if (args.getOrNull(5) == "compartir") hashMapOf("auto" to false, "usage" to false, "overlay" to false) else null
     hub.capture.lines = listOf("Tu turno", "LISTO", "Seguir los pasos"); hub.capture.frames = if (accessibility) 412 else 0; hub.capture.readMillis = 380
     if (!accessibility) hub.capture.lines = emptyList()
     val s = HttpServer.create(InetSocketAddress(args[2].toInt()), 0)
@@ -32,7 +34,11 @@ fun main(args: Array<String>) {
         val out: ByteArray = if (path.startsWith("/call/")) {
             val m = path.removePrefix("/call/"); val a = JSONObject(x.requestBody.bufferedReader().readText())
             (api.handle(m, a) ?: when (m) {
-                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", true).put("restricted", true).put("overlay", false).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.5")
+                "device" -> JSONObject().put("accessibility", accessibility).put("canUseAccessibility", share == null).put("auto", share?.get("auto") == true).put("usage", share?.get("usage") == true).put("asksAlways", true).put("awake", false).put("restricted", true).put("overlay", share?.get("overlay") == true).put("hearthstone", true).put("diagnosticsSize", 2400000).put("version", "1.6")
+                "autoOn" -> { share!!["auto"] = true; JSONObject().put("ok", true) }
+                "autoOff" -> { share!!["auto"] = false; JSONObject().put("ok", true) }
+                "openUsage" -> { share!!["usage"] = true; JSONObject().put("ok", true) }
+                "openOverlay" -> { share!!["overlay"] = true; JSONObject().put("ok", true) }
                 "loadGuide" -> { val d = hub.deck(a.optString("id")) ?: hub.metaDeck(a.optString("id")); JSONObject().put("ok", true).put("guideError", d?.let { hub.refreshGuide(it, a.optBoolean("force")).also { _ -> hub.refreshMatchups(d) } } ?: "") }
                 "refreshMeta" -> JSONObject().put("event", "meta").put("problem", hub.refreshMeta(true) ?: hub.refreshReport(true) ?: "")
                 "loadArena" -> JSONObject().put("event", "arena").put("problem", hub.community.refreshArena(hub.db, true) ?: "")

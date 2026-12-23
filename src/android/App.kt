@@ -26,6 +26,10 @@ class App : Application() {
 
     /** Aparte, porque HSReplay puede tardar medio minuto en contestar. */
     val network = Executors.newSingleThreadExecutor()
+
+    /** Permiso para compartir pantalla que aún se puede volver a usar (Android 10 a 13). */
+    @Volatile
+    var grant: Pair<Int, Intent>? = null
     private val main = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
     private val publish = Runnable { listeners.forEach { it() } }

@@ -118,13 +118,26 @@ class TrackerService : AccessibilityService() {
 class CaptureService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var overlay: OverlayWindow? = null
+
+    @Volatile
     private var loop: ScreenLoop? = null
+
+    @Volatile
+    private var inFront = true
+
+    /** Con otra app delante, ni ventana ni capturas; al volver a Hearthstone sigue donde estaba. */
+    fun setInFront(value: Boolean) {
+        if (value == inFront) return
+        inFront = value
+        if (value) overlay?.show() else overlay?.hide()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_SHOW -> {
+                inFront = true
                 overlay?.show()
                 return START_NOT_STICKY
             }
@@ -154,18 +167,23 @@ class CaptureService : Service() {
                 return START_NOT_STICKY
             }
             loop?.stop()
+            inFront = true
             val window = overlay ?: OverlayWindow(this, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, onHide = {}).also { overlay = it }
             window.show()
             lateinit var started: ScreenLoop
             started = ScreenLoop(
-                this, ProjectionSource(this, projection), isActive = { true }, mask = { window.covered },
+                this, ProjectionSource(this, projection), isActive = { inFront }, mask = { window.covered },
                 onStopped = { handler.post { if (loop === started) stopSelf() } },
             )
             loop = started
+            current = this
             started.start()
         } catch (e: RuntimeException) {
             Log.e(TAG, "No se puede compartir la pantalla", e)
-            app.hub.capture.error = "No se ha podido compartir la pantalla"
+            // El permiso guardado ya no vale: se pide otra vez
+            app.grant = null
+            if (intent.getBooleanExtra(EXTRA_REUSED, false)) runCatching { startActivity(AskActivity.intent(this)) }
+            else app.hub.capture.error = "No se ha podido compartir la pantalla"
             stopSelf()
         }
         return START_NOT_STICKY
@@ -191,6 +209,7 @@ class CaptureService : Service() {
     }
 
     override fun onDestroy() {
+        if (current === this) current = null
         val running = loop
         loop = null
         running?.stop()
@@ -205,6 +224,12 @@ class CaptureService : Service() {
         const val ACTION_SHOW = "com.tabernatracker.app.SHOW"
         const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"
+        const val EXTRA_REUSED = "reused"
+
+        @Volatile
+        var current: CaptureService? = null
+            private set
+        val sharing: Boolean get() = current?.loop != null
         private const val CHANNEL = "seguimiento"
         private const val NOTIFICATION_ID = 7
     }

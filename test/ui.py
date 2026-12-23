@@ -18,6 +18,9 @@ with sync_playwright() as p:
         ov=g.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>391&&!e.closest('.chips')).map(e=>e.className+':'+e.textContent.slice(0,30)).slice(0,4)")
         if ov: errs.append(f'{name} se sale: {ov}')
         g.set_viewport_size({'width':390,'height':800})
+    q=page(8103); again=lambda: (q.evaluate("onNative('changed',{})"),q.wait_for_timeout(1300)); full(q,"auto0"); assert 'Que se abra sola' in q.inner_text('main'); q.click('[data-m=autoOn]'); again(); full(q,'auto1'); assert 'ajuste restringido' in q.inner_text('main')
+    q.click('[data-m=openOverlay]'); again(); assert 'Listo.' in q.inner_text('main'); q.click('[data-m=openUsage]'); again(); full(q,'auto2'); t=q.inner_text('main'); assert 'Todo listo' in t and 'Abrir Hearthstone' in t and 'Compartir pantalla y jugar' not in t, t
+    q.click('[data-tab=settings]'); q.wait_for_timeout(100); full(q,'auto3'); assert q.is_checked('#autoSw'); q.uncheck('#autoSw'); q.wait_for_timeout(100); assert not q.is_checked('#autoSw'); q.click('[data-tab=play]'); q.wait_for_timeout(100); assert 'Activar' in q.inner_text('main')
     g=page(8101); full(g,'play')
     g.click('[data-tab=decks]'); full(g,'decks'); g.click('[data-do=deck]'); g.wait_for_timeout(100); full(g,'deck')
     g.click('[data-do=rename]'); g.fill('dialog input','Pícaro nuevo'); g.click('dialog [data-y]'); assert 'Pícaro nuevo' in g.inner_text('h1')

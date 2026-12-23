@@ -102,6 +102,7 @@ select{background:var(--raise);border:1px solid var(--line);border-radius:10px;p
 input[type=range]{width:46%;accent-color:var(--gold);height:32px}
 input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text}
 textarea{height:120px;resize:none;font-size:14px}
+.link{display:inline;padding:0;color:var(--gold);text-decoration:underline;font-size:inherit}
 .sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;margin:0;flex:none}
 .sw::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--ink);top:3px;left:3px;transition:left .15s}
 .sw:checked{background:var(--gold)}.sw:checked::after{left:25px;background:var(--gold-ink)}
@@ -232,14 +233,21 @@ const isoDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMo
 const screens={
 play(){
   const d=api("device"),l=api("live"),k=api("decks"),s=api("settings");
-  const auto=d.accessibility,has=k.decks.length>0;
+  const ready=d.auto&&d.usage&&d.overlay&&!d.canUseAccessibility,auto=d.accessibility||ready,has=k.decks.length>0;
   const live=l.capturing;
   let h=`<h1>${l.inGame?"Partida en curso":live?"Leyendo Hearthstone":auto?"Todo listo":"Prepara el tracker"}</h1>`;
   if(l.error)h+=`<p class="card" style="margin-top:14px;color:var(--bad)">${esc(l.error)}</p>`;
   if(l.inGame||live)h+=`<div class="card" style="margin-top:14px"><b>${esc(l.deck)}</b><p class="soft">${l.inGame?`${l.total?`${l.left} de ${l.total} cartas en el mazo. `:""}Turno ${l.turn}${l.opponent.id==="UNKNOWN"?"":", contra "+esc(l.opponent.name)}.`:esc(l.status)+". Abre Hearthstone y juega."}</p></div>`;
   if(l.last){const t=l.today;h+=`<button class="kpi" data-do="today" style="margin-top:14px;width:100%;text-align:left"><div><span class="soft small">Hoy</span><strong style="font-size:44px">${t.w} – ${t.l}</strong></div><div class="side">${t.rate==null?"":`<b>${pct(t.rate)}</b>`}Última: ${l.last.result==="UNKNOWN"?"sin resultado":l.last.resultName.toLowerCase()}<br>contra ${esc(l.last.opponent.name)}</div></button>`}
+  if(ready&&!live)h+=`<p class="soft" style="margin:8px 0 4px">Abre Hearthstone cuando quieras. ${d.asksAlways?"Android te preguntará si compartes la pantalla: acepta y aparece la ventana.":"La primera vez después de encender el móvil, acepta compartir la pantalla. Las demás, la ventana aparece sola."}</p>`;
+  if(!auto&&!d.canUseAccessibility&&!live){
+    const st=[[d.overlay,"Mostrar sobre otras apps","Para poner la ventana encima del juego.","openOverlay"],[d.usage,"Acceso a datos de uso","Para saber cuándo abres Hearthstone. Solo mira qué app hay delante y no guarda nada. Busca Taberna Tracker en la lista y actívala.","openUsage"]];
+    h+=`<div class="card" style="margin-top:14px"><b>Que se abra sola con Hearthstone</b><p class="soft small" style="margin-top:4px">${d.auto?"Faltan estos permisos. Solo se dan una vez.":"Entras en Hearthstone, aceptas y aparece la ventana, sin abrir antes esta app."}</p>${d.auto?"":`<div class="stack" style="margin-top:12px"><button class="btn main" data-do="native" data-m="autoOn">Activar</button></div>`}</div>`;
+    if(d.auto)h+=`<div class="steps" style="margin-top:14px">${st.map((x,i)=>`<div class="step"><span class="n">${x[0]?"✓":i+1}</span><div><b>${x[1]}</b>${x[0]?'<p class="soft small">Listo.</p>':`<p class="soft small">${x[2]}</p><div class="stack"><button class="btn main" data-do="native" data-m="${x[3]}">Dar permiso</button></div>`}</div></div>`).join("")}</div>`
+      +(d.restricted&&!d.usage?`<p class="soft small" style="margin-top:12px">¿Sale en gris o «ajuste restringido»? Abre la <button class="link" data-do="native" data-m="openAppInfo">información de la app</button>, toca ⋮ arriba a la derecha y elige «Permitir ajustes restringidos».</p>`:"");
+  }
   if(!auto){
-    h+=`<p class="soft" style="margin:8px 0 18px">${d.canUseAccessibility?"Solo hay que hacerlo una vez.":live?"":"Cada vez que vayas a jugar, toca «Compartir pantalla y jugar» y elige compartir toda la pantalla. Mientras compartes, la app lee lo que haya en pantalla, pero nada sale del móvil."}</p><div class="steps">`;
+    h+=`<p class="soft" style="margin:8px 0 18px">${d.canUseAccessibility?"Solo hay que hacerlo una vez.":live?"":"O hazlo a mano: toca «Compartir pantalla y jugar» cada vez. Mientras compartes, la app lee lo que haya en pantalla, pero nada sale del móvil."}</p><div class="steps">`;
     if(d.canUseAccessibility)h+=`<div class="step"><span class="n">1</span><div><b>Activa el seguimiento automático</b><p class="soft small">En Accesibilidad, entra en Taberna Tracker y actívalo. Sirve para hacer capturas mientras Hearthstone está delante; no lee otras apps.</p><div class="stack"><button class="btn main" data-do="native" data-m="openAccessibility">Abrir Accesibilidad</button></div></div></div>`
       +(d.restricted?`<div class="step"><span class="n">2</span><div><b>¿Sale en gris o «ajuste restringido»?</b><p class="soft small">Abre la información de la app, toca ⋮ arriba a la derecha y elige «Permitir ajustes restringidos». Después repite el paso 1.</p><div class="stack"><button class="btn ghost" data-do="native" data-m="openAppInfo">Información de la app</button></div></div></div>`:"");
     h+=`</div>`;
@@ -249,7 +257,7 @@ play(){
   if(!has)h+=`<button class="btn ${auto?"main":""}" data-do="paste">Pegar código de mazo</button>`;
   if(auto)h+=`<button class="btn ${has?"main":""}" data-do="native" data-m="launchGame">Abrir Hearthstone</button>`;
   else if(live)h+=`<button class="btn" data-do="native" data-m="launchGame">Volver a Hearthstone</button><button class="btn ghost" data-do="native" data-m="stopCapture">Dejar de compartir</button>`;
-  else h+=`<button class="btn ${d.canUseAccessibility?"ghost":"main"}" data-do="native" data-m="startCapture">${d.canUseAccessibility?"Mejor compartir pantalla cada vez":"Compartir pantalla y jugar"}</button>`;
+  else h+=`<button class="btn ${d.canUseAccessibility?"ghost":""}" data-do="native" data-m="startCapture">${d.canUseAccessibility?"Mejor compartir pantalla cada vez":"Compartir pantalla y jugar"}</button>`;
   h+=`</div>`;
   if(has)h+=`<h2>Mazo de la próxima partida</h2><div class="card"><select id="active" style="max-width:none;width:100%"><option value="">Reconocerlo solo</option>${k.decks.filter(x=>!x.partial).map(x=>`<option value="${x.id}"${x.active?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="soft small" style="margin-top:10px">Lee el nombre del mazo que eliges en Hearthstone y lo compara con tu mano. Si no lo tenías, lo guarda solo.</p></div>`;
   h+=`<h2>Qué estoy leyendo</h2><div class="card">${l.frames?`<p class="small soft num">${plural(l.frames,"captura","capturas")} · ${l.readMillis} ms la última</p>`:""}<p class="lines">${l.lines.length?l.lines.map(esc).join("<br>"):"Nada todavía. Aquí aparece el texto que reconoce en la pantalla del juego."}</p></div>`;
@@ -350,6 +358,7 @@ settings(){
   <h2>Actualizaciones</h2><div class="card">${sw("autoUpdate","Poner al día solo")}<p class="soft small">Una vez al día baja los mazos, los niveles y las guías nuevas de HSReplay. Con wifi, también las cartas de cada expansión.</p>${s.newerCards?`<div class="stack" style="margin-top:12px"><button class="btn main" data-do="updateCards"${busy?" disabled":""}>${busy?"Descargando…":"Bajar cartas nuevas (unos 3 MB)"}</button></div>`:""}</div>
   <h2>Copia de seguridad</h2><p class="soft small" style="margin-bottom:10px">Tus mazos y partidas solo están en este móvil.</p><div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="backup">Guardar copia</button><button class="btn" data-do="native" data-m="importBackup">Restaurar</button></div>
   <h2>Si algo no se lee bien</h2><div class="card">${sw("diagnostics","Grabar diagnóstico")}<p class="soft small" style="margin-bottom:12px">Guarda el texto leído y capturas reducidas del juego en este móvil. Juega una partida, expórtalo y pásaselo a Claude para que corrija la lectura.</p>${kb?`<div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="diagnostics">Exportar (${kb>999?(kb/1024).toLocaleString("es-ES",{maximumFractionDigits:1})+" MB":kb+" KB"})</button><button class="btn" data-do="native" data-m="clearDiagnostics">Borrar</button></div>`:""}</div>
+  ${d.canUseAccessibility?"":`<h2>Abrirse sola</h2><div class="card"><div class="field"><label for="autoSw">Al entrar en Hearthstone</label><input class="sw" type="checkbox" id="autoSw"${d.auto?" checked":""}></div>${d.auto&&!(d.usage&&d.overlay)?'<p class="soft small">Faltan permisos: míralo en Jugar.</p>':""}${d.auto&&!d.awake?'<p class="soft small">Si algún día deja de salir sola, es que el móvil la cierra para ahorrar batería. Busca Taberna Tracker y elige «No optimizar» o «Sin restricciones».</p><div class="stack" style="margin-top:10px"><button class="btn ghost" data-do="native" data-m="openBattery">Ajustes de batería</button></div>':""}</div>`}
   ${d.accessibility?`<div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="native" data-m="openAccessibility">Desactivar el seguimiento automático</button></div>`:""}
   <h2>Acerca de</h2><p class="soft small">Taberna Tracker ${esc(d.version||"")}. ${s.cards.toLocaleString("es-ES")} cartas, versión ${esc(s.cardsVersion)} del juego.</p><p class="soft small" style="margin-top:8px">Software libre (GPL-3.0). Basado en HS Deck Tracker for Android, de stroexd. Lectura con PaddleOCR (Apache 2.0) y ONNX Runtime (MIT). Tipografía Grenze (OFL). Datos e imágenes de cartas de HearthSim (HearthstoneJSON); estadísticas, de la parte pública de HSReplay.net. Hearthstone es de Blizzard Entertainment, que no participa en esta app.</p>`;
 }};
@@ -388,7 +397,7 @@ const after={
   search(p){const q=$("#cardQ");if(!q)return;q.oninput=()=>{p.q=q.value;$("#found").innerHTML=found(api("findCards",{query:p.q}),p.q)};if(!p.q)q.focus()},
   deck(p){const x=api("deck",{id:p.id});if(!x.partial)autoGuide(p.id,x)},
   metaDeck(p){autoGuide(p.id,api("metaDeck",{id:p.id}))},
-  settings(){view.querySelectorAll("[data-set]").forEach(i=>i.onchange=()=>{let v=i.type==="checkbox"?i.checked:i.type==="range"?+i.value:i.value;api("set",{[i.dataset.set]:v})})}
+  settings(){const w=$("#autoSw");if(w)w.onchange=()=>{api(w.checked?"autoOn":"autoOff");draw()};view.querySelectorAll("[data-set]").forEach(i=>i.onchange=()=>{let v=i.type==="checkbox"?i.checked:i.type==="range"?+i.value:i.value;api("set",{[i.dataset.set]:v})})}
 };
 let busy=false;
 function autoGuide(id,x){if(x.missing||guideBusy.has(id)||guideErr[id]||(x.guide&&!x.guide.stale))return;loadGuide(id);draw()}

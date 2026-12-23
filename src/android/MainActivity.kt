@@ -9,10 +9,10 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.ViewGroup
@@ -88,6 +88,7 @@ class MainActivity : Activity() {
         super.onResume()
         app.listen(listener)
         app.sync()
+        WatchService.start(this)
         web?.onResume()
         emit("changed", JSONObject())
         if (startAfterOverlay) {
@@ -155,10 +156,26 @@ class MainActivity : Activity() {
                 .put("canUseAccessibility", Build.VERSION.SDK_INT >= 30 && TrackerService.isIncluded(this))
                 .put("restricted", Build.VERSION.SDK_INT >= 33)
                 .put("overlay", Settings.canDrawOverlays(this))
+                .put("auto", WatchService.isOn(this)).put("usage", WatchService.hasUsageAccess(this)).put("asksAlways", Build.VERSION.SDK_INT >= 34)
+                .put("awake", getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName))
                 .put("hearthstone", packageManager.getLaunchIntentForPackage(HEARTHSTONE) != null)
                 .put("diagnosticsSize", Diagnostics.size(this))
                 .put("version", packageManager.getPackageInfo(packageName, 0).versionName)
             "openAccessibility" -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            "autoOn" -> runOnUiThread {
+                WatchService.turn(this, true)
+                emit("changed", JSONObject())
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_AUTO)
+                }
+            }
+            "autoOff" -> runOnUiThread {
+                WatchService.turn(this, false)
+                emit("changed", JSONObject())
+            }
+            "openUsage" -> runOnUiThread { openUsageAccess() }
+            "openOverlay" -> open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            "openBattery" -> open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             "openAppInfo" -> runOnUiThread { openAppInfo() }
             "launchGame" -> runOnUiThread { if (!launchHearthstone()) toast("Hearthstone no está instalado en este móvil", true) }
             "startCapture" -> runOnUiThread { startCapture() }
@@ -209,6 +226,15 @@ class MainActivity : Activity() {
         }
     }
 
+    /** No todos los móviles saben ir directos a esta app: entonces se abre la lista. */
+    private fun openUsageAccess() {
+        try {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName")))
+        } catch (e: RuntimeException) {
+            open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        }
+    }
+
     // ---------- Compartir pantalla ----------
 
     private fun startCapture() {
@@ -230,7 +256,7 @@ class MainActivity : Activity() {
         if (requestCode == REQUEST_NOTIFICATIONS) requestCapture()
     }
 
-    private fun requestCapture() = pick(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), REQUEST_CAPTURE)
+    private fun requestCapture() = pick(screenCaptureIntent(), REQUEST_CAPTURE)
 
     private fun pick(intent: Intent, request: Int) {
         try {
@@ -262,10 +288,7 @@ class MainActivity : Activity() {
                 toast("Sin permiso para compartir pantalla no puedo leer la partida", true)
                 return
             }
-            startForegroundService(
-                Intent(this, CaptureService::class.java).setAction(CaptureService.ACTION_START)
-                    .putExtra(CaptureService.EXTRA_CODE, resultCode).putExtra(CaptureService.EXTRA_DATA, data),
-            )
+            startSharing(resultCode, data)
             launchHearthstone()
             return
         }
@@ -307,5 +330,6 @@ class MainActivity : Activity() {
         const val REQUEST_BACKUP = 4
         const val REQUEST_DIAGNOSTICS = 5
         const val REQUEST_RESTORE = 6
+        const val REQUEST_AUTO = 7
     }
 }
