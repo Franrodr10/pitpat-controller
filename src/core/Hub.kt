@@ -67,8 +67,8 @@ class CardRow(
 /** [keep]: parte de los jugadores que se la queda; nulo si no hay datos de HSReplay. */
 class MulliganRow(val dbfId: Int, val name: String, val cost: Int, val advice: Advice, val detail: String, val keep: Double?)
 
-/** Una carta entre las que elegir (Descubrir o Arena). [rate]: victorias al elegirla, si se sabe. */
-class PickRow(val dbfId: Int, val name: String, val cost: Int, val rate: Double?, val detail: String, val best: Boolean)
+/** Una carta entre las que elegir (Descubrir o Arena). [rate]: victorias al elegirla, si se sabe. [mark]: lo que se pone en su lugar. */
+class PickRow(val dbfId: Int, val name: String, val cost: Int, val rate: Double?, val detail: String, val best: Boolean, val mark: String? = null)
 
 /** [share]: parte de los mazos del meta de su clase que lo llevan. */
 class SecretRow(val name: String, val cost: Int, val share: Double?)
@@ -383,11 +383,14 @@ class Hub(
                 myMillis = 0
                 theirMillis = 0
                 focusId = null
+                suspect = null
+                watfinHeld = false
             }
             if (event is GameEvent.TurnChanged) countTurn(reader.ownTurn != true)
             if (event is GameEvent.GameEnded) finish(event.result, event.sure) else tracker.onGameEvent(event, db)
         }
-        followFinger(reader)
+        followFinger(reader, frame)
+        followChoice(reader)
         val inMenu = !inGame && readMenu(frame)
         val drafting = if (inGame) arenaWatcher.reset() else arenaWatcher.onFrame(frame, index!!, community.arena?.cards?.keys.orEmpty())
         if (drafting && arenaWatcher.pick != null) onNetwork { if (community.refreshArena(db, force = false) == null) changed() }
@@ -431,6 +434,62 @@ class Hub(
         if (asked.add("$list-$format")) onNetwork { if (community.refreshByClass(list, format)) changed() }
     }
 
+    // ---------- El sospechoso del Watpez ----------
+
+    private var suspect: SuspectFinder? = null
+
+    /** Se ha visto ampliado en la mano. */
+    private var watfinHeld = false
+
+    /** Ha pasado por la mano: lo que se está eligiendo puede ser suyo. */
+    private fun watfinDrawn(state: TrackerState): Boolean =
+        watfinHeld || WATFIN in state.drawHistory || WATFIN.toString() in state.extraDraws || (state.deckCards[WATFIN] ?: 0) > state.remainingOf(WATFIN)
+
+    private fun followChoice(reader: VisionGameTracker) {
+        val options = reader.choice
+        if (WATFIN in reader.inspected) watfinHeld = true
+        if (options.size != 3) {
+            if (options.isEmpty()) suspect = null
+            return
+        }
+        if (suspect?.options == options) return
+        val state = tracker.state
+        val minions = options.all { ids -> ids.any { db.byDbfId(it)?.type == CardType.MINION } }
+        val mine = state != null && (watfinDrawn(state) || WATFIN in state.deckCards)
+        val wild = gameFormat() == GameFormat.WILD
+        val sets = standardSets()
+        suspect = if (minions && mine) SuspectFinder(db, options, settings.language) { it.type == CardType.MINION && (wild || it.set in sets) } else null
+    }
+
+    /** Cartas en pantalla cuyas cifras hacen falta; nulo si ninguna. */
+    @Synchronized
+    fun facesWanted(): List<CardSpot>? = if (suspect?.done == false) vision?.choiceSpots?.takeIf { it.size == 3 } else null
+
+    @Synchronized
+    fun onFaces(faces: List<CardFace>) {
+        suspect?.add(faces) ?: return
+        changed()
+    }
+
+    private fun suspectPicks(state: TrackerState): Picks? {
+        val finder = suspect ?: return null
+        val verdict = finder.verdict()
+        val drawn = watfinDrawn(state)
+        // Sin haberlo visto en la mano, solo si está clarísimo
+        if (!drawn && !verdict.sure) return null
+        val rows = verdict.rows.mapIndexed { i, r ->
+            val here = i == verdict.index
+            PickRow(r.dbfId, r.name, r.cost, null, r.clue ?: "De verdad: ${r.truth}", here, if (here) (if (verdict.sure) "¡Esta!" else "¿Esta?") else "")
+        }
+        val note = when {
+            verdict.sure -> "Elige esa y el Watpez gana +1/+1."
+            verdict.index >= 0 -> "Es la que no cuadra, pero no he podido leer bien las otras. Compruébalo con sus datos."
+            finder.frames >= 3 -> "No veo cuál es. Busca la carta que no coincida con sus datos."
+            else -> "Mirando las tres cartas…"
+        }
+        return Picks("Watpez: la sospechosa", note, rows)
+    }
+
     // ---------- Qué puede salir ----------
 
     private var pools = PoolCalculator(db)
@@ -438,23 +497,49 @@ class Hub(
     private var focusRival = false
     private var focusPinned = false
     private var focusUntil = 0L
+    private var wasChoosing = false
+
+    /** Coste elegido a mano o leído en la carta, para las que dependen de la partida. */
+    private var focusCost: Int? = null
 
     /** La carta que se mantiene pulsada en el juego se queda en la ventana unos segundos después de soltarla. */
-    private fun followFinger(reader: VisionGameTracker) {
-        if (reader.choice.size >= 2 && !focusPinned) focusId = null
+    private fun followFinger(reader: VisionGameTracker, frame: OcrFrame) {
+        // Al empezar a elegir se aparta, aunque se hubiera abierto a mano: lo que importa son las opciones
+        val choosing = reader.choice.size >= 2
+        if (choosing && !wasChoosing) focusId = null
+        wasChoosing = choosing
         if (!settings.showPools) return
         val own = tracker.state?.deckCards?.keys.orEmpty()
         val held = reader.inspected.let { ids -> ids.firstOrNull { it in own } ?: ids.firstOrNull { db.byDbfId(it) != null } } ?: return
         if (held == focusId) {
+            if (!focusPinned) costRead(held, frame)?.let { if (it != focusCost) { focusCost = it; changed() } }
             focusUntil = clock() + FOCUS_MILLIS
             return
         }
         if (pools.pools(held).isEmpty()) return
         focusId = held
+        focusCost = costRead(held, frame)
         focusRival = false
         focusPinned = false
         focusUntil = clock() + FOCUS_MILLIS
         askChoices(held)
+        changed()
+    }
+
+    /** «Invoca un esbirro de coste 3», leído en la carta ampliada: en las que mejoran, el número de verdad es ese. */
+    private fun costRead(id: Int, frame: OcrFrame): Int? {
+        if (db.byDbfId(id)?.variable != true) return null
+        val text = frame.lines.filter { !ScreenRegions.isHand(it) }.sortedBy { it.centerY }.joinToString(" ") { it.text.lowercase() }
+        val m = Regex("coste\\s*(?:de\\s*)?\\(?(\\d{1,2})|\\(?(\\d{1,2})\\)?\\s*-?\\s*cost").find(text) ?: return null
+        return m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.toInt()?.takeIf { it in 0..12 }
+    }
+
+    /** Sube o baja el coste con el que se calcula. */
+    @Synchronized
+    fun stepFocusCost(by: Int) {
+        val now = focusView()?.cost ?: return
+        focusCost = (now + by).coerceIn(0, 12)
+        focusPinned = true
         changed()
     }
 
@@ -468,6 +553,7 @@ class Hub(
     fun openFocus(dbfId: Int, rival: Boolean = false): Boolean {
         if (pools.pools(dbfId).isEmpty()) return false
         focusId = dbfId
+        focusCost = null
         focusRival = rival
         focusPinned = true
         if (focusView() == null) {
@@ -506,16 +592,16 @@ class Hub(
         val rates = if (focusRival) null else community.choices(id, format)
         val left = if (state == null || focusRival) emptyMap() else state.deckCards.keys.associateWith { state.remainingOf(it) }
         // La ventana se repinta cada segundo: solo se recalcula si cambia algo
-        val key = listOf(id, cls, format, rates?.size, left, settings.language, focusPinned, db.version)
+        val key = listOf(id, cls, format, rates?.size, left, settings.language, focusPinned, focusCost, db.version)
         cachedFocus?.let { if (it.key == key) return it.view }
-        val view = poolsOf(id, cls, format, left, rates, focusPinned, FocusBuilder.OVERLAY_ROWS)
+        val view = poolsOf(id, cls, format, left, rates, focusPinned, FocusBuilder.OVERLAY_ROWS, focusCost)
         cachedFocus = CachedFocus(key, view)
         return view
     }
 
     /** Qué puede salir de una carta jugada por [cls] en ese formato. */
-    fun poolsOf(id: Int, cls: HsClass, format: GameFormat, deck: Map<Int, Int>, rates: Map<Int, ChoiceStat>?, pinned: Boolean = true, limit: Int = Int.MAX_VALUE): FocusView? =
-        FocusBuilder(db, pools).build(id, cls, format == GameFormat.WILD, standardSets(), deck, rates, settings.language, pinned, limit)
+    fun poolsOf(id: Int, cls: HsClass, format: GameFormat, deck: Map<Int, Int>, rates: Map<Int, ChoiceStat>?, pinned: Boolean = true, limit: Int = Int.MAX_VALUE, costNow: Int? = null): FocusView? =
+        FocusBuilder(db, pools).build(id, cls, format == GameFormat.WILD, standardSets(), deck, rates, settings.language, pinned, limit, costNow)
 
     fun hasPools(id: Int): Boolean = pools.pools(id).isNotEmpty()
     fun poolsDependOnClass(id: Int): Boolean = pools.pools(id).any { !it.fromDeck && (it.filter.owner == Owner.MINE_OR_NEUTRAL || it.filter.owner == Owner.MINE || it.filter.owner == Owner.OTHER) }
@@ -973,7 +1059,7 @@ class Hub(
         val opponentRows = opponent.distinct()
             .map { id -> row(id, opponent.count { it == id }, position = opponent.lastIndexOf(id)) }
             .sortedWith(byKeys({ it.cost }, { it.name }))
-        val picks = if (inGame) state?.let(::discoverPicks) else arenaPicks()
+        val picks = if (inGame) state?.let { s -> suspectPicks(s) ?: discoverPicks(s) } else arenaPicks()
         val versus = state?.opponentClass?.takeIf { it.isPlayable }?.let { cls -> StatsCalculator.overall(mine.filter { it.opponentClass == cls }) }
         return OverlayModel(
             inGame = inGame,
@@ -1311,6 +1397,7 @@ class Hub(
         private const val MIN_PATCH_DECKS = 150
         /** 1 de marzo de 2027: la rotación de Estándar es cada primavera. */
         private const val NEXT_ROTATION = 1_803_859_200_000L
+        private const val WATFIN = SuspectFinder.WATFIN
         private const val FOCUS_MILLIS = 7_000L
         private const val PICKED_MAX_AGE = 15L * 60 * 1000
 

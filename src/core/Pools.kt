@@ -18,6 +18,9 @@ data class CardFilter(
     val fixed: List<String> = emptyList(),
     val attack: IntRange? = null,
     val severalRaces: Boolean = false,
+    val oddAttack: Boolean = false,
+    /** El coste solo se sabe al jugarla («del mismo coste», «tantos como cartas en tu mano»): lo elige el jugador. */
+    val askCost: Boolean = false,
     /** «Del pasado»: solo cartas que ya no están en Estándar. */
     val past: Boolean = false,
 ) {
@@ -25,7 +28,7 @@ data class CardFilter(
         (race == null || race in c.races || "ALL" in c.races) && (school == null || c.school == school) &&
         (mechanics.isEmpty() || mechanics.any { it in c.mechanics || (it == "SECRET" && c.secret) }) && (rune == null || rune in c.runes) &&
         (suffix == null || c.name(GameLanguage.EN_US).endsWith(suffix)) &&
-        (attack == null || (c.attack ?: -1) in attack) && (!severalRaces || c.races.size > 1 || "ALL" in c.races) && when (owner) {
+        (attack == null || (c.attack ?: -1) in attack) && (!oddAttack || (c.attack ?: 0) % 2 == 1) && (!severalRaces || c.races.size > 1 || "ALL" in c.races) && when (owner) {
             Owner.ANY -> true
             Owner.MINE_OR_NEUTRAL -> c.isNeutral || mine in c.classes
             Owner.MINE -> mine in c.classes
@@ -37,7 +40,7 @@ data class CardFilter(
 enum class Owner { ANY, MINE_OR_NEUTRAL, MINE, OTHER, NAMED }
 
 enum class PoolAction(val title: String) {
-    DISCOVER("Descubre"), SUMMON("Invoca"), GET("Consigues"), CAST("Lanza"), EQUIP("Equipa"), SHUFFLE("Baraja en el mazo"), DRAW("Robas"), OTHER("Puede salir")
+    DISCOVER("Descubre"), SUMMON("Invoca"), GET("Consigues"), CAST("Lanza"), EQUIP("Equipa"), SHUFFLE("Baraja en el mazo"), DRAW("Robas"), BECOME("Se transforma en"), OTHER("Puede salir")
 }
 
 /** Un sorteo de una carta. [times]: cuántas salen. [fromDeck]: se sortea entre lo que queda en tu mazo. */
@@ -78,6 +81,7 @@ object PoolParser {
     private val runes = mapOf("blood" to 'B', "frost" to 'F', "unholy" to 'U')
     private val groups = mapOf(
         "beast companion" to CardFilter(fixed = listOf("NEW1_032", "NEW1_033", "NEW1_034")), "animal companion" to CardFilter(fixed = listOf("NEW1_032", "NEW1_033", "NEW1_034")),
+        "dream card" to CardFilter(fixed = (1..5).map { "DREAM_0$it" }), "leyline" to CardFilter(fixed = listOf("MEND_500", "MEND_502", "MEND_504")),
         "dormant dreadseed" to CardFilter(fixed = listOf("EDR_840t", "EDR_840t1", "EDR_840t2")),
         "mask from another class" to CardFilter(type = CardType.SPELL, owner = Owner.OTHER, suffix = " Mask"),
         "paladin aura" to CardFilter(type = CardType.SPELL, owner = Owner.NAMED, named = HsClass.PALADIN, suffix = " Aura"),
@@ -98,19 +102,55 @@ object PoolParser {
     private val ruled = Regex("\\((\\d+)\\)")
     private val costs = Regex("^((?:\\d+, )*\\d+,? and \\d+)-cost (.*)$")
     private val dropped = listOf("into your deck", "into your opponent's deck", "to your hand", "into your hand", "to both players' hands", "for your opponent", "for both players", "with a dark gift", "with dark gifts", "and freeze it", "that is dormant for 2 turns")
-    private val stops = Regex("[.;,:]|\\s(?:to|and|on|onto|into|for|after|this|at|but|it|instead|then|whenever|each|while|when|if|until|or your|equal)\\s.*$")
+    private val stops = Regex("[.;,:]|\\s(?:to|and|on|onto|into|for|after|this|at|but|it|instead|then|whenever|each|while|when|if|until|or your|or refresh|equal)\\s.*$")
 
     fun parse(card: Card): List<Pool> = parse(card.textEn, card.hsClass)
 
+    @Synchronized
     fun parse(text: String, own: HsClass = HsClass.NEUTRAL): List<Pool> {
         val result = ArrayList<Pool>()
-        for (part in text.lowercase().split(sentence)) {
+        var said = ""
+        // Lo que pide una misión no es un sorteo; la recompensa, sí
+        for (part in text.lowercase().replace(quest, "").split(sentence)) {
             val s = part.trim().replace('’', '\'').ifEmpty { null } ?: continue
+            // «Transform it into a random Legendary one»: de qué se hablaba
+            kind = Regex("\\b(?:minion|spell|card|weapon)s?\\b").findAll(said).lastOrNull()?.value
+            said += " $s"
+            Regex("^(.*?)\\bones?\\b").find(s)?.let { m -> Regex("\\b(?:minion|spell|card|weapon)s?\\b").findAll(m.groupValues[1]).lastOrNull()?.let { kind = it.value } }
             discover(s)?.let { result += it }
             result += random(s)
+            plain(s, result)
+            // «Transform your minions into ones that cost (1) more»: evolucionar
+            if (evolve.containsMatchIn(s)) result += Pool(PoolAction.BECOME, 1, CardFilter(type = CardType.MINION, askCost = true), false)
             draw(s)?.let { result += it }
         }
         return result.distinctBy { listOf(it.action, it.filter, it.fromDeck) }
+    }
+
+    private var kind: String? = null
+    private val quest = Regex("(?:repeatable )?quest(?:line)?: .*?reward: ")
+    private val evolve = Regex("(?:transform|evolve)\\w* .*(?:minion|them|it).* into (?:a |an )?(?:random )?(?:one|ones|minion|minions) that costs? \\(?\\d\\)? (?:more|less)")
+    private val plainVerb = Regex("(?:^|[,:]\\s|\\b(?:and|then|to|or|also)\\s)(summon|get|add|equip|cast|put)s? (an?|two|three|four|five|\\d) (?!.{0,12}random )")
+
+    /** Las cartas más nuevas no dicen «random»: «Summon a 2-Cost Taunt minion». Hace falta algo que deje claro que no es una carta concreta. */
+    private fun plain(s: String, result: ArrayList<Pool>) {
+        for (m in plainVerb.findAll(s)) {
+            val action = verbs[m.groupValues[1]] ?: continue
+            val rest = s.substring(m.range.last + 1)
+            // «Cast a Fire spell to revive…» lo lanza el jugador; «a Demon with stats equal to…» es una ficha
+            if ((m.groupValues[1] == "cast" && " to " in rest) || "stats equal" in rest) continue
+            // «…summon a 6-Cost instead»: lo mismo que antes, con otro coste
+            Regex("^(\\d+)-cost(?: one)? instead").find(rest)?.let { again ->
+                val n = again.groupValues[1].toInt()
+                result.lastOrNull { it.action == action }?.let { result += Pool(action, numbers[m.groupValues[2]] ?: 1, it.filter.copy(cost = n..n), it.fromDeck) }
+            }
+            val phrases = phrase(rest, CardFilter()) ?: continue
+            val times = numbers[m.groupValues[2]] ?: m.groupValues[2].toInt()
+            for ((f, deck) in phrases) {
+                if (!deck && f.cost == null && f.mechanics.isEmpty() && f.rarity == null && f.school == null && f.owner == Owner.ANY && !f.past && f.attack == null && f.fixed.isEmpty() && !f.askCost) continue
+                result += Pool(action, times, if (action == PoolAction.SUMMON && f.type == null) f.copy(type = CardType.MINION) else f, deck)
+            }
+        }
     }
 
     private fun discover(s: String): List<Pool>? {
@@ -156,9 +196,9 @@ object PoolParser {
     /** «2-cost minion with taunt…» → filtro, y si sale del mazo. Nulo si queda algo sin entender. */
     private fun phrase(raw: String, start: CardFilter): List<Pair<CardFilter, Boolean>>? {
         var text = " $raw "
-        for (d in dropped) text = text.replace(" $d", "")
+        for (d in dropped) text = text.replace(Regex(" ${Regex.escape(d)}(?! size)"), "")
         text = text.trim().trimEnd('.', '!', ';')
-        groups.entries.firstOrNull { text == it.key || text.startsWith(it.key + " ") }?.let { return listOf(it.value to false) }
+        groups.entries.firstOrNull { text == it.key || text == it.key + "s" || text.startsWith(it.key + " ") }?.let { return listOf(it.value to false) }
         // «Holy and Shadow spell»: dos sorteos
         Regex("^(\\w+) and (\\w+) (spells?)$").find(text)?.let { m ->
             val both = listOf(m.groupValues[1], m.groupValues[2])
@@ -197,6 +237,11 @@ object PoolParser {
                 word in mechanics -> f.copy(mechanics = f.mechanics + mechanics.getValue(word))
                 word == "or" && f.mechanics.isNotEmpty() -> f
                 word in races || singular in races -> f.copy(race = races[word] ?: races[singular], type = CardType.MINION)
+                word == "odd-attack" -> f.copy(oddAttack = true)
+                (word == "one" || word == "ones") && f != start && kind != null -> {
+                    noun = true
+                    f.copy(type = nouns[kind] ?: f.type)
+                }
                 word == "different" || word == "new" || word == "temporary" -> f
                 else -> null
             }
@@ -228,6 +273,8 @@ object PoolParser {
     private fun range(n: Int, side: String): IntRange = if (side == "more") n..99 else if (side == "less") 0..n else n..n
 
     private val suffixes: List<Pair<Regex, (CardFilter, MatchResultText) -> CardFilter?>> = listOf(
+        Regex("^(?:of|with) (?:the same|that|this minion's|that minion's|that spell's) cost") to { f, _ -> f.copy(askCost = true) },
+        Regex("^(?:with cost equal to|that costs? that much|that costs? as much).*$") to { f, _ -> f.copy(askCost = true) },
         Regex("^that costs? (\\d+)(?: or (more|less))?") to { f, m -> f.copy(cost = range(m.groupValues[1].toInt(), m.groupValues[2])) },
         Regex("^with (\\d+)(?: or (more|less))? attack") to { f, m -> f.copy(attack = range(m.groupValues[1].toInt(), m.groupValues[2])) },
         Regex("^with multiple minion types") to { f, _ -> f.copy(severalRaces = true) },
@@ -251,17 +298,20 @@ class PoolCalculator(private val db: CardDatabase) {
     fun pools(dbfId: Int): List<Pool> = parsed.getOrPut(dbfId) { db.byDbfId(dbfId)?.let(PoolParser::parse).orEmpty() }
 
     /** [standard]: expansiones de Estándar ahora mismo. [deck]: lo que queda en el mazo propio, si se sabe. */
-    fun results(dbfId: Int, mine: HsClass, wild: Boolean, standard: Set<String>, deck: Map<Int, Int>): List<PoolResult> {
+    fun results(dbfId: Int, mine: HsClass, wild: Boolean, standard: Set<String>, deck: Map<Int, Int>, costNow: Int? = null): List<PoolResult> {
         val source = db.byDbfId(dbfId) ?: return emptyList()
         val me = mine.takeIf { it.isPlayable } ?: source.hsClass
-        return pools(dbfId).mapNotNull { pool ->
+        return pools(dbfId).mapNotNull { base ->
+            // El coste que se lee en la carta ahora, si es de las que van mejorando
+            val cost = if (base.filter.askCost) costNow ?: ASKED_COST else costNow?.takeIf { source.variable && base.filter.cost != null }
+            val pool = if (cost != null) Pool(base.action, base.times, base.filter.copy(cost = cost..cost), base.fromDeck) else base
             val cards = if (pool.fromDeck) fromDeck(pool, me, deck) else fromGame(pool, me, wild, standard, source)
             if (cards.isEmpty()) null else PoolResult(pool, cards.sortedWith(byKeys({ -it.chance }, { db.byDbfId(it.dbfId)?.cost ?: 0 }, { db.name(it.dbfId, GameLanguage.ES_ES) })))
         }
     }
 
     private fun fromGame(pool: Pool, me: HsClass, wild: Boolean, standard: Set<String>, source: Card): List<PoolCard> {
-        if (pool.filter.fixed.isNotEmpty()) return pool.filter.fixed.mapNotNull { db.token(it) }.let { list -> list.map { PoolCard(it.dbfId, 1.0 / list.size) } }
+        if (pool.filter.fixed.isNotEmpty()) return pool.filter.fixed.mapNotNull { db.byId(it) }.let { list -> list.map { PoolCard(it.dbfId, 1.0 / list.size) } }
         val own = source.name(GameLanguage.EN_US)
         val options = LinkedHashMap<String, Card>()
         for (c in db.cards) {
@@ -292,6 +342,9 @@ class PoolCalculator(private val db: CardDatabase) {
         (pool.action == PoolAction.SUMMON && c.dbfId in neverSummoned)
 
     companion object {
+        /** Por dónde se empieza cuando el coste lo elige el jugador. */
+        const val ASKED_COST = 3
+
         /** Estándar de diciembre de 2026, por si aún no se ha bajado el listado de HSReplay, que manda sobre esto. */
         val STANDARD = setOf("CORE", "EMERALD_DREAM", "THE_LOST_CITY", "TIME_TRAVEL", "CATACLYSM", "ESCAPEFROM_VIOLET_HOLD", "BE")
 

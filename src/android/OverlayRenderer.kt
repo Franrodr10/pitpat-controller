@@ -283,7 +283,29 @@ class OverlayRenderer(private val density: Float) {
             return lines
         }
 
+        /** «− Coste 3 +», para las que dependen de lo que pase en la partida. */
+        fun costPicker(cost: Int) {
+            val h = 26 * u
+            if (visible(h)) {
+                val side = 30 * u
+                box(canvas, pad - 2 * u, y, width - pad + 2 * u, y + h - 3 * u, argb(0.95f, ROW), 4 * u)
+                val middle = y + (h - 3 * u) / 2
+                label(canvas, "−", pad + side / 2, middle, 15f, GOLD, strong = true, align = Paint.Align.CENTER)
+                label(canvas, "Coste $cost", width / 2, middle, 10.5f, WHITE, strong = true, align = Paint.Align.CENTER)
+                label(canvas, "+", width - pad - side / 2, middle, 15f, GOLD, strong = true, align = Paint.Align.CENTER)
+                target(0f, y, width * 0.42f, y + h, Target.Action("cost:-1"))
+                target(width * 0.58f, y, width, y + h, Target.Action("cost:1"))
+            }
+            y += h
+        }
+
         fun focus(view: FocusView) {
+            val cost = view.cost
+            if (cost != null) {
+                note("El coste depende de la partida:")
+                costPicker(cost)
+                if (view.groups.isEmpty()) note("No hay ninguna de ese coste.")
+            }
             view.groups.forEachIndexed { i, g ->
                 if (i > 0) y += 8 * u
                 title(g.title, GOLD)
@@ -371,16 +393,17 @@ class OverlayRenderer(private val density: Float) {
         fun picks(model: OverlayModel) {
             title(model.picksTitle, GOLD)
             for (row in model.picks) {
-                val h = 36 * u
+                val lines = wrap(row.detail, 8.5f, width - 2 * pad - 8 * u).take(3).ifEmpty { listOf("") }
+                val h = (25 + lines.size * 11) * u
                 if (visible(h)) {
                     val left = pad - 2 * u
                     val right = width - pad + 2 * u
                     val color = if (row.best) GREEN else if (row.rate == null) MUTED else WHITE
                     box(canvas, left, y, right, y + h - 3 * u, argb(0.95f, ROW), 3 * u)
                     box(canvas, left, y, left + 3 * u, y + h - 3 * u, color, u)
-                    val used = label(canvas, row.rate?.let { "${(it * 100).roundToInt()} %" } ?: "–", right - 5 * u, y + 10 * u, 12f, color, strong = true, align = Paint.Align.RIGHT)
+                    val used = label(canvas, row.rate?.let { "${(it * 100).roundToInt()} %" } ?: row.mark ?: "–", right - 5 * u, y + 10 * u, if (row.mark != null) 10f else 12f, color, strong = true, align = Paint.Align.RIGHT)
                     label(canvas, row.name, left + 8 * u, y + 10 * u, 9.5f, WHITE, strong = true, maxWidth = right - left - used - 18 * u)
-                    label(canvas, row.detail, left + 8 * u, y + 23.5f * u, 8.5f, MUTED, maxWidth = right - left - 12 * u)
+                    lines.forEachIndexed { i, line -> label(canvas, line, left + 8 * u, y + (23.5f + 11 * i) * u, 8.5f, if (row.mark != null && row.best) WHITE else MUTED, maxWidth = right - left - 12 * u) }
                     target(left, y, right, y + h, Target.Card(row.dbfId))
                 }
                 y += h

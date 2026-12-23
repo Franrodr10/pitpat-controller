@@ -15,6 +15,8 @@ object ScreenRegions {
 
     fun boardX(x: Float, aspect: Float): Float = if (aspect <= 0f) x else 0.5f + (x - 0.5f) * aspect / REFERENCE_ASPECT
 
+    fun fromBoardX(x: Float, aspect: Float): Float = if (aspect <= 0f) x else 0.5f + (x - 0.5f) * REFERENCE_ASPECT / aspect
+
     fun toBoard(line: OcrLine, aspect: Float): OcrLine =
         if (aspect <= 0f) line else line.copy(left = boardX(line.left, aspect), right = boardX(line.right, aspect))
 
@@ -77,6 +79,11 @@ class VisionGameTracker(
     var choice: List<List<Int>> = emptyList()
         private set
     private var choiceSeenAt = 0L
+
+    /** Dónde están sus nombres en la última captura, si se han leído todos. */
+    var choiceSpots: List<CardSpot> = emptyList()
+        private set
+    private var aspect = 0f
 
     /** Carta que el jugador tiene ampliada ahora mismo porque la mantiene pulsada. */
     var inspected: List<Int> = emptyList()
@@ -193,6 +200,8 @@ class VisionGameTracker(
     private var game = Game(0)
 
     fun onFrame(frame: OcrFrame): List<GameEvent> {
+        aspect = frame.aspect
+        choiceSpots = emptyList()
         val f = classify(frame)
         val now = frame.timestamp
         val events = mutableListOf<GameEvent>()
@@ -567,6 +576,7 @@ class VisionGameTracker(
             // Si en una captura se escapa un nombre, vale la fila completa de antes
             if (!(seen.size < choice.size && choice.containsAll(seen))) choice = seen
             choiceSeenAt = now
+            if (row.size == choice.size) choiceSpots = row.map { CardSpot(ids[it.key].orEmpty(), ScreenRegions.fromBoardX(it.line.centerX, aspect), it.line.centerY) }
         } else if (choice.isNotEmpty() && now - choiceSeenAt > CHOICE_GONE_MILLIS) {
             choice = emptyList()
         }

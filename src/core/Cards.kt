@@ -84,6 +84,8 @@ class Card(
     /** Al jugarla se elige entre varias cartas (Descubrir, Dragar o Adaptar). */
     val discovers: Boolean = false,
     val secret: Boolean = false,
+    /** El coste de lo que saca va cambiando durante la partida («coste 1. ¡Mejora con cada uso!»). */
+    val variable: Boolean = false,
     val attack: Int? = null,
     val health: Int? = null,
     /** Tipos de esbirro, como los llama el juego por dentro (BEAST, DRAGON…). */
@@ -122,7 +124,10 @@ class CardDatabase(
 ) {
     private val byDbf: Map<Int, Card> = HashMap<Int, Card>(cards.size * 2).apply { cards.forEach { put(it.dbfId, it) }; tokens.forEach { put(it.dbfId, it) } }
     private val tokenIds: Map<String, Card> = tokens.associateBy { it.id }
-    fun token(id: String): Card? = tokenIds[id]
+    private val idIndex: Map<String, Card> by lazy(LazyThreadSafetyMode.PUBLICATION) { cards.associateBy { it.id } }
+
+    /** Por su código («NEW1_032»), se coleccione o no. */
+    fun byId(id: String): Card? = tokenIds[id] ?: idIndex[id]
 
     val isEmpty: Boolean get() = cards.isEmpty()
 
@@ -166,7 +171,7 @@ class CardDatabase(
         for (c in cards + tokens) {
             val fields = listOf(
                 if (c.id in tokenIds) "T" else "C", c.dbfId, c.id, c.cost, c.type.ordinal, c.rarity.ordinal, c.classes.map(::codeOf).joinToString(""), c.set,
-                c.names[0], if (c.names[1] == c.names[0]) "" else c.names[1], c.names[2], (if (c.discovers) "D" else "") + (if (c.secret) "S" else ""),
+                c.names[0], if (c.names[1] == c.names[0]) "" else c.names[1], c.names[2], (if (c.discovers) "D" else "") + (if (c.secret) "S" else "") + (if (c.variable) "V" else ""),
                 c.attack ?: "", c.health ?: "", c.races.joinToString(","), c.school, c.mechanics.joinToString(","), c.runes, c.text, c.textEn,
             )
             out.write(fields.joinToString("\t") + "\n")
@@ -210,7 +215,7 @@ class CardDatabase(
                     (if (f[0] == "T") tokens else cards) += Card(
                         f[1].toInt(), f[2], f[3].toInt(), CardType.values()[f[4].toInt()], Rarity.values()[f[5].toInt()],
                         classes, f[7], arrayOf(f[8], f[9].ifEmpty { f[8] }, f[10]),
-                        discovers = 'D' in f.getOrElse(11) { "" }, secret = 'S' in f.getOrElse(11) { "" },
+                        discovers = 'D' in f.getOrElse(11) { "" }, secret = 'S' in f.getOrElse(11) { "" }, variable = 'V' in f.getOrElse(11) { "" },
                         attack = f.getOrNull(12)?.toIntOrNull(), health = f.getOrNull(13)?.toIntOrNull(), races = codes(f.getOrNull(14)),
                         school = f.getOrElse(15) { "" }, mechanics = codes(f.getOrNull(16)), runes = f.getOrElse(17) { "" },
                         text = f.getOrElse(18) { "" }, textEn = f.getOrElse(19) { "" },

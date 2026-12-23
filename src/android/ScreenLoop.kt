@@ -13,6 +13,7 @@ import com.tabernatracker.app.core.OcrFrame
 import com.tabernatracker.app.core.OcrLine
 import com.tabernatracker.app.core.VisionGameTracker
 import com.tabernatracker.app.ocr.ArgbImage
+import com.tabernatracker.app.ocr.CardFaces
 import com.tabernatracker.app.ocr.TextReader
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -139,6 +140,7 @@ class ScreenLoop(
                 try {
                     val notes = if (hub.settings.diagnostics) ArrayList<String>() else null
                     val events = hub.onFrame(OcrFrame(System.currentTimeMillis(), lines, aspect), notes)
+                    hub.facesWanted()?.let { spots -> reader()?.let { hub.onFaces(CardFaces.read(it, image(shot), lines, spots)) } }
                     if (notes != null && !reuse) diagnostics.record(lines, events, notes, shot, aspect)
                 } catch (e: Exception) {
                     Log.e(TAG, "Fallo al interpretar la pantalla", e)

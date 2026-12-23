@@ -44,12 +44,16 @@ class TextBox(val xs: FloatArray, val ys: FloatArray, val score: Float) {
  */
 class TextReader(detectionModel: ByteArray, recognitionModel: ByteArray, private val characters: List<String>, threads: Int) {
     private val allowed = ByteArray(characters.size + 2)
+    /** Solo cifras, para los números de las cartas. */
+    private val digits = ByteArray(characters.size + 2)
     private var handle: Long
 
     init {
         allowed[0] = 1 // vacío de CTC
         allowed[characters.size + 1] = 1 // espacio
         characters.forEachIndexed { i, c -> if (c.length == 1 && c[0] in ALLOWED) allowed[i + 1] = 1 }
+        digits[0] = 1
+        characters.forEachIndexed { i, c -> if (c.length == 1 && c[0] in '0'..'9') digits[i + 1] = 1 }
         handle = NativeOcr.create(detectionModel, recognitionModel, threads)
         check(handle != 0L) { NativeOcr.lastError() }
     }
@@ -102,7 +106,10 @@ class TextReader(detectionModel: ByteArray, recognitionModel: ByteArray, private
         return TextDetection.boxes(map, w, h).map { it.scaled(image.width.toFloat() / w, image.height.toFloat() / h) }
     }
 
-    private fun recognize(image: ArgbImage, boxes: List<TextBox>): Array<Pair<String, Float>?> {
+    /** Lee cifras en recortes que ya se sabe dónde están. */
+    fun readDigits(image: ArgbImage, boxes: List<TextBox>): Array<Pair<String, Float>?> = recognize(image, boxes, digits)
+
+    private fun recognize(image: ArgbImage, boxes: List<TextBox>, allowed: ByteArray = this.allowed): Array<Pair<String, Float>?> {
         val result = arrayOfNulls<Pair<String, Float>>(boxes.size)
         val ratios = FloatArray(boxes.size) { (boxes[it].width / max(boxes[it].height, 1f)).coerceIn(0.1f, MAX_RATIO) }
         val order = boxes.indices.sortedBy { ratios[it] }

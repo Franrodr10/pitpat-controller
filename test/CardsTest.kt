@@ -21,7 +21,7 @@ fun main() {
         val r = PoolCalculator(d).results(999001, HsClass.MAGE, false, PoolCalculator.STANDARD, emptyMap())
         // La de tres runas no puede salir al azar
         check("$when_: su sorteo se calcula (${r.firstOrNull()?.cards?.size} de $before)", r.size == 1 && r[0].cards.size == before && r[0].cards.none { it.dbfId == 999002 })
-        check("$when_: Compañero animal sigue", d.token("NEW1_032")?.names?.get(0) == "Misha")
+        check("$when_: Compañero animal sigue", d.byId("NEW1_032")?.names?.get(0) == "Misha")
         check("$when_: ${d.cards.size} cartas", d.cards.size == db.cards.size + 3)
     }
     verify(next, "al bajarlas")

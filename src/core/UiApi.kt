@@ -66,7 +66,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
         val cls = chosen ?: deck?.heroClass ?: card.classes.firstOrNull { it.isPlayable } ?: HsClass.playable.first()
         val format = deck?.format ?: hub.settings.format
         val limit = args.optInt("limit", 60)
-        val view = hub.poolsOf(card.dbfId, cls, format, deck?.cards.orEmpty(), hub.community.choices(card.dbfId, format), limit = limit)
+        val view = hub.poolsOf(card.dbfId, cls, format, deck?.cards.orEmpty(), hub.community.choices(card.dbfId, format), limit = limit, costNow = if (args.has("cost")) args.optInt("cost").coerceIn(0, 12) else null)
         val groups = JSONArray()
         for (g in view?.groups.orEmpty()) {
             val rows = JSONArray()
@@ -82,6 +82,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
         // El grupo depende de la clase solo en las neutrales que descubren o que miran «tu clase»
         val asks = deck == null && card.isNeutral && hub.poolsDependOnClass(card.dbfId)
         return optionJson(card).put("groups", groups).put("folder", language.folder).put("format", format.spanishName).put("random", hub.hasPools(card.dbfId)).put("class", classJson(cls))
+            .also { o -> view?.cost?.let { o.put("cost", it) } }
             .also { o -> if (asks) o.put("classes", JSONArray().also { a -> HsClass.playable.forEach { a.put(classJson(it)) } }) }
     }
 

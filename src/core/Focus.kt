@@ -8,15 +8,21 @@ class OptionRow(
 /** Un sorteo de la carta: «Invoca ×2», «Esbirro · coste 2», 132 opciones. [rows] puede venir recortado; [count] es el total. */
 class FocusGroup(val title: String, val detail: String, val summary: String, val rows: List<OptionRow>, val count: Int, val uniform: Double?)
 
-/** La carta que se está mirando y lo que puede salir de ella. [pinned]: abierta a mano, no se cierra sola. */
-class FocusView(val dbfId: Int, val id: String, val name: String, val pinned: Boolean, val groups: List<FocusGroup>)
+/**
+ * La carta que se está mirando y lo que puede salir de ella. [pinned]: abierta a mano, no se cierra sola.
+ * [cost]: el coste con el que se ha calculado, si depende de la partida y se puede cambiar.
+ */
+class FocusView(val dbfId: Int, val id: String, val name: String, val pinned: Boolean, val groups: List<FocusGroup>, val cost: Int?)
 
 /** Pone en palabras los sorteos. */
 class FocusBuilder(private val db: CardDatabase, private val calculator: PoolCalculator) {
-    fun build(dbfId: Int, mine: HsClass, wild: Boolean, standard: Set<String>, deck: Map<Int, Int>, rates: Map<Int, ChoiceStat>?, language: GameLanguage, pinned: Boolean, limit: Int): FocusView? {
+    fun build(dbfId: Int, mine: HsClass, wild: Boolean, standard: Set<String>, deck: Map<Int, Int>, rates: Map<Int, ChoiceStat>?, language: GameLanguage, pinned: Boolean, limit: Int, costNow: Int? = null): FocusView? {
         val card = db.byDbfId(dbfId) ?: return null
-        val groups = calculator.results(dbfId, mine, wild, standard, deck).map { group(it, rates, language, limit) }
-        return if (groups.isEmpty()) null else FocusView(dbfId, card.id, card.name(language), pinned, groups)
+        val groups = calculator.results(dbfId, mine, wild, standard, deck, costNow).map { group(it, rates, language, limit) }
+        val pools = calculator.pools(dbfId)
+        val cost = if (pools.any { it.filter.askCost }) costNow ?: PoolCalculator.ASKED_COST else if (card.variable) costNow ?: pools.firstNotNullOfOrNull { it.filter.cost }?.first else null
+        // Con un coste a elegir, aunque de ese no haya ninguna, hay que poder cambiarlo
+        return if (groups.isEmpty() && cost == null) null else FocusView(dbfId, card.id, card.name(language), pinned, groups, cost)
     }
 
     private fun group(result: PoolResult, rates: Map<Int, ChoiceStat>?, language: GameLanguage, limit: Int): FocusGroup {
@@ -78,6 +84,8 @@ class FocusBuilder(private val db: CardDatabase, private val calculator: PoolCal
             "KINDRED" to "Afinidad", "REWIND" to "Rebobinar", "IMBUE" to "Intensificar",
         )
 
+        fun raceName(code: String): String = if (code == "ALL") "de todos los tipos" else races[code] ?: code.lowercase()
+
         private fun range(r: IntRange) = if (r.last >= 99) "${r.first} o más" else if (r.first == 0 && r.last > 0) "${r.last} o menos" else r.first.toString()
 
         /** «Esbirro · coste 2 · Provocar». */
@@ -107,6 +115,7 @@ class FocusBuilder(private val db: CardDatabase, private val calculator: PoolCal
             f.school?.let { words += schools[it] ?: it }
             f.rune?.let { words += runes.getValue(it) }
             if (f.mechanics.singleOrNull() != "SECRET" && f.mechanics.isNotEmpty()) words += f.mechanics.joinToString(" o ") { mechanics[it] ?: it }
+            if (f.oddAttack) words += "ataque impar"
             if (f.severalRaces) words += "varios tipos"
             when (f.owner) {
                 Owner.OTHER -> words += "de otra clase"

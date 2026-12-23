@@ -277,11 +277,12 @@ deck(p){
   <div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="history" data-deck="${x.id}">Ver sus partidas</button><button class="btn ghost bad" data-do="delete" data-id="${x.id}" data-name="${esc(x.name)}">Eliminar mazo</button></div>`;
 },
 card(p){
-  const x=api("card",{dbf:p.id,deckId:p.deckId||"",metaId:p.metaId||"",class:p.cls||"",limit:p.max||60});if(x.missing)return back("Carta desconocida");
+  const x=api("card",{dbf:p.id,deckId:p.deckId||"",metaId:p.metaId||"",class:p.cls||"",limit:p.max||60,...(p.cost==null?{}:{cost:p.cost})});if(x.missing)return back("Carta desconocida");
   let h=back(x.name)+`<div class="big"><img alt="${esc(x.name)}" src="${ART}/render/latest/${x.folder}/512x/${encodeURIComponent(x.id)}.png" onerror="noArt(this)"></div>${x.text?`<p class="soft" style="text-align:center;text-wrap:balance">${esc(x.text)}</p>`:""}`;
   if(!x.random)return h;
   h+=`<h2>Qué puede salir</h2>`;
   if(x.classes)h+=`<div class="chips">${x.classes.map(c=>`<button class="chip" data-do="cls" data-id="${c.id}" aria-pressed="${x.class.id===c.id}">${esc(c.name)}</button>`).join("")}</div>`;
+  if(x.cost!=null)h+=`<p class="soft small" style="margin-bottom:8px">Depende del coste que tenga en la partida:</p><div class="chips" id="costs">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip num" data-do="cost" data-id="${n}" aria-pressed="${x.cost===n}">${n}</button>`).join("")}</div>`;
   if(!x.groups.length)return h+`<p class="soft">Ahora mismo no hay ninguna carta de ${esc(x.format)} que cumpla lo que pide.</p>`;
   return h+x.groups.map((g,i)=>`<div class="card" style="margin:${i?20:0}px 0 10px"><b>${esc(g.title)}</b><p class="soft">${esc(g.detail)}</p><p class="soft small" style="margin-top:6px">${g.count===1?"Solo puede ser esta.":`${g.count.toLocaleString("es-ES")} opciones${g.each?g.title.startsWith("Descubre")?`; cada una sale en el ${g.each} de las veces, entre las tres`:`, ${g.each} cada una`:""}.`}${g.summary?` ${esc(g.summary)}.`:""}</p></div><div class="cards" style="gap:8px">${g.rows.map(c=>option(c,esc(c.chance))).join("")}</div>${g.count>g.rows.length?`<div class="stack" style="margin-top:12px"><button class="btn" data-do="moreCards">Ver más (quedan ${(g.count-g.rows.length).toLocaleString("es-ES")})</button></div>`:""}`).join("")+`<p class="soft small" style="margin-top:14px">Calculado con las cartas de ${esc(x.format)}${x.groups.some(g=>/clase/.test(g.detail))?` y la clase ${esc(x.class.name)}`:""}. No cuenta las que el juego nunca saca al azar, como misiones y titanes.</p>`;
 },
@@ -383,7 +384,7 @@ const after={
     const q=$("#arenaQ");if(q)q.oninput=()=>{p.q=q.value;$("#arenaCards").innerHTML=arenaCards(api("arena",{query:p.q,class:p.cls||""}))}},
   play(){const a=$("#active");if(a)a.onchange=()=>{api("chooseDeck",{id:a.value});toast(a.value?"Mazo fijado":"Lo reconoceré solo")}},
   stats(p){bindTrend(api("stats",filterArgs(p)).rolling||[]);view.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{p[i.dataset.f]=i.value;i.blur();draw()})},
-  card(){const c=view.querySelector(".chip[aria-pressed=true]");if(c)c.parentElement.scrollLeft=c.offsetLeft-c.parentElement.offsetLeft-16},
+  card(){for(const c of view.querySelectorAll(".chip[aria-pressed=true]"))c.parentElement.scrollLeft=c.offsetLeft-c.parentElement.offsetLeft-16},
   search(p){const q=$("#cardQ");if(!q)return;q.oninput=()=>{p.q=q.value;$("#found").innerHTML=found(api("findCards",{query:p.q}),p.q)};if(!p.q)q.focus()},
   deck(p){const x=api("deck",{id:p.id});if(!x.partial)autoGuide(p.id,x)},
   metaDeck(p){autoGuide(p.id,api("metaDeck",{id:p.id}))},
@@ -416,7 +417,7 @@ const acts={
   dates(){const p=cur(),d=ask(`<h2>Elegir fechas</h2><div class="stack"><label class="soft small">Desde<input type="date" id="from" value="${p.from?isoDay(p.from):""}"></label><label class="soft small">Hasta<input type="date" id="to" value="${p.to?isoDay(p.to-1):""}"></label></div><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn main" data-y>Aplicar</button></div>`);
     d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{const at=(id,plus)=>{const v=$(id).value;if(!v)return 0;const [y,m,q]=v.split("-").map(Number);return new Date(y,m-1,q+plus).getTime()};let a=at("#from",0),z=at("#to",1);if(a&&z&&a>=z){[a,z]=[at("#to",0),at("#from",1)]}d.close();p.from=a;p.to=z;p.days=0;draw(true)}},
   card(b){const c=cur();go("card",{id:+b.dataset.id,deckId:c.s==="deck"?c.id:c.s==="card"?c.deckId:"",metaId:c.s==="metaDeck"?c.id:c.s==="card"?c.metaId:"",cls:c.s==="card"?c.cls:""})},
-  search(){go("search",{})},moreCards(){cur().max=(cur().max||60)+240;draw()},
+  search(){go("search",{})},cost(b){const c=cur();c.cost=+b.dataset.id;c.max=60;draw()},moreCards(){cur().max=(cur().max||60)+240;draw()},
   more(){cur().max=(cur().max||40)+40;draw()},
   choose(b){api("chooseDeck",{id:b.dataset.id});toast(b.dataset.id?"Mazo fijado":"Lo reconoceré solo");draw()},
   copy(b){api("copy",{text:b.dataset.code});toast("Código copiado. Crea un mazo en Hearthstone y lo detecta solo")},

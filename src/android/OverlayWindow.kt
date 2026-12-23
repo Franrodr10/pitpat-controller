@@ -141,7 +141,9 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         renderer.showOdds = settings.showOdds
         renderer.oddsDraws = settings.oddsDraws
         panel.alphaLevel = settings.opacity
+        val before = panel.model.picks.isEmpty()
         panel.model = hub.overlay()
+        if (before && panel.model.picks.isNotEmpty()) panel.showPicks()
         panel.invalidate()
         // El reloj del turno va por segundos; los avisos («Victoria guardada») caducan solos
         handler.removeCallbacks(expire)
@@ -229,6 +231,10 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
             hub.update { it.copy(oddsDraws = id.substring(5).toInt()) }
             return
         }
+        if (id.startsWith("cost:")) {
+            hub.stepFocusCost(id.substring(5).toInt())
+            return
+        }
         when (id) {
             "win" -> hub.manualFinish(MatchResult.WIN)
             "loss" -> hub.manualFinish(MatchResult.LOSS)
@@ -314,6 +320,12 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
                 }
             },
         )
+
+        /** Hay que elegir una carta: se enseña sin tener que buscarlo. */
+        fun showPicks() {
+            tab = Tab.DECK
+            scrolls[Tab.DECK.ordinal] = 0f
+        }
 
         override fun onDraw(canvas: Canvas) {
             if (collapsed) {

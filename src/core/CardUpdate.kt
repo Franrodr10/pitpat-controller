@@ -52,10 +52,11 @@ class CardUpdate(private val file: File, private val base: String) {
         private val marks = Regex("<[^>]+>|\\[x\\]")
         private val plural = Regex("\\|4\\(([^,)]*),([^)]*)\\)")
         private val counters = Regex("\\([^()]*\\{\\d\\}[^()]*\\)|\\{\\d\\}")
+        private val number = Regex("(?:(?<=[\\s+/(-])|^)@(?=[\\s/)%.,:-]|$)|\\{\\d\\}")
         private val blanks = Regex("[\\s_&\\u00a0]+")
 
         /** Igual que en tools/gencards.py: el texto como se lee en la carta. */
-        fun cleanText(text: String): String = text.replace(marks, "").substringBefore('~').substringBefore('@').replace(plural, "$2").replace(counters, "")
+        fun cleanText(text: String): String = text.replace(marks, "").substringBefore('~').replace(Regex("(?:(?<=[\\s+/(-])|^)@(?=[\\s/)%.,:-]|$)"), "").substringBefore('@').replace(plural, "$2").replace(counters, "")
             .replace(blanks, " ").replace("$", "").replace("#", "").trim()
 
         private fun JSONObject.list(key: String): List<String> = optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
@@ -86,6 +87,8 @@ class CardUpdate(private val file: File, private val base: String) {
                 if (classes.isEmpty()) classes += HsClass.NEUTRAL
                 val mechanics = o.list("mechanics").toSet()
                 val before = cards[id]
+                // Los números que cambian («coste @») no vienen en este archivo: vale el texto que ya se tenía
+                val keep = before != null && before.textEn.isNotEmpty() && number.containsMatchIn(englishText[id].orEmpty())
                 val rarity = Rarity.values().firstOrNull { it.name == o.optString("rarity").uppercase(Locale.ROOT) } ?: Rarity.FREE
                 cards[id] = Card(
                     id, o.optString("id"), o.optInt("cost"), type, rarity, classes, set,
@@ -94,7 +97,8 @@ class CardUpdate(private val file: File, private val base: String) {
                     attack = if (o.has("attack")) o.optInt("attack") else null, health = if (o.has("health")) o.optInt("health") else if (o.has("durability")) o.optInt("durability") else null,
                     races = o.list("races").ifEmpty { listOf(o.optString("race")).filter { it.isNotEmpty() } }.toSet(), school = o.optString("spellSchool"), mechanics = mechanics,
                     runes = o.optJSONObject("runeCost")?.let { c -> "B".repeat(c.optInt("blood")) + "F".repeat(c.optInt("frost")) + "U".repeat(c.optInt("unholy")) } ?: before?.runes.orEmpty(),
-                    text = cleanText(o.optString("text")), textEn = cleanText(englishText[id].orEmpty()),
+                    text = if (keep) before!!.text else cleanText(o.optString("text")), textEn = if (keep) before!!.textEn else cleanText(englishText[id].orEmpty()),
+                    variable = keep && before!!.variable,
                 )
             }
             return current.copy(cards.values.sortedBy { it.dbfId }, heroes, version)
