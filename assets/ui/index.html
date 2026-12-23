@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taberna Tracker</title>
+<style>
+@font-face{font-family:Grenze;font-weight:600;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --bg:#14111a;--card:#1f1b27;--raise:#2a2533;--line:#383143;
+  --ink:#f4efe6;--soft:#b9b0c3;--mute:#978da3;
+  --gold:#f2c14e;--gold-ink:#231a05;--bar:#5b8def;--good:#6fd08c;--bad:#ff7b72;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+main{flex:1;overflow-y:auto;padding:18px 16px 28px;overscroll-behavior:contain}
+h1,h2{font-family:Grenze,Georgia,serif;font-weight:600;line-height:1.12;margin:0;letter-spacing:.2px;text-wrap:balance;font-variant-numeric:lining-nums}
+h1{font-size:32px}h2{font-size:23px;margin:28px 0 10px}
+p{margin:0}.soft{color:var(--soft)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+nav{display:flex;background:#0f0d14;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 0 10px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--gold)}
+
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;width:100%;border-radius:var(--r);background:var(--raise);font-weight:500;padding:10px 16px;text-align:center}
+.btn.main{background:var(--gold);color:var(--gold-ink);font-weight:700}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.bad{color:var(--bad)}
+.btn:active,.row:active{filter:brightness(1.15)}
+.stack{display:grid;gap:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border-radius:var(--r);padding:16px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{flex:1;min-width:0;overflow-wrap:anywhere}
+.back{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center}
+.back svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.list{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:12px;padding:12px 14px;min-height:60px}
+.row .t{flex:1;min-width:0}.row b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{text-align:right;flex:none}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tag{font-size:12.5px;color:var(--gold);font-weight:600}
+
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:0 0 18px}
+.step .n{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--soft)}
+.step.done .n{background:var(--good);border-color:var(--good);color:#0c2413}
+.step b{display:block;padding-top:3px}.step .stack{margin-top:10px}
+
+.c{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:5px 12px 5px 5px;border-left:4px solid var(--rar,#999);min-height:38px}
+.c i{font-style:normal;font-weight:700;background:#2d6bc4;border-radius:6px;height:28px;display:grid;place-items:center}
+.c .q{color:var(--gold);font-weight:700}
+.cards{display:grid;gap:4px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;color:var(--soft);min-height:40px}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fig{background:var(--card);border-radius:12px;padding:12px}
+.fig strong{display:block;font:600 25px/1.1 Grenze,Georgia,serif;font-variant-numeric:lining-nums}
+.fig span{font-size:13px;color:var(--soft)}
+.hero strong{font-size:58px;line-height:1}
+
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:baseline;width:100%;text-align:left}
+.bar .track{grid-column:1/-1;height:9px;background:var(--raise);border-radius:0 4px 4px 0;position:relative}
+.bar .track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}
+.bar .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.bar .nm{display:flex;align-items:center;gap:8px;min-width:0}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--soft);text-align:right;padding:6px 0 8px 8px;vertical-align:bottom}
+td{border-top:1px solid var(--line);padding:9px 0 9px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.low{color:var(--mute)}
+.g{font-size:13.5px}.g th{font-size:12px;line-height:1.25}.g td,.g th{padding-left:6px}.g tr>:first-child{padding-left:0}.g td:first-child{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;min-width:88px}
+
+.curve{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:92px;align-items:end}
+.curve div{display:grid;gap:3px;text-align:center;font-size:12px;color:var(--soft)}
+.curve u{display:block;text-decoration:none;background:var(--bar);border-radius:4px 4px 0 0}
+
+.field{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);min-height:54px}
+.field:first-child{border-top:0}
+.field label{flex:1}
+select{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:56%;min-height:44px}
+input[type=range]{width:46%;accent-color:var(--gold);height:32px}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text}
+textarea{height:120px;resize:none;font-size:14px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;margin:0;flex:none}
+.sw::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--ink);top:3px;left:3px;transition:left .15s}
+.sw:checked{background:var(--gold)}.sw:checked::after{left:25px;background:var(--gold-ink)}
+
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(6,4,10,.7)}
+dialog h2{margin:0 0 10px}dialog .pair{margin-top:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:#1b1622;border-radius:12px;padding:13px 16px;font-weight:500;opacity:0;transform:translateY(12px);pointer-events:none;transition:.18s}
+#toast.on{opacity:1;transform:none}#toast.err{background:var(--bad);color:#2b0805}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;min-height:42px;border-radius:9px;font-size:14px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--gold);font-weight:600}
+.tier{display:grid;gap:8px}.tier h2{margin:22px 0 2px}
+.diff{display:grid;gap:4px;margin-top:10px}.diff div{display:flex;gap:10px;align-items:baseline}.diff b{width:26px;flex:none}
+.turn{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:52px 1fr;gap:10px}
+.turn b{color:var(--gold);font-weight:600}.turn div div+div{margin-top:4px}
+.lines{font:13px/1.5 ui-monospace,monospace;color:var(--soft);overflow-wrap:anywhere}
+.tip{font-size:14px;color:var(--soft);min-height:21px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:700px){main>*{max-width:660px;margin-left:auto;margin-right:auto}}
+</style>
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),view=$("#view");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function api(m,a){try{return JSON.parse(Native.call(m,JSON.stringify(a||{})))}catch(e){return{error:String(e)}}}
+const pct=v=>v==null?"–":Math.round(v*100)+" %";
+const wl=r=>`${r.w}–${r.l}`;
+const plural=(n,one,many)=>`${n.toLocaleString("es-ES")} ${n===1?one:many}`;
+let toastTimer;
+function toast(text,err){const t=$("#toast");t.textContent=text;t.className="on"+(err?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="",err?5200:3200)}
+
+/* ---------- Navegación ---------- */
+const icons={
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  decks:'<rect x="4" y="6" width="11" height="14" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/>',
+  meta:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+  stats:'<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
+  settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+const tabs=[["play","Jugar"],["decks","Mazos"],["meta","Meta"],["stats","Datos"],["settings","Ajustes"]];
+let stack=[{s:"play"}];
+const cur=()=>stack[stack.length-1];
+function go(s,a){cur().y=view.scrollTop;stack.push({s,...a});draw(true)}
+function tab(s){stack=[{s}];draw(true)}
+function goBack(){if($("#dlg").open){$("#dlg").close();return true}if(stack.length>1){stack.pop();draw(true,cur().y);return true}if(cur().s!=="play"){tab("play");return true}return false}
+function draw(move,y){
+  const root=stack[0].s;
+  $("#nav").innerHTML=tabs.map(([id,n])=>`<button data-tab="${id}"${id===root?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${icons[id]}</svg>${n}</button>`).join("");
+  const keep=view.scrollTop;
+  view.innerHTML=screens[cur().s](cur());
+  view.scrollTop=move?(y||0):keep;
+  if(after[cur().s])after[cur().s](cur());
+}
+$("#nav").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)tab(b.dataset.tab)};
+const back=t=>`<div class="top"><button class="back" data-do="back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${esc(t)}</h1></div>`;
+
+/* ---------- Piezas ---------- */
+const dot=c=>`<span class="dot" style="background:${c.color}"></span>`;
+const card=c=>`<div class="c" style="--rar:${c.rarity}"><i>${c.cost}</i><span>${esc(c.name)}</span><span class="q">${c.count>1?"×"+c.count:""}</span></div>`;
+function bars(list,name){return `<div class="bars">${list.map(x=>`<div class="bar"><span class="nm">${name(x)}</span><span class="num"><b>${pct(x.rate.rate)}</b> <span class="soft small">${wl(x.rate)}</span></span><div class="track"><div class="fill" style="width:${(x.rate.rate||0)*100}%"></div></div></div>`).join("")}</div>`}
+function curve(v){const m=Math.max(1,...v);return `<div class="curve" role="img" aria-label="Curva de maná: ${v.map((n,i)=>n+" de coste "+(i===7?"7 o más":i)).join(", ")}">${v.map((n,i)=>`<div><span>${n||""}</span><u style="height:${n/m*50}px"></u><span>${i===7?"7+":i}</span></div>`).join("")}</div>`}
+function trend(v){
+  if(v.length<3)return "";
+  const W=320,H=120,x=i=>38+i*(W-46)/(v.length-1),y=p=>8+(1-p)*(H-16);
+  return `<div class="card"><svg id="trend" viewBox="0 0 ${W} ${H}" style="width:100%;display:block;touch-action:pan-y" role="img" aria-label="Winrate de las últimas 10 partidas, a lo largo del tiempo">
+  <line x1="34" x2="${W}" y1="${y(.5)}" y2="${y(.5)}" stroke="#4a4256"/>
+  <polyline fill="none" stroke="#5b8def" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${v.map((p,i)=>x(i).toFixed(1)+","+y(p).toFixed(1)).join(" ")}"/>
+  <line id="cross" y1="0" y2="${H}" stroke="#b9b0c3" visibility="hidden"/><text x="0" y="${y(.5)+4}" font-size="11" fill="#b9b0c3">50 %</text><circle id="pt" r="5" fill="#5b8def" stroke="#1f1b27" stroke-width="2" cx="${x(v.length-1)}" cy="${y(v[v.length-1])}"/></svg>
+  <p class="tip" id="tip">Ahora: ${pct(v[v.length-1])} en las últimas ${Math.min(10,v.length)}</p></div>`}
+function bindTrend(v){const s=$("#trend");if(!s)return;const move=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(v.length-1,Math.round(((e.clientX-b.left)/b.width*320-38)/274*(v.length-1))));
+  const x=38+i*274/(v.length-1),y=8+(1-v[i])*104;$("#cross").setAttribute("x1",x);$("#cross").setAttribute("x2",x);$("#cross").setAttribute("visibility","visible");$("#pt").setAttribute("cx",x);$("#pt").setAttribute("cy",y);
+  $("#tip").textContent=`Hace ${plural(v.length-1-i,"partida","partidas")}: ${pct(v[i])}`};s.onpointerdown=move;s.onpointermove=move}
+const guideBusy=new Set(),guideErr={};
+const keepColor=k=>k>=.6?"var(--good)":k>=.35?"var(--gold)":"var(--bad)";
+function guide(id,g){
+  const wait=guideBusy.has(id),n=v=>v==null?'<td class="low">–</td>':`<td class="num">${pct(v)}</td>`;
+  if(!g)return `<h2>Qué se queda la gente</h2><p class="soft">${wait?"Pidiendo los datos a HSReplay…":esc(guideErr[id]||"Aún no he pedido los datos de este mazo.")}</p>${wait?"":`<div class="stack" style="margin-top:12px"><button class="btn" data-do="guide" data-id="${esc(id)}">Buscar en HSReplay</button></div>`}`;
+  return `<h2>Qué se queda la gente</h2><div class="card" style="padding:14px 12px"><table class="g"><thead><tr><th>Carta</th><th>Se la quedan</th><th>Gana en mano</th><th>Al robarla</th><th>Al jugarla</th></tr></thead><tbody>${g.cards.map(c=>`<tr><td>${esc(c.name)}</td><td class="num"><b style="color:${c.keep==null?"var(--mute)":keepColor(c.keep)}">${pct(c.keep)}</b></td>${n(c.hand)}${n(c.drawn)}${n(c.played)}</tr>`).join("")}</tbody></table><p class="soft small" style="margin-top:12px">${esc(g.source)}, de Bronce a Oro, últimos 30 días.${g.base!=null?` El mazo gana el ${pct(g.base)}.`:""}${g.missing?` Sin datos de ${plural(g.missing,"carta","cartas")}.`:""}</p></div><div class="stack" style="margin-top:10px"><button class="btn ghost" data-do="guide" data-id="${esc(id)}" data-force="1"${wait?" disabled":""}>${wait?"Actualizando…":"Actualizar ("+when(g.ts)+")"}</button></div>`}
+function loadGuide(id,force){if(guideBusy.has(id))return;guideBusy.add(id);delete guideErr[id];api("loadGuide",{id,force:!!force})}
+const when=ts=>new Date(ts).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const pct1=v=>v==null?"–":(v*100).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";
+const rateColor=v=>v>=.52?"var(--good)":v>=.48?"var(--ink)":"var(--bad)";
+/* Barra de victorias con la marca del 50 % */
+const wrBars=(list,sub)=>`<div class="bars">${list.map(x=>`<div class="bar"><span class="nm">${x.id&&x.color?dot(x):x.class?dot(x.class):""}<span>${esc(x.name)}</span></span><span class="num"><b>${pct1(x.wr)}</b>${sub?` <span class="soft small">${sub(x)}</span>`:""}</span><div class="track"><div class="fill" style="width:${x.wr*100}%"></div></div></div>`).join("")}</div>`;
+const metaRow=(x,extra)=>`<button class="row" data-do="metaDeck" data-id="${esc(x.id)}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${extra||`${esc(x.class.name)}${x.dust?` · ${x.dust.toLocaleString("es-ES")} de polvo`:""}`}</span></span><span class="r num"><b>${pct1(x.wr)}</b><span class="soft small">${plural(x.games,"partida","partidas")}</span></span></button>`;
+const crowd=c=>c&&c.length?`<h2>En HSReplay, contra cada clase</h2><div class="card">${wrBars(c)}</div>`:"";
+const diff=u=>`<div class="diff">${u.adds.map(c=>`<div><b style="color:var(--good)">+${c.count}</b><span>${esc(c.name)}</span></div>`).join("")}${u.cuts.map(c=>`<div><b style="color:var(--bad)">−${c.count}</b><span>${esc(c.name)}</span></div>`).join("")}</div>`;
+const matchRow=m=>`<button class="row" data-do="match" data-id="${m.id}"><span class="dot" style="background:${m.result==="WIN"?"var(--good)":m.result==="LOSS"?"var(--bad)":"var(--mute)"}"></span><span class="t"><b>${m.resultName} contra ${esc(m.archetype||m.opponent.name)}</b><span class="soft small">${esc(m.deck)}</span></span><span class="r soft small num">${when(m.ts)}<br>${m.turns?m.turns+" turnos":""}</span></button>`;
+
+/* ---------- Pantallas ---------- */
+const screens={
+play(){
+  const d=api("device"),l=api("live"),k=api("decks"),s=api("settings");
+  const auto=d.accessibility,has=k.decks.length>0;
+  const live=l.capturing;
+  let h=`<h1>${l.inGame?"Partida en curso":live?"Leyendo Hearthstone":auto?"Todo listo":"Prepara el tracker"}</h1>`;
+  if(l.error)h+=`<p class="card" style="margin-top:14px;color:var(--bad)">${esc(l.error)}</p>`;
+  if(l.inGame||live)h+=`<div class="card" style="margin-top:14px"><b>${esc(l.deck)}</b><p class="soft">${l.inGame?`${l.total?`${l.left} de ${l.total} cartas en el mazo. `:""}Turno ${l.turn}${l.opponent.id==="UNKNOWN"?"":", contra "+esc(l.opponent.name)}.`:esc(l.status)+". Abre Hearthstone y juega."}</p></div>`;
+  if(!auto){
+    h+=`<p class="soft" style="margin:8px 0 18px">${d.canUseAccessibility?"Solo hay que hacerlo una vez.":live?"":"Cada vez que vayas a jugar, toca «Compartir pantalla y jugar» y elige compartir toda la pantalla. Mientras compartes, la app lee lo que haya en pantalla, pero nada sale del móvil."}</p><div class="steps">`;
+    if(d.canUseAccessibility)h+=`<div class="step"><span class="n">1</span><div><b>Activa el seguimiento automático</b><p class="soft small">En Accesibilidad, entra en Taberna Tracker y actívalo. Sirve para hacer capturas mientras Hearthstone está delante; no lee otras apps.</p><div class="stack"><button class="btn main" data-do="native" data-m="openAccessibility">Abrir Accesibilidad</button></div></div></div>`
+      +(d.restricted?`<div class="step"><span class="n">2</span><div><b>¿Sale en gris o «ajuste restringido»?</b><p class="soft small">Abre la información de la app, toca ⋮ arriba a la derecha y elige «Permitir ajustes restringidos». Después repite el paso 1.</p><div class="stack"><button class="btn ghost" data-do="native" data-m="openAppInfo">Información de la app</button></div></div></div>`:"");
+    h+=`</div>`;
+  }
+  if(!has)h+=`<h2>Añade tu mazo</h2><p class="soft" style="margin-bottom:12px">En Hearthstone, abre el mazo y toca «Copiar». Luego vuelve y pégalo.</p>`;
+  h+=`<div class="stack" style="margin-top:18px">`;
+  if(!has)h+=`<button class="btn ${auto?"main":""}" data-do="paste">Pegar código de mazo</button>`;
+  if(auto)h+=`<button class="btn ${has?"main":""}" data-do="native" data-m="launchGame">Abrir Hearthstone</button>`;
+  else if(live)h+=`<button class="btn" data-do="native" data-m="launchGame">Volver a Hearthstone</button><button class="btn ghost" data-do="native" data-m="stopCapture">Dejar de compartir</button>`;
+  else h+=`<button class="btn ${d.canUseAccessibility?"ghost":"main"}" data-do="native" data-m="startCapture">${d.canUseAccessibility?"Mejor compartir pantalla cada vez":"Compartir pantalla y jugar"}</button>`;
+  h+=`</div>`;
+  if(has)h+=`<h2>Mazo de la próxima partida</h2><div class="card"><select id="active" style="max-width:none;width:100%"><option value="">Reconocerlo solo</option>${k.decks.map(x=>`<option value="${x.id}"${x.active?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="soft small" style="margin-top:10px">Al terminar el mulligan compara tu mano con tus mazos guardados. En Arena no hay mazo que reconocer: verás las cartas según salen.</p></div>`;
+  h+=`<h2>Qué estoy leyendo</h2><div class="card">${l.frames?`<p class="small soft num">${plural(l.frames,"captura","capturas")} · ${l.readMillis} ms la última</p>`:""}<p class="lines">${l.lines.length?l.lines.map(esc).join("<br>"):"Nada todavía. Aquí aparece el texto que reconoce en la pantalla del juego."}</p></div>`;
+  return h;
+},
+decks(){
+  const k=api("decks");
+  return `<div class="top"><h1>Tus mazos</h1></div><div class="stack" style="margin-bottom:16px"><button class="btn main" data-do="paste">Pegar código de mazo</button></div>`+
+  (k.decks.length?`<div class="list">${k.decks.map(x=>`<button class="row" data-do="deck" data-id="${x.id}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${esc(x.class.name)} · ${esc(x.format)}</span>${x.active?'<br><span class="tag">Fijado para jugar</span>':""}${x.newer?'<br><span class="tag">Hay una versión más jugada</span>':""}</span><span class="r num"><b>${pct(x.rate.rate)}</b><span class="soft small">${plural(x.rate.games,"partida","partidas")}</span></span></button>`).join("")}</div>`
+  :`<p class="soft">Copia un mazo en Hearthstone, en una web o en Discord y pégalo aquí. También puedes compartir el texto con Taberna Tracker desde otra app, o guardar uno desde Meta.</p>`);
+},
+deck(p){
+  const x=api("deck",{id:p.id});if(x.missing)return back("Mazo eliminado");
+  const seen=x.cards.filter(c=>c.offered||(c.drawn&&c.drawn.games));
+  const cell=r=>!r||!r.games?'<td class="low">–</td>':`<td class="num${r.games<8?" low":""}">${pct(r.rate)}<br><span class="small low">${r.games}</span></td>`;
+  return back(x.name)+`<div class="figs"><div class="fig"><strong>${pct(x.rate.rate)}</strong><span>${plural(x.rate.games,"partida","partidas")}</span></div><div class="fig"><strong>${pct(x.first.rate)}</strong><span>saliendo primero</span></div><div class="fig"><strong>${pct(x.second.rate)}</strong><span>con moneda</span></div></div>
+  <div class="stack" style="margin-top:14px">${x.active?`<button class="btn" data-do="choose" data-id="">Volver a reconocerlo solo</button>`:`<button class="btn main" data-do="choose" data-id="${x.id}">Jugar siempre con este</button>`}<div class="pair"><button class="btn" data-do="copy" data-code="${x.code}">Copiar código</button><button class="btn" data-do="rename" data-id="${x.id}" data-name="${esc(x.name)}">Renombrar</button></div></div>
+  ${x.update?`<h2>Versión que más se juega ahora</h2><div class="card"><p class="soft small">${pct1(x.update.wr)} de victorias en ${plural(x.update.games,"partida","partidas")} de HSReplay. Respecto a la tuya:</p>${diff(x.update)}<div class="pair" style="margin-top:14px"><button class="btn main" data-do="updateDeck" data-id="${x.id}">Actualizarlo</button><button class="btn" data-do="metaDeck" data-id="${esc(x.update.id)}">Ver mazo</button></div></div>`:""}
+  ${guide(x.id,x.guide)}
+  ${crowd(x.crowd)}
+  <h2>Con tus partidas</h2>${seen.length?`<div class="card"><table><thead><tr><th>Carta</th><th>Al quedártela</th><th>Al cambiarla</th><th>Al robarla</th></tr></thead><tbody>${seen.sort((a,b)=>((b.kept&&b.kept.rate)||0)-((a.kept&&a.kept.rate)||0)).map(c=>`<tr><td>${esc(c.name)}</td>${cell(c.kept)}${cell(c.tossed)}${cell(c.drawn)}</tr>`).join("")}</tbody></table><p class="soft small" style="margin-top:10px">Victorias de tus partidas y cuántas son. En gris, menos de 8: todavía no dicen gran cosa.</p></div>`:`<p class="soft">Se llena con tus partidas: qué pasa cuando te quedas, cambias o robas cada carta. </p>`}
+  ${x.matchups.length?`<h2>Tú, contra cada clase</h2><div class="card">${bars(x.matchups,m=>dot(m)+esc(m.name))}</div>`:""}
+  <h2>${plural(x.count,"carta","cartas")}</h2>${x.dust?`<p class="soft small" style="margin:-4px 0 10px">Crearlo entero cuesta ${x.dust.toLocaleString("es-ES")} de polvo.</p>`:""}<div class="card" style="margin-bottom:10px">${curve(x.curve)}</div><div class="cards">${x.cards.map(card).join("")}</div>
+  <div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="history" data-deck="${x.id}">Ver sus partidas</button><button class="btn ghost bad" data-do="delete" data-id="${x.id}" data-name="${esc(x.name)}">Eliminar mazo</button></div>`;
+},
+meta(p){
+  const v=p.v||"tiers";
+  const seg=`<div class="seg">${[["tiers","Niveles"],["decks","Mazos"],["rising","En alza"],["arena","Arena"]].map(([k,n])=>`<button data-do="view" data-id="${k}" aria-pressed="${v===k}">${n}</button>`).join("")}</div>`;
+  return `<div class="top"><h1>Meta</h1></div>${seg}${metaViews[v](p)}`;
+},
+archetype(p){
+  const x=api("archetype",{id:p.id});if(x.missing)return back("Ya no está en el listado");
+  return back(x.name)+(x.wr==null?"":`<div class="figs"><div class="fig"><strong>${pct1(x.wr)}</strong><span>victorias</span></div><div class="fig"><strong>${pct1(x.share)}</strong><span>de las partidas</span></div><div class="fig"><strong>${x.games.toLocaleString("es-ES")}</strong><span>partidas</span></div></div>`)+
+  (x.versus.length?`<h2>Contra los más jugados</h2><div class="card">${wrBars(x.versus)}<p class="soft small" style="margin-top:12px">Últimos 7 días, de Bronce a Oro. Solo cruces con 100 partidas o más.</p></div>`:"")+
+  (x.decks.length?`<h2>Listas</h2><div class="list">${x.decks.map(d=>metaRow(d)).join("")}</div>`:"");
+},
+metaDeck(p){
+  const x=api("metaDeck",{id:p.id});if(x.missing)return back("Ese mazo ya no está");
+  return back(x.name)+`<p class="soft" style="margin:-8px 0 14px">${esc(x.class.name)} · ${x.wr==null?"":pct1(x.wr)+" de victorias en "}${plural(x.games,"partida","partidas")}${x.dust?` · ${x.dust.toLocaleString("es-ES")} de polvo`:""}</p><div class="pair"><button class="btn main" data-do="saveMeta" data-id="${esc(x.id)}">Guardar mazo</button><button class="btn" data-do="copy" data-code="${x.code}">Copiar código</button></div>${x.archetype?`<div class="stack" style="margin-top:10px"><button class="btn ghost" data-do="archetype" data-id="${x.archetype}">Ver sus enfrentamientos</button></div>`:""}${guide(x.id,x.guide)}${crowd(x.crowd)}<h2>Cartas</h2><div class="card" style="margin-bottom:10px">${curve(x.curve)}</div><div class="cards">${x.cards.map(card).join("")}</div>`;
+},
+stats(p){
+  const days=p.days||0,s=api("stats",{days}),r=s.overall,m=api("matches",{days});
+  const chips=[[0,"Todo"],[1,"Hoy"],[7,"7 días"],[30,"30 días"]].map(([d,n])=>`<button class="chip" data-do="days" data-id="${d}" aria-pressed="${days===d}">${n}</button>`).join("");
+  let h=`<div class="top"><h1>Tus datos</h1></div><div class="chips">${chips}</div>`;
+  if(!r.games)return h+`<p class="soft">${days?"No hay partidas en este periodo.":"Las partidas se guardan solas al leer «Victoria» o «Derrota». Si alguna no la pilla, márcala en ••• dentro de la ventana."}</p>`;
+  h+=`<div class="fig hero"><strong>${pct(r.rate)}</strong><span>${wl(r)} en ${plural(r.games,"partida","partidas")}${s.streak>1?`. Racha de ${s.streak} ${s.streakWin?"victorias":"derrotas"}`:""}</span></div>
+  <div class="figs" style="margin-top:10px"><div class="fig"><strong>${pct(s.first.rate)}</strong><span>saliendo primero</span></div><div class="fig"><strong>${pct(s.second.rate)}</strong><span>con moneda</span></div><div class="fig"><strong>${s.minutes?Math.round(s.minutes)+" min":"–"}</strong><span>${s.turns?s.turns.toLocaleString("es-ES",{maximumFractionDigits:1})+" turnos de media":"por partida"}</span></div></div>`;
+  if(s.rolling.length>=3)h+=`<h2>Últimas 10, partida a partida</h2>${trend(s.rolling)}`;
+  h+=`<h2>Por mazo</h2><div class="card">${bars(s.decks,d=>dot(d.class)+esc(d.name))}</div><h2>Contra cada clase</h2><div class="card">${bars(s.classes,c=>dot(c)+esc(c.name))}</div>`;
+  if(s.archetypes.length)h+=`<h2>Contra cada mazo</h2><div class="card">${bars(s.archetypes,c=>esc(c.name))}</div>`;
+  return h+`<h2>Partidas</h2><div class="list">${m.matches.slice(0,8).map(matchRow).join("")}</div><div class="stack" style="margin-top:12px">${m.total>8?`<button class="btn" data-do="history" data-days="${days}">Ver las ${m.total}</button>`:""}<button class="btn ghost" data-do="native" data-m="export" data-kind="csv">Exportar a Excel (CSV)</button></div>`;
+},
+history(p){
+  const f=p.result||"";let list=[],total=0;
+  do{const m=api("matches",{days:p.days||0,deckId:p.deck||"",result:f,offset:list.length});if(!m.matches||!m.matches.length)break;list=list.concat(m.matches);total=m.total}while(list.length<Math.min(total,p.max||40));
+  return back("Partidas")+`<div class="chips">${[["","Todas"],["WIN","Victorias"],["LOSS","Derrotas"]].map(([v,n])=>`<button class="chip" data-do="result" data-id="${v}" aria-pressed="${f===v}">${n}</button>`).join("")}</div>${list.length?`<div class="list">${list.map(matchRow).join("")}</div>`:'<p class="soft">No hay ninguna.</p>'}${total>list.length?`<div class="stack" style="margin-top:12px"><button class="btn" data-do="more">Ver más</button></div>`:""}`;
+},
+match(p){
+  const m=api("match",{id:p.id});if(m.missing)return back("Partida eliminada");
+  const line=(t,a)=>a.length?`<div><span class="soft small">${t}</span> ${a.map(esc).join(", ")}</div>`:"";
+  return back(m.resultName)+`<p class="soft" style="margin:-8px 0 14px">${esc(m.deck)} contra ${esc(m.archetype||m.opponent.name)}. ${when(m.ts)}${m.turns?`, ${m.turns} turnos`:""}${m.minutes?`, ${m.minutes} min`:""}${m.first==null?"":m.first?", saliste primero":", con moneda"}.</p>
+  ${m.mulligan.length?`<h2>Mulligan</h2><div class="card">${m.mulligan.map(c=>`<div class="field"><span>${esc(c.name)}</span><span class="${c.kept?"":"soft"}">${c.kept?"Te la quedaste":"La cambiaste"}</span></div>`).join("")}</div>`:""}
+  <h2>Turno a turno</h2><div class="card">${m.timeline.length?m.timeline.map(t=>`<div class="turn"><b>T${t.turn}</b><div>${line("Robaste",t.drawn)}${line("Devolviste",t.returned)}${line("Fuera del mazo",t.extra)}${line("Rival jugó",t.opponent)}</div></div>`).join(""):'<p class="soft">Sin detalle de turnos.</p>'}</div>
+  ${m.opponentCards.length?`<h2>Cartas del rival</h2><div class="cards">${m.opponentCards.map(card).join("")}</div>`:""}
+  <div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="flip" data-id="${m.id}" data-r="${m.result==="WIN"?"LOSS":"WIN"}">Corregir: fue ${m.result==="WIN"?"derrota":"victoria"}</button><button class="btn ghost bad" data-do="delMatch" data-id="${m.id}">Eliminar partida</button></div>`;
+},
+settings(){
+  const s=api("settings"),d=api("device");
+  const opt=(v,n,c)=>`<option value="${v}"${v===c?" selected":""}>${n}</option>`,sw=(k,n)=>`<div class="field"><label for="${k}">${n}</label><input class="sw" type="checkbox" id="${k}" data-set="${k}"${s[k]?" checked":""}></div>`;
+  const kb=Math.round((d.diagnosticsSize||0)/1024);
+  return `<h1>Ajustes</h1><h2>Hearthstone</h2><div class="card"><div class="field"><label for="language">Idioma del juego</label><select id="language" data-set="language">${opt("ES_ES","Español (España)",s.language)}${opt("ES_MX","Español (Latam)",s.language)}${opt("EN_US","Inglés",s.language)}</select></div><div class="field"><label for="format">Formato para Meta</label><select id="format" data-set="format">${opt("STANDARD","Estándar",s.format)}${opt("WILD","Salvaje",s.format)}</select></div></div>
+  <h2>Ventana flotante</h2><div class="card"><div class="field"><label for="side">Lado</label><select id="side" data-set="side">${opt("RIGHT","Derecha",s.side)}${opt("LEFT","Izquierda",s.side)}</select></div><div class="field"><label for="scale">Tamaño</label><input type="range" id="scale" data-set="scale" min="0.8" max="1.4" step="0.1" value="${s.scale}"></div><div class="field"><label for="opacity">Opacidad</label><input type="range" id="opacity" data-set="opacity" min="0.4" max="1" step="0.05" value="${s.opacity}"></div>${sw("showOdds","Mostrar % de robo")}<div class="field"><label for="oddsDraws">El % es de verla en</label><select id="oddsDraws" data-set="oddsDraws">${[[1,"1 robo"],[2,"2 robos"],[3,"3 robos"],[5,"5 robos"]].map(([v,n])=>opt(v,n,s.oddsDraws)).join("")}</select></div>${sw("hideDrawn","Ocultar las que ya no quedan")}</div>
+  <h2>Actualizaciones</h2><div class="card">${sw("autoUpdate","Poner al día solo")}<p class="soft small">Una vez al día baja los mazos, los niveles y las guías nuevas de HSReplay. Con wifi, también las cartas de cada expansión.</p>${s.newerCards?`<div class="stack" style="margin-top:12px"><button class="btn main" data-do="updateCards"${busy?" disabled":""}>${busy?"Descargando…":"Bajar cartas nuevas (unos 3 MB)"}</button></div>`:""}</div>
+  <h2>Copia de seguridad</h2><p class="soft small" style="margin-bottom:10px">Tus mazos y partidas solo están en este móvil.</p><div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="backup">Guardar copia</button><button class="btn" data-do="native" data-m="importBackup">Restaurar</button></div>
+  <h2>Si algo no se lee bien</h2><div class="card">${sw("diagnostics","Grabar diagnóstico")}<p class="soft small" style="margin-bottom:12px">Guarda el texto leído y capturas reducidas del juego en este móvil. Juega una partida, expórtalo y pásaselo a Claude para que corrija la lectura.</p>${kb?`<div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="diagnostics">Exportar (${kb>999?(kb/1024).toLocaleString("es-ES",{maximumFractionDigits:1})+" MB":kb+" KB"})</button><button class="btn" data-do="native" data-m="clearDiagnostics">Borrar</button></div>`:""}</div>
+  ${d.accessibility?`<div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="native" data-m="openAccessibility">Desactivar el seguimiento automático</button></div>`:""}
+  <h2>Acerca de</h2><p class="soft small">Taberna Tracker ${esc(d.version||"")}. ${s.cards.toLocaleString("es-ES")} cartas, versión ${esc(s.cardsVersion)} del juego.</p><p class="soft small" style="margin-top:8px">Software libre (GPL-3.0). Basado en HS Deck Tracker for Android, de stroexd. Lectura con PaddleOCR (Apache 2.0) y ONNX Runtime (MIT). Tipografía Grenze (OFL). Datos de cartas de HearthSim (HearthstoneJSON); estadísticas, de la parte pública de HSReplay.net. Hearthstone es de Blizzard Entertainment, que no participa en esta app.</p>`;
+}};
+const refreshBtn=(on,label)=>`<div class="stack" style="margin-bottom:16px"><button class="btn ${on?"ghost":"main"}" data-do="refresh"${busy?" disabled":""}>${busy?"Descargando…":on?"Actualizar ahora":label}</button></div>`;
+const stamp=(m,what)=>`<p class="soft small" style="margin-bottom:14px">${what} HSReplay.net, ${esc(m.format)}, de Bronce a Oro. ${m.fetchedAt?`Actualizado el ${when(m.fetchedAt)}${api("settings").autoUpdate?"; se renueva solo cada día":""}.`:"Se descarga solo al tener conexión."}</p>`;
+const metaViews={
+tiers(){
+  const m=api("tiers"),groups=[["Nivel 1",.54,1.1],["Nivel 2",.51,.54],["Nivel 3",.48,.51],["Nivel 4",0,.48]];
+  return stamp(m,m.wild?"Calculado con los mazos de":"Arquetipos de")+refreshBtn(m.list.length,"Descargar datos")+groups.map(([n,lo,hi])=>{const l=m.list.filter(x=>x.wr>=lo&&x.wr<hi);return l.length?`<div class="tier"><h2>${n}</h2><p class="soft small">${lo?hi>1?`${Math.round(lo*100)} % de victorias o más`:`Entre ${Math.round(lo*100)} y ${Math.round(hi*100)} %`:"Menos del 48 %"}</p>${l.map(x=>`<button class="row" data-do="archetype" data-id="${x.id}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${pct1(x.share)} de las partidas</span></span><span class="r num"><b style="color:${rateColor(x.wr)}">${pct1(x.wr)}</b></span></button>`).join("")}</div>`:""}).join("");
+},
+decks(p){
+  const m=api("meta",{class:p.cls||"",sort:p.sort||""});
+  return stamp(m,"Mazos de")+refreshBtn(m.total,"Descargar mazos")+(m.total?`<div class="chips"><button class="chip" data-do="cls" data-id="" aria-pressed="${!p.cls}">Todas</button>${m.classes.map(c=>`<button class="chip" data-do="cls" data-id="${c.id}" aria-pressed="${p.cls===c.id}">${esc(c.name)}</button>`).join("")}</div>
+  <div class="chips"><button class="chip" data-do="sort" data-id="" aria-pressed="${!p.sort}">Más jugados</button><button class="chip" data-do="sort" data-id="wr" aria-pressed="${p.sort==="wr"}">Más victorias</button></div>
+  <div class="list">${m.decks.map(x=>metaRow(x)).join("")||'<p class="soft">No hay mazos de esta clase en el listado.</p>'}</div>`:"");
+},
+rising(){
+  const m=api("rising");
+  return stamp({format:"Estándar",fetchedAt:m.fetchedAt},"Los que más suben en")+refreshBtn(m.decks.length,"Descargar datos")+`<div class="list">${m.decks.map(x=>metaRow(x,x.rise==null?"":`Sube ${x.rise.toLocaleString("es-ES",{maximumFractionDigits:2})} puntos`)).join("")}</div>`;
+},
+arena(p){
+  const m=api("arena",{query:p.q||"",class:p.cls||""});
+  if(m.missing)return `<p class="soft" style="margin-bottom:14px">Qué clases, grupos legendarios y cartas ganan más en la Arena, según HSReplay.net. Al elegir cartas en el juego, la ventana flotante lo enseña sola.</p><div class="stack"><button class="btn main" data-do="loadArena"${busy?" disabled":""}>${busy?"Descargando…":"Descargar datos de Arena"}</button></div>`;
+  return `<p class="soft small" style="margin-bottom:14px">HSReplay.net, actualizado el ${when(m.fetchedAt)}.</p><h2 style="margin-top:0">Clases</h2><div class="card">${wrBars(m.classes,c=>pct(c.seven)+" llega a 7")}</div>
+  <h2>Cartas</h2><input type="text" id="arenaQ" value="${esc(p.q||"")}" placeholder="Buscar una carta" aria-label="Buscar una carta" style="margin-bottom:12px"><div class="chips"><button class="chip" data-do="cls" data-id="" aria-pressed="${!p.cls}">Todas</button>${api("meta").classes.map(c=>`<button class="chip" data-do="cls" data-id="${c.id}" aria-pressed="${p.cls===c.id}">${esc(c.name)}</button>`).join("")}<button class="chip" data-do="cls" data-id="NEUTRAL" aria-pressed="${p.cls==="NEUTRAL"}">Neutrales</button></div><div id="arenaCards">${arenaCards(m)}</div>
+  <h2>Grupos legendarios</h2><div class="list">${m.groups.map(g=>`<div class="row"><span class="t"><b>${esc(g.name)}</b><span class="soft small">Con ${esc(g.with)}</span></span><span class="r num"><b>${pct1(g.wr)}</b></span></div>`).join("")}</div>
+  <div class="stack" style="margin-top:16px"><button class="btn ghost" data-do="loadArena" data-force="1"${busy?" disabled":""}>${busy?"Descargando…":"Actualizar ahora"}</button></div>`;
+}};
+const arenaCards=m=>m.cards.length?`<div class="card" style="padding:14px 12px"><table class="g"><thead><tr><th>Carta</th><th>Mazos que la llevan</th><th>Al robarla</th><th>Al jugarla</th></tr></thead><tbody>${m.cards.map(c=>`<tr><td>${esc(c.name)}</td><td class="num"><b>${pct1(c.wr)}</b></td><td class="num">${pct1(c.drawn)}</td><td class="num">${pct1(c.played)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="soft">Ninguna carta de la Arena actual se llama así.</p>';
+const after={
+  meta(p){if(p.v!=="arena")return;const m=api("arena",{});if((m.missing||m.stale)&&!busy&&!p.asked){p.asked=true;acts.loadArena({dataset:{}})}
+    const q=$("#arenaQ");if(q)q.oninput=()=>{p.q=q.value;$("#arenaCards").innerHTML=arenaCards(api("arena",{query:p.q,class:p.cls||""}))}},
+  play(){const a=$("#active");if(a)a.onchange=()=>{api("chooseDeck",{id:a.value});toast(a.value?"Mazo fijado":"Lo reconoceré solo")}},
+  stats(p){bindTrend(api("stats",{days:p.days||0}).rolling)},
+  deck(p){autoGuide(p.id,api("deck",{id:p.id}))},
+  metaDeck(p){autoGuide(p.id,api("metaDeck",{id:p.id}))},
+  settings(){view.querySelectorAll("[data-set]").forEach(i=>i.onchange=()=>{let v=i.type==="checkbox"?i.checked:i.type==="range"?+i.value:i.value;api("set",{[i.dataset.set]:v})})}
+};
+let busy=false;
+function autoGuide(id,x){if(x.missing||guideBusy.has(id)||guideErr[id]||(x.guide&&!x.guide.stale))return;loadGuide(id);draw()}
+
+/* ---------- Acciones ---------- */
+function ask(html){const d=$("#dlg");d.innerHTML=html;d.showModal();return d}
+function confirmBox(title,text,yes,run){const d=ask(`<h2>${esc(title)}</h2><p class="soft">${esc(text)}</p><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn bad" data-y>${esc(yes)}</button></div>`);d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{d.close();run()}}
+function importText(text,manual){
+  const r=api("importDecks",{text});
+  if(r.added&&r.added.length){toast(r.added.length===1?`Guardado: ${r.added[0]}`:`Guardados ${r.added.length} mazos`);if(r.id){stack=[{s:"decks"}];go("deck",{id:r.id})}else tab("decks");return true}
+  if(r.found){toast("Ese mazo ya lo tenías");return true}
+  if(manual)toast("Ahí no hay ningún código de mazo",true);
+  return false}
+function pasteBox(){const d=ask(`<h2>Pega el código</h2><p class="soft small" style="margin-bottom:10px">No he encontrado un mazo en el portapapeles.</p><textarea aria-label="Código de mazo" placeholder="AAECA…"></textarea><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn main" data-y>Guardar</button></div>`);
+  d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{const t=d.querySelector("textarea").value;d.close();importText(t,true)}}
+const acts={
+  back:goBack,
+  native(b){api(b.dataset.m,{kind:b.dataset.kind||""});if(b.dataset.m==="clearDiagnostics"){toast("Diagnóstico borrado");draw()}},
+  paste(){const t=api("paste").text||"";if(!importText(t,false))pasteBox()},
+  deck(b){go("deck",{id:b.dataset.id})},metaDeck(b){go("metaDeck",{id:b.dataset.id})},match(b){go("match",{id:b.dataset.id})},
+  history(b){go("history",{deck:b.dataset.deck||"",days:+(b.dataset.days||0)})},
+  more(){cur().max=(cur().max||40)+40;draw()},
+  choose(b){api("chooseDeck",{id:b.dataset.id});toast(b.dataset.id?"Mazo fijado":"Lo reconoceré solo");draw()},
+  copy(b){api("copy",{text:b.dataset.code});toast("Código copiado. Crea un mazo en Hearthstone y lo detecta solo")},
+  rename(b){const d=ask(`<h2>Nombre del mazo</h2><input type="text" maxlength="60" aria-label="Nombre del mazo"><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn main" data-y>Guardar</button></div>`);const i=d.querySelector("input");i.value=b.dataset.name;i.focus();d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{d.close();api("renameDeck",{id:b.dataset.id,name:i.value});draw()}},
+  delete(b){confirmBox(`¿Eliminar ${b.dataset.name}?`,"Sus partidas se quedan en Datos.","Eliminar",()=>{api("deleteDeck",{id:b.dataset.id});tab("decks");toast("Mazo eliminado")})},
+  delMatch(b){confirmBox("¿Eliminar esta partida?","Dejará de contar en tus datos.","Eliminar",()=>{api("deleteMatch",{id:b.dataset.id});goBack();toast("Partida eliminada")})},
+  flip(b){api("setMatchResult",{id:b.dataset.id,result:b.dataset.r});draw();toast("Resultado corregido")},
+  cls(b){cur().cls=b.dataset.id;draw()},days(b){cur().days=+b.dataset.id;draw()},result(b){cur().result=b.dataset.id;cur().max=40;draw()},
+  view(b){const c=cur();c.v=b.dataset.id;c.cls="";draw(true)},sort(b){cur().sort=b.dataset.id;draw()},archetype(b){go("archetype",{id:+b.dataset.id})},
+  refresh(){busy=true;api("refreshMeta");draw()},
+  loadArena(b){busy=true;api("loadArena",{force:!!b.dataset.force});draw()},
+  updateCards(){busy=true;api("updateCards");draw()},
+  updateDeck(b){const r=api("updateDeck",{id:b.dataset.id});toast(r.ok?"Mazo cambiado. Tu historial sigue ahí":"Tu mazo ya es esa versión",!r.ok);draw(true)},
+  guide(b){loadGuide(b.dataset.id,b.dataset.force);draw()},
+  saveMeta(b){const r=api("saveMetaDeck",{id:b.dataset.id});toast(r.ok?`Guardado: ${r.name}`:"Ese mazo ya no está en el listado",!r.ok)}
+};
+view.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(b&&acts[b.dataset.do])acts[b.dataset.do](b)});
+
+/* ---------- Avisos del móvil ---------- */
+let pending;
+function onNative(ev,d){
+  if(ev==="toast")toast(d.text,d.error);
+  else if(ev==="shared")importText(d.text,true);
+  else if(ev==="meta"){busy=false;if(cur().s==="meta")draw();toast(d.error||"Datos de HSReplay actualizados",!!d.error)}
+  else if(ev==="arena"){busy=false;if(cur().s==="meta")draw();if(d.error)toast(d.error,true)}
+  else if(ev==="cards"){busy=false;if(cur().s==="settings")draw();toast(d.error||"Cartas al día",!!d.error)}
+  else if(ev==="guide"){guideBusy.delete(d.id);if(d.error)guideErr[d.id]=d.error;if((cur().s==="deck"||cur().s==="metaDeck")&&cur().id===d.id&&!$("#dlg").open)draw()}
+  else if(ev==="changed"){if($("#dlg").open||cur().s==="settings"||(document.activeElement&&/SELECT|INPUT/.test(document.activeElement.tagName)))return;clearTimeout(pending);pending=setTimeout(()=>draw(),150)}
+}
+setInterval(()=>{if(cur().s==="play"&&!$("#dlg").open&&!(document.activeElement&&document.activeElement.tagName==="SELECT")&&!document.hidden)draw()},4000);
+draw(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Taberna Tracker</string>
+    <string name="tracker_description">Muestra tu mazo y las cartas del rival encima de Hearthstone.\n\nMientras Hearthstone está delante, hace capturas de pantalla y lee el texto dentro del móvil. Solo mira qué app está abierta: no lee el contenido de otras apps ni toca nada por ti.</string>
+    <color name="background">#14111A</color>
+    <color name="icon_background">#231A2E</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:colorPrimary">@color/background</item>
+        <item name="android:colorPrimaryDark">@color/background</item>
+        <item name="android:colorAccent">#F2C14E</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+    </style>
+</resources>

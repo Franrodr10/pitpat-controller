@@ -1,0 +1,2 @@
+package android.graphics;
+public class Typeface { public static final int NORMAL=0,BOLD=1; final java.awt.Font f; Typeface(java.awt.Font f){this.f=f;} public static Typeface create(String n,int s){ try{ return new Typeface(java.awt.Font.createFont(0,new java.io.File(System.getProperty("fonts")+(s==1?"/roboto-latin-700-normal.ttf":"/roboto-latin-400-normal.ttf")))); }catch(Exception e){throw new RuntimeException(e);} } }

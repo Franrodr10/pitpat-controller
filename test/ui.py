@@ -1,0 +1,36 @@
+import sys
+from playwright.sync_api import sync_playwright
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    def page(port,w=390,h=800):
+        c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5,has_touch=True,is_mobile=True,locale='es-ES'); g=c.new_page()
+        g.on('pageerror',lambda e:errs.append(str(e))); g.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'favicon' not in m.text else None)
+        g.goto(f'http://localhost:{port}/'); g.wait_for_timeout(300); return g
+    n=0
+    def shot(g,name): g.screenshot(path=f'out/ui_{name}.png')
+    def full(g,name):
+        h=g.evaluate("document.querySelector('main').scrollHeight+document.querySelector('nav').offsetHeight"); g.set_viewport_size({'width':390,'height':min(int(h)+4,3200)}); g.wait_for_timeout(120); g.screenshot(path=f'out/ui_{name}.png'); 
+        ov=g.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>391&&!e.closest('.chips')).map(e=>e.className+':'+e.textContent.slice(0,30)).slice(0,4)")
+        if ov: errs.append(f'{name} se sale: {ov}')
+        g.set_viewport_size({'width':390,'height':800})
+    g=page(8101); full(g,'play')
+    g.click('[data-tab=decks]'); full(g,'decks'); g.click('[data-do=deck]'); g.wait_for_timeout(100); full(g,'deck')
+    g.click('[data-do=rename]'); g.fill('dialog input','Pícaro nuevo'); g.click('dialog [data-y]'); assert 'Pícaro nuevo' in g.inner_text('h1')
+    g.click('[data-do=choose]'); g.wait_for_timeout(50); assert 'Volver a reconocerlo solo' in g.inner_text('main')
+    g.click('[data-do=back]'); assert 'Fijado' in g.inner_text('main')
+    g.click('[data-tab=stats]'); full(g,'stats'); g.click('[data-do=match]'); full(g,'match'); g.click('[data-do=flip]'); g.click('[data-do=back]')
+    g.click('[data-do=history]'); full(g,'history'); g.click('[data-do=result][data-id=LOSS]'); 
+    g.click('[data-tab=meta]'); full(g,'tiers'); assert 'Nivel 1' in g.inner_text('main'); g.click('[data-do=archetype]'); full(g,'archetype'); assert 'Contra los más jugados' in g.inner_text('main'); g.click('[data-do=back]')
+    g.click('[data-do=view][data-id=decks]'); full(g,'meta'); g.click('[data-do=sort][data-id=wr]'); g.click('[data-do=metaDeck]'); g.wait_for_timeout(700); full(g,'metadeck'); assert 'contra cada clase' in g.inner_text('main'); g.click('[data-do=saveMeta]'); g.wait_for_timeout(100); assert 'Guardado' in g.inner_text('#toast')
+    g.click('[data-do=back]'); g.click('[data-do=cls][data-id=MAGE]'); assert 'Mage' in g.inner_text('main') or 'Mago' in g.inner_text('main')
+    g.click('[data-do=view][data-id=rising]'); full(g,'rising'); g.click('[data-do=refresh]'); g.wait_for_timeout(600); assert 'actualizados' in g.inner_text('#toast')
+    g.click('[data-do=view][data-id=arena]'); g.wait_for_timeout(900); full(g,'arena'); g.fill('#arenaQ','a'); n=g.inner_text('#arenaCards'); g.fill('#arenaQ','zzzz'); assert 'Ninguna' in g.inner_text('#arenaCards'); g.fill('#arenaQ',''); g.click('[data-do=cls][data-id=NEUTRAL]')
+    g.click('[data-tab=decks]'); assert 'versión más jugada' in g.inner_text('main'); full(g,'decks2'); g.click('.row:has-text("Mi mazo de siempre")'); g.wait_for_timeout(700); full(g,'update'); assert 'más se juega ahora' in g.inner_text('main'); g.click('[data-do=updateDeck]'); g.wait_for_timeout(100); assert 'Mazo cambiado' in g.inner_text('#toast') and 'más se juega ahora' not in g.inner_text('main')
+    g.click('[data-tab=settings]'); full(g,'settings'); g.click('[data-do=updateCards]'); g.wait_for_timeout(600); assert 'al día' in g.inner_text('#toast'); g.select_option('#oddsDraws','3'); g.click('#showOdds'); g.select_option('#side','LEFT')
+    g.evaluate("onNative('meta',{error:'Sin conexión con HSReplay.'})"); shot(g,'toast')
+    e=page(8102); full(e,'first'); e.click('[data-tab=stats]'); full(e,'stats0'); e.click('[data-tab=meta]'); full(e,'meta0'); [ (e.click(f'[data-do=view][data-id={v}]'),e.wait_for_timeout(500)) for v in ('decks','rising','arena')]; full(e,'arena0'); e.click('[data-tab=decks]'); full(e,'decks0'); e.click('[data-do=paste]'); e.wait_for_timeout(200); assert 'cartas' in e.inner_text('main'); full(e,'imported')
+    e.click('[data-do=delete]'); shot(e,'confirm'); e.click('dialog [data-y]'); assert 'Copia un mazo' in e.inner_text('main')
+    g.click('[data-tab=play]'); assert g.evaluate('goBack()')==False
+    b.close()
+print('errores:',errs)

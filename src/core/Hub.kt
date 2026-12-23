@@ -1,0 +1,1008 @@
+package com.tabernatracker.app.core
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.File
+import java.io.IOException
+
+data class Settings(
+    val language: GameLanguage = GameLanguage.ES_ES,
+    val side: OverlaySide = OverlaySide.RIGHT,
+    val opacity: Float = 0.92f,
+    val scale: Float = 1f,
+    val showOdds: Boolean = true,
+    val hideDrawn: Boolean = false,
+    /** Nulo: reconocer el mazo por las cartas de la mano inicial. */
+    val activeDeckId: String? = null,
+    val format: GameFormat = GameFormat.STANDARD,
+    val diagnostics: Boolean = false,
+    /** El % de cada carta: verla en los próximos robos (1, 2, 3 o 5). */
+    val oddsDraws: Int = 1,
+    /** Poner al día mazos, guías y cartas una vez al día, sin abrir la app. */
+    val autoUpdate: Boolean = true,
+) {
+    fun toJson(): JSONObject = JSONObject()
+        .put("language", language.name).put("side", side.name).put("opacity", opacity.toDouble()).put("scale", scale.toDouble())
+        .put("showOdds", showOdds).put("hideDrawn", hideDrawn).put("format", format.name).put("diagnostics", diagnostics)
+        .put("oddsDraws", oddsDraws).put("autoUpdate", autoUpdate)
+        .also { o -> activeDeckId?.let { o.put("activeDeckId", it) } }
+
+    companion object {
+        val ODDS = listOf(1, 2, 3, 5)
+
+        fun fromJson(o: JSONObject): Settings = Settings(
+            language = GameLanguage.fromName(o.optString("language")),
+            side = if (o.optString("side") == "LEFT") OverlaySide.LEFT else OverlaySide.RIGHT,
+            opacity = o.optDouble("opacity", 0.92).toFloat().coerceIn(0.4f, 1f),
+            scale = o.optDouble("scale", 1.0).toFloat().coerceIn(0.8f, 1.4f),
+            showOdds = o.optBoolean("showOdds", true),
+            hideDrawn = o.optBoolean("hideDrawn", false),
+            activeDeckId = o.optString("activeDeckId").ifEmpty { null },
+            format = if (o.optString("format") == "WILD") GameFormat.WILD else GameFormat.STANDARD,
+            diagnostics = o.optBoolean("diagnostics", false),
+            oddsDraws = o.optInt("oddsDraws", 1).takeIf { it in ODDS } ?: 1,
+            autoUpdate = o.optBoolean("autoUpdate", true),
+        )
+    }
+}
+
+/** Una línea de la ventana flotante. [index] es la posición en la lista de cartas del rival. */
+class CardRow(
+    val dbfId: Int,
+    val name: String,
+    val cost: Int,
+    val rarityColor: Long,
+    val count: Int,
+    val chance: Double? = null,
+    val index: Int = -1,
+)
+
+/** [keep]: parte de los jugadores que se la queda; nulo si no hay datos de HSReplay. */
+class MulliganRow(val name: String, val cost: Int, val advice: Advice, val detail: String, val keep: Double?)
+
+/** Una carta entre las que elegir (Descubrir o Arena). [rate]: victorias al elegirla, si se sabe. */
+class PickRow(val name: String, val cost: Int, val rate: Double?, val detail: String, val best: Boolean)
+
+/** [share]: parte de los mazos del meta de su clase que lo llevan. */
+class SecretRow(val name: String, val cost: Int, val share: Double?)
+
+/** Segundos de este turno y totales de cada jugador. [mine] es de quién es el turno. */
+class TurnClock(val seconds: Int, val mine: Boolean, val mySeconds: Int, val theirSeconds: Int)
+
+/** Una lista más jugada que la guardada: qué entra y qué sale. */
+class NewerDeck(val deck: MetaDeck, val adds: Map<Int, Int>, val cuts: Map<Int, Int>)
+
+/** Todo lo que pinta la ventana flotante, ya calculado. */
+class OverlayModel(
+    val inGame: Boolean,
+    val status: String,
+    val deckName: String,
+    val deckKnown: Boolean,
+    val turn: Int,
+    val left: Int,
+    val total: Int,
+    val wentFirst: Boolean?,
+    val opponentClass: HsClass,
+    val deck: List<CardRow>,
+    val extra: List<CardRow>,
+    val opponent: List<CardRow>,
+    val predictionName: String?,
+    val predictionDetail: String,
+    val predicted: List<CardRow>,
+    val matchup: String?,
+    val mulligan: List<MulliganRow>,
+    val mulliganSource: String,
+    val session: WinRate,
+    val warning: String?,
+    val clock: TurnClock?,
+    val picks: List<PickRow>,
+    val picksTitle: String,
+    val picksNote: String,
+    /** Cómo le va a este mazo contra esta clase y contra el mazo que parece llevar el rival, según HSReplay. */
+    val crowdMatchups: List<String>,
+    val secrets: List<SecretRow>,
+    val fatigue: String?,
+)
+
+class CaptureStatus {
+    @Volatile var active = false
+    @Volatile var frames = 0
+    @Volatile var lastFrameAt = 0L
+    @Volatile var readMillis = 0L
+    @Volatile var error: String? = null
+    @Volatile var lines: List<String> = emptyList()
+}
+
+/**
+ * Une el reconocimiento, la partida en curso, los mazos y el historial. No depende de Android: se prueba en el ordenador.
+ * Todo el estado se toca con el candado de la instancia.
+ */
+class Hub(
+    private val dir: File,
+    private val hsReplay: String = "https://hsreplay.net",
+    cardsUrl: String = "https://api.hearthstonejson.com",
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    var db: CardDatabase = CardDatabase.EMPTY
+        private set
+    var settings = Settings()
+        private set
+    var decks: List<Deck> = emptyList()
+        private set
+    var matches: List<MatchRecord> = emptyList()
+        private set
+    var meta: Map<GameFormat, List<MetaDeck>> = emptyMap()
+        private set
+    private var metaTimes: Map<GameFormat, Long> = emptyMap()
+
+    /** Cuándo se bajó el listado que se está viendo. */
+    val metaFetchedAt: Long get() = metaTimes[settings.format] ?: 0L
+    private var archetypeNames: Map<Int, String> = emptyMap()
+
+    /** Guías de mulligan de HSReplay, por la clave de [guideKey]. */
+    private var guides: Map<String, MulliganData> = emptyMap()
+    private val guideMisses = HashMap<String, Long>()
+    private val guideAsked = HashSet<String>()
+
+    /** Trabajo de red que hace falta ya (una guía a mitad del mulligan, qué elegir al descubrir…): va fuera de este hilo. */
+    @Volatile var onNetwork: (() -> Unit) -> Unit = {}
+
+    val capture = CaptureStatus()
+    val tracker = TrackerController(clock)
+    private var vision: VisionGameTracker? = null
+    private var index: CardNameIndex? = null
+    private var indexLanguage: GameLanguage? = null
+    private var staleIndex = false
+    private val startedAt = clock()
+    private var noticeUntil = 0L
+    private var notice: String? = null
+
+    private val store = Store(dir, clock) { say(it) }
+    val community = Community(store, hsReplay, clock)
+    private val cardUpdate = CardUpdate(File(dir, CARDS_FILE), cardsUrl)
+
+    /** Versión de cartas publicada, si es más nueva que la que tiene la app. */
+    @Volatile var newerCards: Int? = null
+        private set
+    @Volatile private var cardsCheckedAt = 0L
+
+    private val arenaWatcher = ArenaWatcher()
+    private var turnStartedAt = 0L
+    private var myMillis = 0L
+    private var theirMillis = 0L
+
+    /** Espera entre intentos mientras HSReplay calcula (respuesta 202). */
+    var retryPause = 2_500L
+        set(value) {
+            field = value
+            community.retryPause = value
+        }
+
+    /** Se llama desde cualquier hilo después de cada cambio visible. */
+    @Volatile var onChange: () -> Unit = {}
+
+    init {
+        readFile("settings.json")?.let { settings = Settings.fromJson(JSONObject(it)) }
+        readFile("decks.json")?.let { decks = JSONArray(it).mapObjects(Deck::fromJson) }
+        readFile("matches.json")?.let { matches = JSONArray(it).mapObjects(MatchRecord::fromJson) }
+        readFile("meta.json")?.let(::readMeta)
+        readFile("mulligan.json")?.let(::readGuides)
+        tracker.deckCandidates = { decks.sortedByDescending { it.updatedAt } + metaDecks().map { it.toDeck(settings.format, 0) } }
+        tracker.preferredOpponentIds = { metaDecks(gameFormat()).flatMapTo(HashSet()) { it.cards.keys } }
+        settings.activeDeckId?.let { id -> deck(id)?.let { tracker.preselect(it) } }
+    }
+
+    // ---------- Archivos ----------
+
+    private fun readFile(name: String): String? = store.read(name)
+    private fun writeFile(name: String, text: String) = store.write(name, text)
+
+    private fun saveDecks() = writeFile("decks.json", JSONArray().also { a -> decks.forEach { a.put(it.toJson()) } }.toString())
+    private fun saveMatches() = writeFile("matches.json", JSONArray().also { a -> matches.forEach { a.put(it.toJson()) } }.toString())
+
+    private fun readMeta(text: String) {
+        val root = JSONObject(text)
+        metaTimes = listOf(GameFormat.STANDARD, GameFormat.WILD).associateWith { root.optLong("ts_${it.name}", root.optLong("ts")) }
+        meta = listOf(GameFormat.STANDARD, GameFormat.WILD).mapNotNull { format ->
+            root.optJSONArray(format.name)?.let { format to it.mapObjects(MetaDeck::fromJson) }
+        }.toMap()
+    }
+
+    // ---------- Ajustes, mazos e historial ----------
+
+    @Synchronized
+    fun loadCards(database: CardDatabase) {
+        db = database
+        // A mitad de partida se sigue con las cartas de antes: cambiarlas la cortaría
+        if (inGame) staleIndex = true else index = null
+        // Los códigos guardados no llevan los acompañantes de las cartas Fabulosas
+        decks = decks.map { it.withCompanions(database) }
+        settings.activeDeckId?.let { id -> if (tracker.state == null) deck(id)?.let { tracker.preselect(it) } }
+        changed()
+    }
+
+    @Synchronized
+    fun update(transform: (Settings) -> Settings) {
+        val next = transform(settings)
+        if (next == settings) return
+        settings = next
+        writeFile("settings.json", next.toJson().toString())
+        changed()
+    }
+
+    @Synchronized
+    fun deck(id: String?): Deck? = decks.firstOrNull { it.id == id }
+
+    /** Devuelve los mazos nuevos; los que ya estaban guardados no se duplican. */
+    @Synchronized
+    fun importDecks(text: String): List<Deck> {
+        val now = clock()
+        val added = ArrayList<Deck>()
+        for (parsed in DeckTextParser.parseAll(text)) {
+            val deck = Deck.fromDefinition(parsed.definition, parsed.name, db, now + added.size)
+            if ((decks + added).none { it.sameList(deck) }) added += deck
+        }
+        if (added.isNotEmpty()) {
+            decks = decks + added
+            saveDecks()
+            changed()
+        }
+        return added
+    }
+
+    @Synchronized
+    fun saveMetaDeck(id: String): Deck? {
+        val source = anyMetaDeck(id) ?: return null
+        val deck = source.toDeck(formatOf(id), clock()).copy(id = java.util.UUID.randomUUID().toString())
+        decks.firstOrNull { it.sameList(deck) }?.let { return it }
+        decks = decks + deck
+        saveDecks()
+        changed()
+        return deck
+    }
+
+    @Synchronized
+    fun renameDeck(id: String, name: String) {
+        val clean = name.trim().take(60)
+        if (clean.isEmpty()) return
+        decks = decks.map { if (it.id == id) it.copy(name = clean) else it }
+        matches = matches.map { if (it.deckId == id) it.copy(deckName = clean) else it }
+        saveDecks()
+        saveMatches()
+        changed()
+    }
+
+    @Synchronized
+    fun deleteDeck(id: String) {
+        decks = decks.filterNot { it.id == id }
+        saveDecks()
+        if (settings.activeDeckId == id) chooseDeck(null)
+        changed()
+    }
+
+    /** Fija un mazo, o vuelve al reconocimiento automático con null. Si hay partida, se aplica ya. */
+    @Synchronized
+    fun chooseDeck(id: String?) {
+        val deck = deck(id)
+        settings = settings.copy(activeDeckId = deck?.id)
+        writeFile("settings.json", settings.toJson().toString())
+        if (deck != null) {
+            if (tracker.state != null) tracker.selectDeckForCurrentGame(deck, db) else tracker.preselect(deck)
+        } else {
+            tracker.preselect(null)
+        }
+        changed()
+    }
+
+    @Synchronized
+    fun deleteMatch(id: String) {
+        matches = matches.filterNot { it.id == id }
+        saveMatches()
+        changed()
+    }
+
+    @Synchronized
+    fun setMatchResult(id: String, result: MatchResult) {
+        matches = matches.map { if (it.id == id) it.copy(result = result) else it }
+        saveMatches()
+        changed()
+    }
+
+    @Synchronized
+    fun backup(): String = JSONObject().put("app", "taberna-tracker").put("version", 1)
+        .put("decks", JSONArray().also { a -> decks.forEach { a.put(it.toJson()) } })
+        .put("matches", JSONArray().also { a -> matches.forEach { a.put(it.toJson()) } })
+        .put("settings", settings.toJson()).toString()
+
+    /** Añade lo que falte, sin borrar nada. Devuelve cuántos mazos y partidas ha añadido. */
+    @Synchronized
+    fun restore(text: String): Pair<Int, Int> {
+        val root = JSONObject(text)
+        require(root.optString("app") == "taberna-tracker") { "No es una copia de Taberna Tracker" }
+        val newDecks = root.optJSONArray("decks")?.mapObjects(Deck::fromJson).orEmpty().filter { d -> decks.none { it.id == d.id } }
+        val newMatches = root.optJSONArray("matches")?.mapObjects(MatchRecord::fromJson).orEmpty().filter { m -> matches.none { it.id == m.id } }
+        decks = decks + newDecks
+        matches = (matches + newMatches).sortedBy { it.timestamp }
+        saveDecks()
+        saveMatches()
+        changed()
+        return newDecks.size to newMatches.size
+    }
+
+    // ---------- Partida en curso ----------
+
+    /** Siempre desde el hilo de lectura. */
+    @Synchronized
+    fun onFrame(frame: OcrFrame, notes: MutableList<String>? = null): List<GameEvent> {
+        if (db.isEmpty) return emptyList()
+        val running = inGame
+        if (index == null || ((staleIndex || indexLanguage != settings.language) && !running)) {
+            index = db.nameIndex(settings.language)
+            staleIndex = false
+            indexLanguage = settings.language
+            vision = null
+        }
+        val reader = vision ?: VisionGameTracker(index!!, contextProvider = ::likelyCards).also { vision = it }
+        reader.decisionLog = notes?.let { list -> { note: String -> list.add(note); Unit } }
+        val offerBefore = reader.mulliganOffer
+        val phaseBefore = reader.phase
+        val choiceBefore = reader.choice
+        val events = reader.onFrame(frame)
+        for (event in events) {
+            if (event is GameEvent.GameStarted) {
+                turnStartedAt = 0
+                myMillis = 0
+                theirMillis = 0
+            }
+            if (event is GameEvent.TurnChanged) countTurn(reader.ownTurn != true)
+            if (event is GameEvent.GameEnded) finish(event.result) else tracker.onGameEvent(event, db)
+        }
+        val drafting = if (inGame) arenaWatcher.reset() else arenaWatcher.onFrame(frame, index!!, community.arena?.cards?.keys.orEmpty())
+        if (drafting && arenaWatcher.pick != null) onNetwork { if (community.refreshArena(db, force = false) == null) changed() }
+        capture.frames++
+        capture.lastFrameAt = clock()
+        if (reader.mulliganOffer != offerBefore) {
+            mulliganDeck(tracker.state)?.let { if (guideFor(it) == null && guideAsked.add(it.id)) onNetwork { refreshGuide(it, force = false) } }
+        }
+        if (events.any { it is GameEvent.MulliganDone || it is GameEvent.FriendlyCardSeen }) askForGame()
+        if (drafting || reader.choice != choiceBefore || events.isNotEmpty() || reader.phase != phaseBefore || reader.mulliganOffer != offerBefore) changed()
+        return events
+    }
+
+    /** Cierra la cuenta del turno que acaba. [mineEnded]: era del jugador. */
+    private fun countTurn(mineEnded: Boolean) {
+        val now = clock()
+        if (turnStartedAt > 0) {
+            if (mineEnded) myMillis += now - turnStartedAt else theirMillis += now - turnStartedAt
+        }
+        turnStartedAt = now
+    }
+
+    private fun turnClock(): TurnClock? {
+        val mine = vision?.ownTurn
+        if (phase != VisionGameTracker.Phase.PLAYING || turnStartedAt == 0L || mine == null) return null
+        val current = clock() - turnStartedAt
+        return TurnClock(
+            (current / 1000).toInt(), mine, ((myMillis + if (mine) current else 0) / 1000).toInt(), ((theirMillis + if (mine) 0 else current) / 1000).toInt(),
+        )
+    }
+
+    private val asked = HashSet<String>()
+
+    /** Lo que hará falta en esta partida: qué se elige con cada carta que descubre y cómo le va al mazo contra cada clase. */
+    private fun askForGame() {
+        val state = tracker.state ?: return
+        val format = gameFormat()
+        val ids = discoverSources(state).filter { community.choices(it, format) == null && asked.add("$it-$format") }
+        if (ids.isNotEmpty()) onNetwork { if (community.refreshChoices(ids, format)) changed() }
+        val list = currentDeck(state)?.let(::metaTwin)?.id ?: return
+        if (asked.add("$list-$format")) onNetwork { if (community.refreshByClass(list, format)) changed() }
+    }
+
+    /** Lo que se lee ahora mismo como opciones de Descubrir. */
+    val choiceOnScreen: List<List<Int>> get() = vision?.choice.orEmpty()
+
+    val phase: VisionGameTracker.Phase get() = vision?.phase ?: VisionGameTracker.Phase.IDLE
+    val inGame: Boolean get() = phase == VisionGameTracker.Phase.MULLIGAN || phase == VisionGameTracker.Phase.PLAYING
+
+    @Synchronized
+    fun captureStopped() {
+        capture.active = false
+        vision = null
+        changed()
+    }
+
+    private fun likelyCards(): Set<Int> {
+        val result = HashSet<Int>()
+        tracker.state?.deckCards?.keys?.let { result.addAll(it) }
+        decks.forEach { result.addAll(it.cards.keys) }
+        metaDecks().forEach { result.addAll(it.cards.keys) }
+        return result
+    }
+
+    @Synchronized
+    fun finish(result: MatchResult) {
+        val state = tracker.state ?: return
+        val archetype = predict(state).firstOrNull()?.takeIf { it.matched >= 2 }?.deck?.archetype
+        val record = tracker.finishGame(result, archetype) ?: return
+        matches = matches + record
+        saveMatches()
+        if (settings.activeDeckId == null) tracker.preselect(null)
+        say("${result.spanishName} guardada")
+        changed()
+    }
+
+    @Synchronized
+    fun manualFinish(result: MatchResult) {
+        finish(result)
+        vision = null
+    }
+
+    /** Siguiente mazo de la misma clase para la partida en curso; no cambia el modo automático. */
+    @Synchronized
+    fun cycleDeck() {
+        val state = tracker.state
+        val cls = state?.playerClass?.takeIf { it.isPlayable }
+        val options = decks.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls }.ifEmpty { decks }
+        if (options.isEmpty()) {
+            say("No tienes mazos guardados")
+        } else {
+            val next = options[(options.indexOfFirst { it.id == state?.deckId } + 1) % options.size]
+            tracker.selectDeckForCurrentGame(next, db)
+        }
+        changed()
+    }
+
+    @Synchronized
+    fun newGame() {
+        if (settings.activeDeckId == null) tracker.preselect(null)
+        tracker.newGame()
+        vision = null
+        changed()
+    }
+
+    @Synchronized
+    fun markDrawn(dbfId: Int) {
+        tracker.update { it.draw(dbfId) }
+        changed()
+    }
+
+    @Synchronized
+    fun markReturned(dbfId: Int) {
+        tracker.update { it.returnToDeck(dbfId) }
+        changed()
+    }
+
+    @Synchronized
+    fun removeOpponentCard(position: Int) {
+        tracker.update { it.removeOpponentCardAt(position) }
+        changed()
+    }
+
+    private fun say(text: String) {
+        notice = text
+        noticeUntil = clock() + 6_000
+    }
+
+    private fun changed() = onChange()
+
+    // ---------- Lo que se ve encima del juego ----------
+
+    /** El formato de la partida en curso es el del mazo con el que se juega; si no se sabe, el de Ajustes. */
+    private fun gameFormat(): GameFormat =
+        tracker.state?.takeIf { it.deckCards.isNotEmpty() }?.format?.takeIf { it == GameFormat.WILD || it == GameFormat.STANDARD } ?: settings.format
+
+    /** El listado del formato elegido en Ajustes: el que se ve en la app. */
+    fun metaDecks(format: GameFormat = settings.format): List<MetaDeck> = meta[format].orEmpty()
+
+    private class Prediction(val cards: List<Int>, val cls: HsClass, val decks: List<MetaDeck>, val result: List<DeckPrediction>)
+    private var lastPrediction: Prediction? = null
+
+    private fun predict(state: TrackerState): List<DeckPrediction> {
+        if (!state.opponentClass.isPlayable) return emptyList()
+        val decks = metaDecks(gameFormat())
+        // La ventana se repinta cada segundo: solo se recalcula si algo ha cambiado
+        lastPrediction?.let { if (it.cards == state.opponentCards && it.cls == state.opponentClass && it.decks === decks) return it.result }
+        val result = OpponentPredictor.predict(state.opponentClass, state.opponentCards, decks)
+        lastPrediction = Prediction(state.opponentCards, state.opponentClass, decks, result)
+        return result
+    }
+
+    // ---------- Un mazo frente al meta ----------
+
+    /** El mazo del listado con las mismas cartas o, si no hay, el que más se parece (dos tercios o más). */
+    fun metaTwin(deck: Deck): MetaDeck? {
+        val decks = meta[deck.format].orEmpty().filter { it.heroClass == deck.heroClass }
+        decks.firstOrNull { it.cards == deck.cards }?.let { return it }
+        return decks.map { it to common(it.cards, deck.cards) }.filter { it.second * 3 >= deck.cardCount * 2 }
+            .sortedWith(compareByDescending<Pair<MetaDeck, Int>> { it.second }.thenByDescending { it.first.games }).firstOrNull()?.first
+    }
+
+    private fun common(a: Map<Int, Int>, b: Map<Int, Int>): Int = a.entries.sumOf { (id, count) -> minOf(count, b[id] ?: 0) }
+
+    /** La lista de su arquetipo que más se juega ahora, si no es la guardada. */
+    @Synchronized
+    fun newerVersion(deck: Deck): NewerDeck? {
+        val twin = metaTwin(deck) ?: return null
+        val archetype = twin.archetypeId?.takeIf { it > 0 } ?: return null
+        val best = meta[deck.format].orEmpty().filter { it.archetypeId == archetype && it.heroClass == deck.heroClass }.maxByOrNull { it.games } ?: return null
+        if (best.cards == deck.cards) return null
+        val adds = best.cards.mapValues { (id, count) -> count - (deck.cards[id] ?: 0) }.filterValues { it > 0 }
+        val cuts = deck.cards.mapValues { (id, count) -> count - (best.cards[id] ?: 0) }.filterValues { it > 0 }
+        return if (adds.isEmpty() && cuts.isEmpty()) null else NewerDeck(best, adds, cuts)
+    }
+
+    /** Cambia las cartas por las de [newerVersion]; el nombre, el historial y los datos del mazo se conservan. */
+    @Synchronized
+    fun updateDeck(id: String): Boolean {
+        val deck = deck(id) ?: return false
+        val next = newerVersion(deck) ?: return false
+        decks = decks.map { if (it.id == id) it.copy(cards = next.deck.cards, sideboards = next.deck.sideboards, added = emptySet(), updatedAt = clock()) else it }
+        saveDecks()
+        if (settings.activeDeckId == id && !inGame) tracker.preselect(deck(id))
+        changed()
+        return true
+    }
+
+    private fun currentDeck(state: TrackerState): Deck? =
+        state.deckCards.takeIf { it.isNotEmpty() }?.let { Deck(id = state.deckId.orEmpty(), name = state.deckName, heroClass = state.playerClass, format = state.format, cards = it) }
+
+    private var twinOf: Map<Int, Int>? = null
+    private var twinIn: List<MetaDeck>? = null
+    private var twin: MetaDeck? = null
+
+    /** [metaTwin] del mazo de la partida, sin repetir la búsqueda cada vez que se repinta la ventana. */
+    private fun currentTwin(state: TrackerState): MetaDeck? {
+        val decks = meta[state.format]
+        if (twinOf !== state.deckCards || twinIn !== decks) {
+            twin = currentDeck(state)?.let(::metaTwin)
+            twinOf = state.deckCards
+            twinIn = decks
+        }
+        return twin
+    }
+
+    private fun crowdMatchups(state: TrackerState, rival: MetaDeck?): List<String> {
+        val twin = currentTwin(state) ?: return emptyList()
+        val lines = ArrayList<String>()
+        if (state.opponentClass.isPlayable) {
+            community.byClass(twin.id, state.format)[state.opponentClass]?.let { lines += "${percent(it)} contra ${state.opponentClass.spanishName}" }
+        }
+        val versus = community.report?.versus?.get(twin.archetypeId ?: 0)?.get(rival?.archetypeId ?: 0)
+        if (state.format == GameFormat.STANDARD && versus != null && rival != null) lines += "${percent(versus.rate)} contra ${rival.displayName}"
+        return lines
+    }
+
+    /** Secretos que puede llevar la clase del rival en este formato, los más vistos en los mazos del meta primero. */
+    private fun secrets(state: TrackerState): List<SecretRow> {
+        val cls = state.opponentClass
+        if (!cls.isPlayable) return emptyList()
+        val format = gameFormat()
+        val decks = metaDecks(format)
+        if (decks.isEmpty()) return emptyList()
+        lastSecrets?.let { if (it.cls == cls && it.decks === decks) return it.rows }
+        val ofClass = decks.filter { it.heroClass == cls }
+        val games = ofClass.sumOf { it.games.toLong() }
+        // Las expansiones de Estándar cambian cada año: valen las que de verdad se ven en sus mazos
+        val legal = if (format == GameFormat.WILD) null
+        else decks.flatMapTo(HashSet()) { it.cards.keys }.mapNotNull { db.byDbfId(it)?.set }.groupingBy { it }.eachCount().filterValues { it >= 5 }.keys
+        val rows = db.cards.filter { it.secret && cls in it.classes && (legal == null || it.set in legal) }.groupBy { it.name(GameLanguage.EN_US) }.values.map { same ->
+            val ids = same.mapTo(HashSet()) { it.dbfId }
+            val with = ofClass.filter { d -> d.cards.keys.any { it in ids } }.sumOf { it.games.toLong() }
+            SecretRow(same.last().name(settings.language), same.last().cost, if (games == 0L) null else with.toDouble() / games)
+        }.filter { format == GameFormat.STANDARD || (it.share ?: 0.0) >= 0.01 }.sortedByDescending { it.share ?: 0.0 }.take(8)
+        lastSecrets = Secrets(cls, decks, rows)
+        return rows
+    }
+
+    private class Secrets(val cls: HsClass, val decks: List<MetaDeck>, val rows: List<SecretRow>)
+    private var lastSecrets: Secrets? = null
+
+    /** Cartas propias que hacen elegir, de la última que llegó a la primera. */
+    private fun discoverSources(state: TrackerState): List<Int> {
+        val seen = (state.extraDraws.mapNotNull { it.toIntOrNull() }.reversed() + state.drawHistory.reversed() + state.deckCards.keys).distinct()
+        return seen.filter { db.byDbfId(it)?.discovers == true }
+    }
+
+    private class Picks(val title: String, val note: String, val rows: List<PickRow>)
+
+    /** Opciones de Descubrir en pantalla, con los datos de la carta que más encaja con ellas. */
+    private fun discoverPicks(state: TrackerState): Picks? {
+        val options = vision?.choice.orEmpty()
+        if (options.size < 2) return null
+        val format = gameFormat()
+        var source = 0
+        var found: List<ChoiceStat?> = emptyList()
+        for (id in discoverSources(state)) {
+            val table = community.choices(id, format) ?: continue
+            val stats = options.map { ids -> ids.firstNotNullOfOrNull { table[it] } }
+            if (stats.count { it != null } > found.count { it != null }) {
+                source = id
+                found = stats
+            }
+        }
+        if (found.all { it == null }) return null
+        return Picks("Qué elegir", "HSReplay, al jugar ${db.name(source, settings.language)}", pickRows(options, found.map { it?.rate }) { i -> found[i]?.let { "la eligen el ${percent(it.picked)}" } ?: "sin datos" })
+    }
+
+    private fun arenaPicks(): Picks? {
+        val pick = arenaWatcher.pick ?: return null
+        val data = community.arena ?: return Picks("Arena", "Pidiendo los datos a HSReplay…", pickRows(pick.cards, pick.cards.map { null }) { "" })
+        if (pick.group) {
+            val groups = pick.cards.map { ids -> data.groups.firstOrNull { it.key in ids } }
+            if (groups.any { it != null }) return Picks("Qué grupo elegir", "HSReplay, Arena", pickRows(pick.cards, groups.map { it?.rate }) { i -> if (groups[i] == null) "sin datos" else "victorias con el grupo" })
+        }
+        val cards = pick.cards.map { ids -> ids.mapNotNull { data.cards[it] }.maxByOrNull { it.games } }
+        return Picks("Qué elegir en la Arena", "HSReplay, victorias de los mazos que la llevan", pickRows(pick.cards, cards.map { it?.rate }) { i ->
+            cards[i]?.let { c -> c.played?.let { "al jugarla ${percent(it)}" }.orEmpty() } ?: "sin datos"
+        })
+    }
+
+    private fun pickRows(options: List<List<Int>>, rates: List<Double?>, detail: (Int) -> String): List<PickRow> {
+        val top = rates.filterNotNull().maxOrNull()
+        return options.mapIndexed { i, ids ->
+            val id = ids.first()
+            PickRow(db.name(id, settings.language), db.byDbfId(id)?.cost ?: 0, rates[i], detail(i), rates[i] != null && rates[i] == top)
+        }
+    }
+
+    private fun row(dbfId: Int, count: Int, chance: Double? = null, position: Int = -1): CardRow {
+        val card = db.byDbfId(dbfId)
+        return CardRow(dbfId, db.name(dbfId, settings.language), card?.cost ?: 0, (card?.rarity ?: Rarity.FREE).color, count, chance, position)
+    }
+
+    private fun rows(cards: Map<Int, Int>): List<CardRow> =
+        cards.map { (id, count) -> row(id, count) }.sortedWith(byKeys({ it.cost }, { it.name }))
+
+    fun deckMatches(deckId: String?): List<MatchRecord> = if (deckId == null) emptyList() else matches.filter { it.deckId == deckId }
+
+    @Synchronized
+    fun overlay(): OverlayModel {
+        val state = tracker.state
+        val now = clock()
+        val mine = deckMatches(state?.deckId)
+        val session = StatsCalculator.overall(matches.filter { it.timestamp >= startedAt })
+        val prediction = state?.let(::predict)?.firstOrNull()
+        val guess = mulliganDeck(state)
+        val known = state != null && state.deckCards.isNotEmpty()
+        val deckRows = if (state == null) emptyList() else state.deckCards.keys
+            .map { id -> row(id, state.remainingOf(id), DrawOdds.within(state.remainingCount, state.remainingOf(id), settings.oddsDraws)) }
+            .filter { it.count > 0 || !settings.hideDrawn }
+            .sortedWith(byKeys({ it.cost }, { it.name }))
+        val extra = state?.extraDraws.orEmpty().mapNotNull { id -> id.toIntOrNull() }.groupingBy { it }.eachCount()
+        val opponent = state?.opponentCards.orEmpty()
+        val opponentRows = opponent.distinct()
+            .map { id -> row(id, opponent.count { it == id }, position = opponent.lastIndexOf(id)) }
+            .sortedWith(byKeys({ it.cost }, { it.name }))
+        val picks = if (inGame) state?.let(::discoverPicks) else arenaPicks()
+        val versus = state?.opponentClass?.takeIf { it.isPlayable }?.let { cls -> StatsCalculator.overall(mine.filter { it.opponentClass == cls }) }
+        return OverlayModel(
+            inGame = inGame,
+            status = notice?.takeIf { now < noticeUntil } ?: statusText(),
+            deckName = state?.deckName?.ifEmpty { null } ?: guess?.name ?: if (inGame) "Reconociendo mazo…" else "Mazo automático",
+            deckKnown = known,
+            turn = state?.turn ?: 0,
+            left = state?.remainingCount ?: 0,
+            total = state?.initialCount ?: 0,
+            wentFirst = state?.wentFirst,
+            opponentClass = state?.opponentClass ?: HsClass.UNKNOWN,
+            deck = deckRows,
+            extra = rows(extra),
+            opponent = opponentRows,
+            predictionName = prediction?.takeIf { it.matched >= 2 }?.deck?.displayName,
+            predictionDetail = prediction?.let { "${it.matched} de ${it.seen} cartas coinciden" }.orEmpty(),
+            predicted = prediction?.takeIf { it.matched >= 2 }?.let { rows(it.remaining) }.orEmpty(),
+            matchup = versus?.rate?.let { "${percent(it)} vs ${state.opponentClass.spanishName} (${versus.games})" },
+            mulligan = mulliganRows(guess),
+            mulliganSource = guess?.let(::guideFor)?.let(::describe).orEmpty(),
+            session = session,
+            warning = capture.error,
+            clock = turnClock(),
+            picks = picks?.rows.orEmpty(),
+            picksTitle = picks?.title.orEmpty(),
+            picksNote = picks?.note.orEmpty(),
+            crowdMatchups = state?.let { crowdMatchups(it, prediction?.takeIf { p -> p.matched >= 2 }?.deck) }.orEmpty(),
+            secrets = state?.let(::secrets).orEmpty(),
+            fatigue = if (!known || !inGame) null else when (state.remainingCount) {
+                0 -> "Mazo vacío: cada robo hace más daño"
+                in 1..5 -> if (state.remainingCount == 1) "Fatiga tras el próximo robo" else "Fatiga en ${state.remainingCount} robos"
+                else -> null
+            },
+        )
+    }
+
+    /** El mazo se confirma al cerrar el mulligan; mientras tanto vale el que mejor encaje con lo ofrecido. */
+    private fun mulliganDeck(state: TrackerState?): Deck? {
+        val offer = vision?.mulliganOffer.orEmpty()
+        if (offer.isEmpty()) return null
+        val cls = state?.playerClass?.takeIf { it.isPlayable }
+        deck(state?.deckId)?.let { return it }
+        DeckIdentifier.identify(offer, decks.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls })?.let { return it }
+        // Sin mazo guardado: el más jugado del meta con todas las cartas ofrecidas
+        if (cls == null || offer.size < 3) return null
+        return metaDecks().filter { it.heroClass == cls && offer.all { ids -> ids.any { id -> id in it.cards } } }.maxByOrNull { it.games }?.toDeck(settings.format, 0)
+    }
+
+    private fun mulliganRows(deck: Deck?): List<MulliganRow> {
+        val offer = vision?.mulliganOffer.orEmpty()
+        if (offer.isEmpty()) return emptyList()
+        val mine = deckMatches(deck?.id)
+        val deckIds = deck?.cards?.keys ?: emptySet()
+        val ids = offer.mapNotNull { list -> list.firstOrNull { it in deckIds } ?: list.firstOrNull { db.byDbfId(it) != null } }
+        val guide = deck?.let(::guideFor)
+        // Con cuatro cartas o más sales segundo, con moneda
+        return MulliganGuide.hints(ids, mine, db, onTheCoin = ids.size >= 4).map { hint ->
+            val card = row(hint.dbfId, 1)
+            val own = hint.keptRate?.let { "tú ${percent(it)} (${hint.games})" }
+            val crowd = guide?.let { cardGuide(it, hint.dbfId) }
+            val keep = crowd?.keep
+            if (keep == null) {
+                val detail = if (hint.games >= MulliganGuide.MIN_GAMES) "${own} al quedártela" else listOfNotNull("por coste", own).joinToString(" · ")
+                MulliganRow(card.name, card.cost, hint.advice, detail, null)
+            } else {
+                val detail = listOfNotNull(crowd.inHand?.let { "gana ${percent(it)}" }, own).joinToString(" · ")
+                MulliganRow(card.name, card.cost, MulliganGuide.byCrowd(keep), detail, keep)
+            }
+        }
+    }
+
+    private fun statusText(): String = when (phase) {
+        VisionGameTracker.Phase.MULLIGAN -> "Mulligan"
+        VisionGameTracker.Phase.PLAYING -> "En partida"
+        VisionGameTracker.Phase.ENDED -> "Partida terminada"
+        VisionGameTracker.Phase.IDLE -> if (capture.active) "Esperando partida" else "Sin captura"
+    }
+
+    // ---------- Mazos meta (listado público de HSReplay.net) ----------
+
+    /** El de Ajustes y los de los mazos guardados. */
+    private fun neededFormats(): List<GameFormat> = synchronized(this) {
+        (listOf(settings.format) + decks.map { it.format }).distinct().filter { it == GameFormat.STANDARD || it == GameFormat.WILD }
+    }
+
+    /** Bloquea: llamar fuera del hilo principal. Devuelve un mensaje de error o null. */
+    fun refreshMeta(force: Boolean): String? {
+        val formats = neededFormats().filter { force || clock() - (metaTimes[it] ?: 0L) >= META_MAX_AGE || meta[it].isNullOrEmpty() }
+        if (formats.isEmpty()) return null
+        return try {
+            val names = runCatching { HsReplayParser.archetypes(Http.get("$hsReplay/api/v1/archetypes/").body) }.getOrDefault(emptyMap())
+            if (names.isNotEmpty()) archetypeNames = names
+            var problem: String? = null
+            for (format in formats) {
+                val found = fetchDecks(format, archetypeNames)
+                if (found.isEmpty()) {
+                    if (format == settings.format) problem = "HSReplay no ha devuelto mazos. Prueba más tarde."
+                    continue
+                }
+                synchronized(this) {
+                    meta = meta + (format to found)
+                    metaTimes = metaTimes + (format to clock())
+                    val root = JSONObject()
+                    for ((key, list) in meta) root.put("ts_${key.name}", metaTimes[key] ?: 0L).put(key.name, JSONArray().also { a -> list.forEach { a.put(it.toJson()) } })
+                    writeFile("meta.json", root.toString())
+                }
+                changed()
+            }
+            problem
+        } catch (e: Exception) {
+            Http.explain(e)
+        }
+    }
+
+    /** Los del parche actual; si acaba de salir y aún hay pocos, los de los últimos 30 días. */
+    private fun fetchDecks(format: GameFormat, names: Map<Int, String>): List<MetaDeck> {
+        val type = if (format == GameFormat.WILD) "RANKED_WILD" else "RANKED_STANDARD"
+        // Sin «Region»: con él, HSReplay lo trata como consulta de pago y la rechaza
+        val url = "$hsReplay/analytics/query/list_decks_by_win_rate_v2/?GameType=$type&LeagueRankRange=BRONZE_THROUGH_GOLD&TimeRange="
+        val recent = try {
+            Http.getReady(url + "CURRENT_PATCH", retryPause, attempts = 3)?.let { HsReplayParser.decks(it, names) }.orEmpty()
+        } catch (e: HttpError) {
+            emptyList()
+        }
+        if (recent.size >= MIN_PATCH_DECKS) return recent
+        val month = Http.getReady(url + "LAST_30_DAYS", retryPause)?.let { HsReplayParser.decks(it, names) }.orEmpty()
+        return if (month.size > recent.size) month else recent
+    }
+
+    /** Cómo le va a un mazo contra cada clase. Bloquea. */
+    fun refreshMatchups(deck: Deck) {
+        val twin = metaTwin(deck) ?: return
+        if (community.refreshByClass(twin.id, deck.format)) changed()
+    }
+
+    /** Arquetipos, enfrentamientos y mazos en alza. */
+    fun refreshReport(force: Boolean): String? {
+        if (archetypeNames.isEmpty()) {
+            archetypeNames = runCatching { HsReplayParser.archetypes(Http.get("$hsReplay/api/v1/archetypes/").body) }.getOrDefault(emptyMap())
+        }
+        return community.refreshReport(archetypeNames, force).also { changed() }
+    }
+
+    /**
+     * Pone todo al día si ha pasado su tiempo: mazos del meta, arquetipos, guías y cruces de los mazos que se usan y cartas nuevas.
+     * Bloquea. [freeNetwork]: con wifi, también baja las cartas nuevas (unos 3 MB).
+     */
+    fun refreshAll(freeNetwork: Boolean) {
+        refreshMeta(force = false)
+        refreshReport(force = false)
+        refreshGuides()
+        for (deck in recentDecks().take(4)) {
+            metaTwin(deck)?.let { community.refreshByClass(it.id, deck.format) }
+            community.refreshChoices(deck.cards.keys.filter { db.byDbfId(it)?.discovers == true }, deck.format)
+        }
+        checkCards(freeNetwork)
+        changed()
+    }
+
+    // ---------- Cartas nuevas ----------
+
+    private fun checkCards(download: Boolean) {
+        if (db.isEmpty || clock() - cardsCheckedAt < Community.DAY / 2) return
+        try {
+            val latest = cardUpdate.latestVersion()
+            cardsCheckedAt = clock()
+            newerCards = latest?.takeIf { it > (db.version.toIntOrNull() ?: 0) }
+            if (newerCards != null && download) updateCards()
+        } catch (e: IOException) {
+            // Sin conexión: se vuelve a mirar en la próxima puesta al día
+        }
+    }
+
+    /** Bloquea. Devuelve un mensaje de error o null. */
+    fun updateCards(): String? = try {
+        val next = cardUpdate.download(db)
+        newerCards = null
+        if (next != null) loadCards(next)
+        null
+    } catch (e: IOException) {
+        "No se han podido bajar las cartas nuevas."
+    } catch (e: Exception) {
+        "No se han entendido las cartas nuevas."
+    }
+
+    // ---------- Guía de mulligan (la parte pública de HSReplay.net) ----------
+
+    private fun readGuides(text: String) {
+        val root = JSONObject(text)
+        val result = HashMap<String, MulliganData>()
+        for (key in root.keys()) root.optJSONObject(key)?.let(MulliganData::fromJson)?.let { result[key] = it }
+        guides = result
+    }
+
+    /** Depende solo de la lista: cambiar el nombre no pierde los datos y cambiar una carta los renueva. */
+    private fun guideKey(deck: Deck): String =
+        HsReplayDeckId.of(deck.cards, deck.sideboards, db) ?: "local-${deck.cards.toSortedMap().hashCode()}"
+
+    @Synchronized
+    fun guideFor(deck: Deck): MulliganData? = if (db.isEmpty) null else guides[guideKey(deck)]
+
+    /** Del listado del meta o de los que están en alza. */
+    fun anyMetaDeck(id: String): MetaDeck? = metaDecks().firstOrNull { it.id == id } ?: community.rising.firstOrNull { it.id == id }
+
+    fun metaDeck(id: String): Deck? = anyMetaDeck(id)?.toDeck(formatOf(id), 0)
+
+    /** Los mazos en alza solo son de Estándar. */
+    private fun formatOf(id: String): GameFormat = if (metaDecks().any { it.id == id }) settings.format else GameFormat.STANDARD
+
+    /** La carta puede venir con otra impresión (Esencial o Legado). */
+    fun cardGuide(guide: MulliganData, dbfId: Int): CardMulligan? = guide.cards[dbfId] ?: db.byDbfId(dbfId)?.let { card ->
+        val name = card.name(GameLanguage.EN_US)
+        guide.cards.values.firstOrNull { db.byDbfId(it.dbfId)?.name(GameLanguage.EN_US) == name }
+    }
+
+    fun describe(guide: MulliganData): String {
+        val source = when {
+            guide.scope == GuideScope.ARCHETYPE -> "arquetipo"
+            guide.scope == GuideScope.CLASS -> "toda la clase"
+            guide.sharedCards != null -> "mazo parecido (${guide.sharedCards} iguales)"
+            else -> "este mazo exacto"
+        }
+        return "HSReplay, $source, ${"%,d".format(java.util.Locale.GERMANY, guide.games)} partidas"
+    }
+
+    /** Mazos del listado que se parecen a este, del más parecido al que menos. */
+    private fun similarDecks(deck: Deck): List<Pair<MetaDeck, Int>> {
+        val needed = deck.cardCount * 8 / 10
+        return meta[deck.format].orEmpty().filter { it.heroClass == deck.heroClass }
+            .map { other -> other to other.cards.entries.sumOf { (id, count) -> minOf(count, deck.cards[id] ?: 0) } }
+            .filter { it.second in needed until deck.cardCount }
+            .sortedWith(compareByDescending<Pair<MetaDeck, Int>> { it.second }.thenByDescending { it.first.games })
+    }
+
+    /**
+     * Pide la guía de un mazo. Bloquea: llamar fuera del hilo principal. Devuelve un mensaje de error o null.
+     * Primero la lista exacta; si HSReplay no la conoce o responde con números de otro ámbito, la más parecida.
+     */
+    fun refreshGuide(deck: Deck, force: Boolean): String? {
+        val now = clock()
+        val key = synchronized(this) {
+            if (db.isEmpty) return "Las cartas aún se están cargando."
+            val key = guideKey(deck)
+            val known = guides[key]
+            if (!force && known != null && now - known.fetchedAt < GUIDE_MAX_AGE) return null
+            if (!force && now - (guideMisses[key] ?: 0L) < GUIDE_RETRY) return known?.let { null } ?: NO_GUIDE
+            key
+        }
+        if (deck.format != GameFormat.STANDARD && deck.format != GameFormat.WILD) return "HSReplay solo tiene Estándar y Salvaje."
+        return try {
+            var best = if (key.startsWith("local-")) null else fetchGuide(key, deck.format, null)
+            if (best == null || best.scope != GuideScope.DECK) {
+                if (meta[deck.format].isNullOrEmpty()) refreshMeta(force = false)
+                for ((other, shared) in similarDecks(deck).take(2)) {
+                    val near = fetchGuide(other.id, deck.format, shared) ?: continue
+                    if (near.scope == GuideScope.DECK || best == null) best = near
+                    if (near.scope == GuideScope.DECK) break
+                }
+            }
+            synchronized(this) {
+                if (best == null) {
+                    guideMisses[key] = now
+                } else {
+                    // Se guardan las 60 últimas: de sobra para los mazos de cualquiera
+                    guides = (guides + (key to best)).entries.sortedByDescending { it.value.fetchedAt }.take(60).associate { it.key to it.value }
+                    guideMisses.remove(key)
+                    writeFile("mulligan.json", JSONObject().also { o -> guides.forEach { (k, v) -> o.put(k, v.toJson()) } }.toString())
+                }
+            }
+            changed()
+            if (best == null) NO_GUIDE else null
+        } catch (e: Exception) {
+            Http.explain(e)
+        }
+    }
+
+    private fun fetchGuide(deckId: String, format: GameFormat, shared: Int?): MulliganData? {
+        val type = if (format == GameFormat.WILD) "RANKED_WILD" else "RANKED_STANDARD"
+        val url = "$hsReplay/api/v1/mulligan/?shortid=$deckId&game_type_filter=$type" +
+            "&league_rank_range=BRONZE_THROUGH_GOLD&player_initiative=ALL&time_range=LAST_30_DAYS"
+        for (attempt in 1..4) {
+            val reply = try {
+                Http.get(url)
+            } catch (e: HttpError) {
+                // Mazo que nadie ha jugado con el tracker de HSReplay
+                if (e.code == 404 || e.code == 400) return null else throw e
+            }
+            if (reply.code == 200 && reply.body.isNotBlank()) return MulliganData.parse(reply.body, clock(), shared)
+            if (reply.code != 202) return null
+            Thread.sleep(retryPause * attempt)
+        }
+        return null
+    }
+
+    private fun recentDecks(): List<Deck> = synchronized(this) {
+        decks.sortedByDescending { d -> maxOf(d.updatedAt, deckMatches(d.id).maxOfOrNull { it.timestamp } ?: 0L) }
+            .sortedByDescending { it.id == settings.activeDeckId }.take(10)
+    }
+
+    /** Pone al día las guías de los mazos que más se usan. Bloquea. */
+    fun refreshGuides() {
+        for (deck in recentDecks()) {
+            val error = refreshGuide(deck, force = false)
+            if (error != null && error != NO_GUIDE) return
+        }
+    }
+
+    companion object {
+        /** La base más nueva de las dos: la que trae la app o la que se descargó. */
+        fun newestCards(bundled: () -> BufferedReader, dir: File): CardDatabase {
+            val file = File(dir, CARDS_FILE)
+            fun version(reader: BufferedReader) = reader.use { it.readLine() }.orEmpty().trim().toIntOrNull() ?: 0
+            if (file.exists() && version(file.bufferedReader()) > version(bundled())) {
+                val own = runCatching { file.bufferedReader().use { CardDatabase.read(it) } }.getOrNull()
+                if (own != null && own.cards.size > 5_000) return own
+            }
+            return bundled().use { CardDatabase.read(it) }
+        }
+
+        /** HSReplay renueva el listado cada día. */
+        private const val META_MAX_AGE = 12L * 60 * 60 * 1000
+        private const val MIN_PATCH_DECKS = 150
+        const val CARDS_FILE = "cards.tsv"
+        private const val GUIDE_MAX_AGE = 3L * 24 * 60 * 60 * 1000
+        private const val GUIDE_RETRY = 6L * 60 * 60 * 1000
+        const val NO_GUIDE = "HSReplay no tiene partidas suficientes de este mazo."
+
+        fun percent(value: Double): String = "${Math.round(value * 100)} %"
+    }
+}
