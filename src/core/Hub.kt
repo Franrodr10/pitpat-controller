@@ -21,11 +21,13 @@ data class Settings(
     val oddsDraws: Int = 1,
     /** Poner al día mazos, guías y cartas una vez al día, sin abrir la app. */
     val autoUpdate: Boolean = true,
+    /** Guardar solos los mazos con los que se juega. */
+    val autoDecks: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("language", language.name).put("side", side.name).put("opacity", opacity.toDouble()).put("scale", scale.toDouble())
         .put("showOdds", showOdds).put("hideDrawn", hideDrawn).put("format", format.name).put("diagnostics", diagnostics)
-        .put("oddsDraws", oddsDraws).put("autoUpdate", autoUpdate)
+        .put("oddsDraws", oddsDraws).put("autoUpdate", autoUpdate).put("autoDecks", autoDecks)
         .also { o -> activeDeckId?.let { o.put("activeDeckId", it) } }
 
     companion object {
@@ -43,6 +45,7 @@ data class Settings(
             diagnostics = o.optBoolean("diagnostics", false),
             oddsDraws = o.optInt("oddsDraws", 1).takeIf { it in ODDS } ?: 1,
             autoUpdate = o.optBoolean("autoUpdate", true),
+            autoDecks = o.optBoolean("autoDecks", true),
         )
     }
 }
@@ -93,7 +96,10 @@ class OverlayModel(
     val matchup: String?,
     val mulligan: List<MulliganRow>,
     val mulliganSource: String,
+    /** Marcador de hoy. */
     val session: WinRate,
+    /** Cómo acabó la última partida, para verlo y poder corregirlo. */
+    val last: MatchRecord?,
     val warning: String?,
     val clock: TurnClock?,
     val picks: List<PickRow>,
@@ -154,7 +160,6 @@ class Hub(
     private var index: CardNameIndex? = null
     private var indexLanguage: GameLanguage? = null
     private var staleIndex = false
-    private val startedAt = clock()
     private var noticeUntil = 0L
     private var notice: String? = null
 
@@ -168,6 +173,10 @@ class Hub(
     @Volatile private var cardsCheckedAt = 0L
 
     private val arenaWatcher = ArenaWatcher()
+    private val menu = MenuWatcher()
+
+    /** Nombre del mazo elegido en el juego para la partida en curso. */
+    private var playedName: String? = null
     private var turnStartedAt = 0L
     private var myMillis = 0L
     private var theirMillis = 0L
@@ -188,9 +197,10 @@ class Hub(
         readFile("matches.json")?.let { matches = JSONArray(it).mapObjects(MatchRecord::fromJson) }
         readFile("meta.json")?.let(::readMeta)
         readFile("mulligan.json")?.let(::readGuides)
-        tracker.deckCandidates = { decks.sortedByDescending { it.updatedAt } + metaDecks().map { it.toDeck(settings.format, 0) } }
+        tracker.deckCandidates = { decks.filter { !it.partial }.sortedByDescending { it.updatedAt } + metaDecks().map { it.toDeck(settings.format, 0) } }
         tracker.preferredOpponentIds = { metaDecks(gameFormat()).flatMapTo(HashSet()) { it.cards.keys } }
         settings.activeDeckId?.let { id -> deck(id)?.let { tracker.preselect(it) } }
+        if (matches.any { it.deckId?.startsWith("meta-") == true }) adoptOldMatches()
     }
 
     // ---------- Archivos ----------
@@ -241,7 +251,15 @@ class Hub(
         val added = ArrayList<Deck>()
         for (parsed in DeckTextParser.parseAll(text)) {
             val deck = Deck.fromDefinition(parsed.definition, parsed.name, db, now + added.size)
-            if ((decks + added).none { it.sameList(deck) }) added += deck
+            if ((decks + added).any { !it.partial && it.sameList(deck) }) continue
+            // Si es un mazo que ya se iba completando solo, se queda con su historial
+            val started = decks.firstOrNull { it.partial && it.heroClass == deck.heroClass && (parsed.name?.let { n -> byName(n, deck.heroClass)?.id == it.id } == true || covers(deck.cards, it.cards)) }
+            if (started != null) {
+                decks = decks.filterNot { it.id == started.id }
+                added += deck.copy(id = started.id, name = parsed.name?.trim()?.ifEmpty { null } ?: started.name)
+            } else {
+                added += deck
+            }
         }
         if (added.isNotEmpty()) {
             decks = decks + added
@@ -284,7 +302,7 @@ class Hub(
     /** Fija un mazo, o vuelve al reconocimiento automático con null. Si hay partida, se aplica ya. */
     @Synchronized
     fun chooseDeck(id: String?) {
-        val deck = deck(id)
+        val deck = deck(id)?.takeIf { !it.partial }
         settings = settings.copy(activeDeckId = deck?.id)
         writeFile("settings.json", settings.toJson().toString())
         if (deck != null) {
@@ -351,13 +369,16 @@ class Hub(
         val events = reader.onFrame(frame)
         for (event in events) {
             if (event is GameEvent.GameStarted) {
+                playedName = menu.pickedName?.takeIf { clock() - menu.pickedAt < PICKED_MAX_AGE }
+                if (settings.activeDeckId == null) tracker.preselect(playedName?.let { byName(it, null) }?.takeIf { !it.partial })
                 turnStartedAt = 0
                 myMillis = 0
                 theirMillis = 0
             }
             if (event is GameEvent.TurnChanged) countTurn(reader.ownTurn != true)
-            if (event is GameEvent.GameEnded) finish(event.result) else tracker.onGameEvent(event, db)
+            if (event is GameEvent.GameEnded) finish(event.result, event.sure) else tracker.onGameEvent(event, db)
         }
+        val inMenu = !inGame && readMenu(frame)
         val drafting = if (inGame) arenaWatcher.reset() else arenaWatcher.onFrame(frame, index!!, community.arena?.cards?.keys.orEmpty())
         if (drafting && arenaWatcher.pick != null) onNetwork { if (community.refreshArena(db, force = false) == null) changed() }
         capture.frames++
@@ -366,7 +387,7 @@ class Hub(
             mulliganDeck(tracker.state)?.let { if (guideFor(it) == null && guideAsked.add(it.id)) onNetwork { refreshGuide(it, force = false) } }
         }
         if (events.any { it is GameEvent.MulliganDone || it is GameEvent.FriendlyCardSeen }) askForGame()
-        if (drafting || reader.choice != choiceBefore || events.isNotEmpty() || reader.phase != phaseBefore || reader.mulliganOffer != offerBefore) changed()
+        if (inMenu || drafting || reader.choice != choiceBefore || events.isNotEmpty() || reader.phase != phaseBefore || reader.mulliganOffer != offerBefore) changed()
         return events
     }
 
@@ -421,15 +442,32 @@ class Hub(
         return result
     }
 
+    /** Lectura rápida del centro de la pantalla cuando la partida puede estar acabando. Devuelve si ha acabado. */
     @Synchronized
-    fun finish(result: MatchResult) {
+    fun onCenter(frame: OcrFrame): Boolean {
+        val events = vision?.onCenter(frame).orEmpty()
+        for (event in events) if (event is GameEvent.GameEnded) finish(event.result, event.sure)
+        return events.isNotEmpty()
+    }
+
+    val watchingEnd: Boolean get() = vision?.watchingEnd == true
+
+    /** En los menús hay que ir ligero solo mientras se lee un mazo. */
+    val readingDeck: Boolean get() = menu.reading?.let { !it.complete } == true
+
+    @Synchronized
+    fun finish(result: MatchResult, sure: Boolean = true) {
         val state = tracker.state ?: return
         val archetype = predict(state).firstOrNull()?.takeIf { it.matched >= 2 }?.deck?.archetype
-        val record = tracker.finishGame(result, archetype) ?: return
+        val deck = if (settings.autoDecks) settleDeck(state) else null
+        val played = tracker.finishGame(result, archetype) ?: return
+        val record = played.copy(guessed = !sure && result != MatchResult.UNKNOWN, deckId = deck?.id ?: played.deckId, deckName = deck?.name ?: played.deckName.ifEmpty { playedName.orEmpty() })
         matches = matches + record
         saveMatches()
+        playedName = null
         if (settings.activeDeckId == null) tracker.preselect(null)
-        say("${result.spanishName} guardada")
+        val today = today()
+        say(if (result == MatchResult.UNKNOWN) "Partida guardada sin resultado" else "${result.spanishName} guardada · hoy ${today.wins}–${today.losses}")
         changed()
     }
 
@@ -439,12 +477,143 @@ class Hub(
         vision = null
     }
 
+    /** Le da la vuelta al resultado de la última partida. */
+    @Synchronized
+    fun fixLast() {
+        val last = matches.maxByOrNull { it.timestamp } ?: return
+        setMatchResult(last.id, if (last.result == MatchResult.WIN) MatchResult.LOSS else MatchResult.WIN)
+        say("Corregida: fue ${if (last.result == MatchResult.WIN) "derrota" else "victoria"}")
+    }
+
+    fun today(): WinRate {
+        val from = startOfDay(clock())
+        return StatsCalculator.overall(matches.filter { it.timestamp >= from })
+    }
+
+    // ---------- Mazos que se guardan solos ----------
+
+    private fun readMenu(frame: OcrFrame): Boolean {
+        val changed = menu.onFrame(frame, index!!, likelyCards())
+        val read = menu.reading
+        if (settings.autoDecks && read != null && read.complete && read !== savedRead) {
+            savedRead = read
+            saveRead(read)
+        }
+        return changed
+    }
+
+    private var savedRead: DeckRead? = null
+
+    private fun byName(name: String, cls: HsClass?): Deck? {
+        val wanted = normalizeForSearch(name).replace(" ", "")
+        return decks.filter { cls == null || !cls.isPlayable || it.heroClass == cls }.map { it to CardNameIndex.similarity(normalizeForSearch(it.name).replace(" ", ""), wanted) }
+            .filter { it.second >= 0.85 }.maxByOrNull { it.second }?.first
+    }
+
+    private fun autoName(deck: Deck) = deck.name == "Mazo de ${deck.heroClass.spanishName}"
+
+    private fun replace(deck: Deck): Deck {
+        decks = decks.map { if (it.id == deck.id) deck else it }
+        matches = matches.map { if (it.deckId == deck.id && it.deckName != deck.name) it.copy(deckName = deck.name) else it }
+        saveDecks()
+        return deck
+    }
+
+    private fun add(deck: Deck): Deck {
+        decks = decks + deck
+        saveDecks()
+        return deck
+    }
+
+    /** Una lista leída entera en la colección del juego. */
+    private fun saveRead(read: DeckRead) {
+        val known = read.cards.entries.map { (ids, count) -> ids.mapNotNull { db.byDbfId(it) } to count }.filter { it.first.isNotEmpty() }
+        val votes = HashMap<HsClass, Int>()
+        for ((options, count) in known) if (options.none { it.isNeutral }) for (cls in options.first().classes) votes[cls] = (votes[cls] ?: 0) + count
+        val cls = votes.maxByOrNull { it.value }?.key ?: return
+        val cards = known.associate { (options, count) -> (options.firstOrNull { it.isAllowedIn(cls) } ?: options.first()).dbfId to count }
+        if (cards.values.sum() != read.size) return
+        val fresh = Deck(name = read.name ?: "Mazo de ${cls.spanishName}", heroClass = cls, format = settings.format, cards = cards, updatedAt = clock(), source = "juego")
+        val same = decks.firstOrNull { sameNames(it.cards, cards) }
+        val mine = same ?: read.name?.let { byName(it, cls) } ?: decks.firstOrNull { it.partial && it.heroClass == cls && covers(cards, it.cards) }
+        val saved = when {
+            mine == null -> add(fresh)
+            same != null && !mine.partial && !(autoName(mine) && read.name != null) -> return
+            else -> replace(mine.copy(name = if (autoName(mine) && read.name != null) read.name else mine.name, cards = if (same != null) mine.cards else cards, sideboards = if (same != null) mine.sideboards else emptyList(), partial = false, source = "juego", added = emptySet(), updatedAt = clock()))
+        }
+        say("Mazo guardado: ${saved.name}")
+    }
+
+    /** Las mismas cartas, aunque sean de otra impresión. */
+    private fun sameNames(a: Map<Int, Int>, b: Map<Int, Int>): Boolean = byCardName(a) == byCardName(b)
+    private fun byCardName(cards: Map<Int, Int>): Map<String, Int> {
+        val result = HashMap<String, Int>()
+        for ((id, count) in cards) db.name(id, GameLanguage.EN_US).let { result[it] = (result[it] ?: 0) + count }
+        return result
+    }
+
+    /** [full] lleva al menos nueve de cada diez cartas de [part]. */
+    private fun covers(full: Map<Int, Int>, part: Map<Int, Int>): Boolean {
+        val all = byCardName(full)
+        val seen = byCardName(part)
+        return seen.isNotEmpty() && seen.entries.sumOf { (name, count) -> minOf(count, all[name] ?: 0) } * 10 >= seen.values.sum() * 9
+    }
+
+    /**
+     * En qué mazo se apunta la partida que acaba. Si no estaba guardado, se guarda: con la lista de HSReplay si se ha
+     * reconocido, o con las cartas vistas, que se van completando partida a partida.
+     */
+    private fun settleDeck(state: TrackerState): Deck? {
+        val name = playedName
+        deck(state.deckId)?.let { known ->
+            return if (name != null && autoName(known) && byName(name, known.heroClass) == null) replace(known.copy(name = name)) else known
+        }
+        val cls = state.playerClass
+        if (!cls.isPlayable) return null
+        val mine = name?.let { byName(it, cls) }
+        if (mine != null && !mine.partial) return mine
+        val list = currentDeck(state)
+        if (list != null) {
+            // Reconocido por el listado del meta. Sin nombre leído, hace falta haber visto bastantes cartas
+            if (name == null && state.drawHistory.size < 6) return null
+            decks.firstOrNull { !it.partial && it.sameList(list) }?.let { return it }
+            val source = metaDecks(state.format).firstOrNull { "meta-${it.id}" == state.deckId }
+            val deck = list.copy(id = mine?.id ?: java.util.UUID.randomUUID().toString(), name = name ?: list.name, sideboards = source?.sideboards.orEmpty(), updatedAt = clock(), source = "hsreplay")
+            return if (mine != null) replace(deck) else add(deck)
+        }
+        if (name == null) return null
+        val seen = tracker.ownCards(db)
+        if (seen.isEmpty()) return mine
+        if (mine == null) {
+            if (seen.size < 3) return null
+            return add(Deck(name = name, heroClass = cls, format = settings.format, cards = seen, updatedAt = clock(), partial = true, source = "visto"))
+        }
+        val all = LinkedHashMap(mine.cards)
+        for ((id, count) in seen) all[id] = maxOf(all[id] ?: 0, count)
+        val total = all.values.sum()
+        // Más cartas de las que caben: el mazo ha cambiado y se empieza de nuevo con las de hoy
+        return replace(mine.copy(cards = if (total > 30) seen else all, partial = total != 30, updatedAt = clock()))
+    }
+
+    /** Las versiones anteriores apuntaban partidas a mazos del meta sin guardarlos. */
+    private fun adoptOldMatches() {
+        for ((id, played) in matches.filter { it.deckId?.startsWith("meta-") == true }.groupBy { it.deckId!! }) {
+            val source = meta.values.flatten().firstOrNull { "meta-${it.id}" == id } ?: continue
+            val sample = played.first()
+            val deck = source.toDeck(sample.format, sample.timestamp).copy(id = java.util.UUID.randomUUID().toString(), name = sample.deckName.ifEmpty { source.displayName }, source = "hsreplay")
+            decks = decks + deck
+            matches = matches.map { if (it.deckId == id) it.copy(deckId = deck.id) else it }
+        }
+        saveDecks()
+        saveMatches()
+    }
+
     /** Siguiente mazo de la misma clase para la partida en curso; no cambia el modo automático. */
     @Synchronized
     fun cycleDeck() {
         val state = tracker.state
         val cls = state?.playerClass?.takeIf { it.isPlayable }
-        val options = decks.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls }.ifEmpty { decks }
+        val options = decks.filter { !it.partial }.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls }.ifEmpty { decks }
         if (options.isEmpty()) {
             say("No tienes mazos guardados")
         } else {
@@ -524,6 +693,13 @@ class Hub(
     /** La lista de su arquetipo que más se juega ahora, si no es la guardada. */
     @Synchronized
     fun newerVersion(deck: Deck): NewerDeck? {
+        if (deck.partial) {
+            // La lista más jugada que lleva casi todo lo visto
+            if (deck.cardCount < 6) return null
+            val full = meta[deck.format].orEmpty().filter { it.heroClass == deck.heroClass && covers(it.cards, deck.cards) }
+                .sortedWith(compareByDescending<MetaDeck> { common(it.cards, deck.cards) }.thenByDescending { it.games }).firstOrNull() ?: return null
+            return NewerDeck(full, full.cards.mapValues { (id, count) -> count - (deck.cards[id] ?: 0) }.filterValues { it > 0 }, deck.cards.filterKeys { it !in full.cards })
+        }
         val twin = metaTwin(deck) ?: return null
         val archetype = twin.archetypeId?.takeIf { it > 0 } ?: return null
         val best = meta[deck.format].orEmpty().filter { it.archetypeId == archetype && it.heroClass == deck.heroClass }.maxByOrNull { it.games } ?: return null
@@ -538,7 +714,7 @@ class Hub(
     fun updateDeck(id: String): Boolean {
         val deck = deck(id) ?: return false
         val next = newerVersion(deck) ?: return false
-        decks = decks.map { if (it.id == id) it.copy(cards = next.deck.cards, sideboards = next.deck.sideboards, added = emptySet(), updatedAt = clock()) else it }
+        decks = decks.map { if (it.id == id) it.copy(cards = next.deck.cards, sideboards = next.deck.sideboards, added = emptySet(), partial = false, source = "hsreplay", updatedAt = clock()) else it }
         saveDecks()
         if (settings.activeDeckId == id && !inGame) tracker.preselect(deck(id))
         changed()
@@ -662,7 +838,7 @@ class Hub(
         val state = tracker.state
         val now = clock()
         val mine = deckMatches(state?.deckId)
-        val session = StatsCalculator.overall(matches.filter { it.timestamp >= startedAt })
+        val session = today()
         val prediction = state?.let(::predict)?.firstOrNull()
         val guess = mulliganDeck(state)
         val known = state != null && state.deckCards.isNotEmpty()
@@ -680,7 +856,8 @@ class Hub(
         return OverlayModel(
             inGame = inGame,
             status = notice?.takeIf { now < noticeUntil } ?: statusText(),
-            deckName = state?.deckName?.ifEmpty { null } ?: guess?.name ?: if (inGame) "Reconociendo mazo…" else "Mazo automático",
+            deckName = if (inGame) state?.deckName?.ifEmpty { null } ?: guess?.name ?: playedName ?: "Reconociendo mazo…"
+            else menu.reading?.let { it.name ?: "Leyendo mazo" } ?: menu.pickedName ?: deck(settings.activeDeckId)?.name ?: "Taberna Tracker",
             deckKnown = known,
             turn = state?.turn ?: 0,
             left = state?.remainingCount ?: 0,
@@ -697,6 +874,7 @@ class Hub(
             mulligan = mulliganRows(guess),
             mulliganSource = guess?.let(::guideFor)?.let(::describe).orEmpty(),
             session = session,
+            last = matches.maxByOrNull { it.timestamp },
             warning = capture.error,
             clock = turnClock(),
             picks = picks?.rows.orEmpty(),
@@ -718,7 +896,7 @@ class Hub(
         if (offer.isEmpty()) return null
         val cls = state?.playerClass?.takeIf { it.isPlayable }
         deck(state?.deckId)?.let { return it }
-        DeckIdentifier.identify(offer, decks.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls })?.let { return it }
+        DeckIdentifier.identify(offer, decks.filter { !it.partial }.sortedByDescending { it.updatedAt }.filter { cls == null || it.heroClass == cls })?.let { return it }
         // Sin mazo guardado: el más jugado del meta con todas las cartas ofrecidas
         if (cls == null || offer.size < 3) return null
         return metaDecks().filter { it.heroClass == cls && offer.all { ids -> ids.any { id -> id in it.cards } } }.maxByOrNull { it.games }?.toDeck(settings.format, 0)
@@ -750,8 +928,16 @@ class Hub(
     private fun statusText(): String = when (phase) {
         VisionGameTracker.Phase.MULLIGAN -> "Mulligan"
         VisionGameTracker.Phase.PLAYING -> "En partida"
-        VisionGameTracker.Phase.ENDED -> "Partida terminada"
-        VisionGameTracker.Phase.IDLE -> if (capture.active) "Esperando partida" else "Sin captura"
+        VisionGameTracker.Phase.ENDED -> idleText()
+        VisionGameTracker.Phase.IDLE -> idleText()
+    }
+
+    private fun idleText(): String {
+        val read = menu.reading
+        if (read != null) return if (read.complete) "Mazo guardado" else "${read.count} de ${read.size} leídas: desliza la lista"
+        if (!capture.active) return "Sin captura"
+        val today = today()
+        return if (today.wins + today.losses == 0) "Esperando partida" else "Hoy ${today.wins}–${today.losses}"
     }
 
     // ---------- Mazos meta (listado público de HSReplay.net) ----------
@@ -916,6 +1102,7 @@ class Hub(
      */
     fun refreshGuide(deck: Deck, force: Boolean): String? {
         val now = clock()
+        if (deck.partial) return "Faltan cartas para saber qué mazo es."
         val key = synchronized(this) {
             if (db.isEmpty) return "Las cartas aún se están cargando."
             val key = guideKey(deck)
@@ -971,7 +1158,7 @@ class Hub(
     }
 
     private fun recentDecks(): List<Deck> = synchronized(this) {
-        decks.sortedByDescending { d -> maxOf(d.updatedAt, deckMatches(d.id).maxOfOrNull { it.timestamp } ?: 0L) }
+        decks.filter { !it.partial }.sortedByDescending { d -> maxOf(d.updatedAt, deckMatches(d.id).maxOfOrNull { it.timestamp } ?: 0L) }
             .sortedByDescending { it.id == settings.activeDeckId }.take(10)
     }
 
@@ -998,6 +1185,15 @@ class Hub(
         /** HSReplay renueva el listado cada día. */
         private const val META_MAX_AGE = 12L * 60 * 60 * 1000
         private const val MIN_PATCH_DECKS = 150
+        private const val PICKED_MAX_AGE = 15L * 60 * 1000
+
+        fun startOfDay(time: Long): Long = java.util.Calendar.getInstance().apply {
+            timeInMillis = time
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
         const val CARDS_FILE = "cards.tsv"
         private const val GUIDE_MAX_AGE = 3L * 24 * 60 * 60 * 1000
         private const val GUIDE_RETRY = 6L * 60 * 60 * 1000

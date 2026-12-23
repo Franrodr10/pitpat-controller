@@ -2,7 +2,7 @@
 
 > App independiente de PitPat Controller. Vive en esta rama solo para poder descargarla.
 
-**Descarga directa:** [TabernaTracker-1.2-compartir.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/TabernaTracker-1.2-compartir.apk)
+**Descarga directa:** [TabernaTracker-1.3-compartir.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/TabernaTracker-1.3-compartir.apk)
 
 Tracker de mazos para Hearthstone en Android. Lee la pantalla con reconocimiento de texto dentro del móvil.
 
@@ -13,8 +13,8 @@ Tracker de mazos para Hearthstone en Android. Lee la pantalla con reconocimiento
 
 ## Descargar
 
-- `TabernaTracker-1.2.apk`: seguimiento automático (servicio de accesibilidad).
-- `TabernaTracker-1.2-compartir.apk`: sin accesibilidad; se comparte la pantalla en cada partida. Es la que hay que usar si el móvil bloquea la otra.
+- `TabernaTracker-1.3.apk`: seguimiento automático (servicio de accesibilidad).
+- `TabernaTracker-1.3-compartir.apk`: sin accesibilidad; se comparte la pantalla en cada partida. Es la que hay que usar si el móvil bloquea la otra.
 
 ## Carpetas
 

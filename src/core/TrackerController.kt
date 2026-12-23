@@ -30,6 +30,22 @@ class TrackerController(private val clock: () -> Long = System::currentTimeMilli
         selectedDeck = deck
     }
 
+    /**
+     * Cartas del mazo propio vistas en esta partida, con el máximo de copias a la vez. Sin las de otras clases, que
+     * salen de efectos y no del mazo.
+     */
+    fun ownCards(db: CardDatabase): Map<Int, Int> {
+        val cls = state?.playerClass ?: return emptyMap()
+        val net = LinkedHashMap<Int, Int>()
+        val most = LinkedHashMap<Int, Int>()
+        for (seen in seenCards) {
+            val card = seen.candidates.firstNotNullOfOrNull { id -> db.byDbfId(id)?.takeIf { it.isAllowedIn(cls) } } ?: continue
+            net[card.dbfId] = ((net[card.dbfId] ?: 0) + if (seen.returned) -1 else 1).coerceAtLeast(0)
+            most[card.dbfId] = maxOf(most[card.dbfId] ?: 1, net.getValue(card.dbfId)).coerceAtMost(if (card.rarity == Rarity.LEGENDARY) 1 else 2)
+        }
+        return most
+    }
+
     fun stop() {
         selectedDeck = null
         state = null

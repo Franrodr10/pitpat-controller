@@ -74,6 +74,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
             .put("lastFrameAgo", if (capture.lastFrameAt == 0L) -1 else clock() - capture.lastFrameAt)
             .put("inGame", model.inGame).put("status", model.status).put("deck", model.deckName).put("turn", model.turn)
             .put("left", model.left).put("total", model.total).put("opponent", classJson(model.opponentClass)).put("lines", lines)
+            .put("today", model.session.toJson()).also { o -> model.last?.let { o.put("last", matchSummary(it)) } }
             .also { o -> capture.error?.let { o.put("error", it) } }
     }
 
@@ -98,7 +99,7 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
     private fun deckSummary(deck: Deck): JSONObject {
         val played = hub.deckMatches(deck.id)
         return JSONObject().put("id", deck.id).put("name", deck.name).put("class", classJson(deck.heroClass)).put("format", deck.format.spanishName)
-            .put("count", deck.cardCount).put("newer", hub.newerVersion(deck) != null).put("rate", StatsCalculator.overall(played).toJson())
+            .put("partial", deck.partial).put("source", deck.source).put("count", deck.cardCount).put("newer", hub.newerVersion(deck) != null).put("rate", StatsCalculator.overall(played).toJson())
             .put("last", played.maxOfOrNull { it.timestamp } ?: 0L).put("active", hub.settings.activeDeckId == deck.id)
     }
 
@@ -231,40 +232,72 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
             .also { o -> guideJson(list)?.let { o.put("guide", it) } }
     }
 
+    /** Filtros del panel. [from] y [to], en milisegundos, mandan sobre los días. */
+    private class Filter(args: JSONObject, now: Long) {
+        val to = args.optLong("to", 0L).takeIf { it > 0 } ?: Long.MAX_VALUE
+        val from = args.optLong("from", 0L).takeIf { it > 0 } ?: args.optInt("days", 0).let { days ->
+            // «Hoy» es desde medianoche; «7 días», desde la medianoche de hace seis
+            if (days > 0) Hub.startOfDay(now - (days - 1) * DAY) else 0L
+        }
+        val deck: String = args.optString("deckId")
+        val hero: String = args.optString("hero")
+        val rival: String = args.optString("rival")
+        val turn: String = args.optString("turn")
+
+        fun fits(m: MatchRecord) = (deck.isEmpty() || (m.deckId ?: m.deckName) == deck) && (hero.isEmpty() || m.playerClass.name == hero) &&
+            (rival.isEmpty() || m.opponentClass.name == rival) && (turn.isEmpty() || (m.wentFirst != null && m.wentFirst == (turn == "first")))
+    }
+
     private fun filtered(args: JSONObject): List<MatchRecord> {
-        val days = args.optInt("days", 0)
-        val since = if (days > 0) clock() - days * 86_400_000L else 0L
-        val deckId = args.optString("deckId")
-        return hub.matches.filter { it.timestamp >= since && (deckId.isEmpty() || it.deckId == deckId) }
+        val f = Filter(args, clock())
+        return hub.matches.filter { it.timestamp >= f.from && it.timestamp < f.to && f.fits(it) }
     }
 
     private fun stats(args: JSONObject): JSONObject {
+        val f = Filter(args, clock())
         val matches = filtered(args)
         val rolling = JSONArray()
         StatsCalculator.rolling(matches).takeLast(60).forEach { rolling.put(it) }
         val turns = matches.mapNotNull { it.turns }
         val seconds = matches.mapNotNull { it.durationSeconds }
-        val names = matches.sortedBy { it.timestamp }.associate { (it.deckId ?: it.deckName) to it }
+        val names = hub.matches.sortedBy { it.timestamp }.associate { (it.deckId ?: it.deckName) to it }
+        fun deckRow(key: String): JSONObject {
+            val sample = names.getValue(key)
+            return JSONObject().put("key", key).put("id", hub.deck(sample.deckId)?.id.orEmpty()).put("name", sample.deckName.ifEmpty { "Sin mazo" }).put("class", classJson(sample.playerClass))
+        }
+        val days = JSONArray()
+        matches.filter { it.result == MatchResult.WIN || it.result == MatchResult.LOSS }.groupBy { Hub.startOfDay(it.timestamp) }.toSortedMap().entries.toList().takeLast(14).forEach { (day, list) ->
+            days.put(JSONObject().put("day", day).put("w", list.count { it.result == MatchResult.WIN }).put("l", list.count { it.result == MatchResult.LOSS }))
+        }
         return JSONObject().put("overall", StatsCalculator.overall(matches).toJson())
             .put("first", StatsCalculator.overall(matches.filter { it.wentFirst == true }).toJson())
             .put("second", StatsCalculator.overall(matches.filter { it.wentFirst == false }).toJson())
             .put("classes", rates(StatsCalculator.groupRates(matches) { it.opponentClass }) { classJson(it) })
-            .put("decks", rates(StatsCalculator.groupRates(matches) { it.deckId ?: it.deckName }) { key ->
-                val sample = names.getValue(key)
-                JSONObject().put("id", sample.deckId.orEmpty()).put("name", sample.deckName.ifEmpty { "Sin mazo" }).put("class", classJson(sample.playerClass))
-            })
+            .put("heroes", rates(StatsCalculator.groupRates(matches) { it.playerClass }) { classJson(it) })
+            .put("decks", rates(StatsCalculator.groupRates(matches) { it.deckId ?: it.deckName }, ::deckRow))
             .put("archetypes", rates(StatsCalculator.groupRates(matches) { it.opponentArchetype }.take(12)) { JSONObject().put("name", it) })
-            .put("rolling", rolling)
+            .put("rolling", rolling).put("days", days)
+            .put("unknown", matches.count { it.result == MatchResult.UNKNOWN }).put("guessed", matches.count { it.guessed }).put("ever", hub.matches.size)
+            .put("options", JSONObject()
+                .put("decks", JSONArray().also { a -> hub.matches.groupBy { it.deckId ?: it.deckName }.entries.sortedByDescending { it.value.size }.forEach { a.put(deckRow(it.key)) } })
+                .put("heroes", JSONArray().also { a -> hub.matches.map { it.playerClass }.distinct().sortedBy { it.ordinal }.forEach { a.put(classJson(it)) } })
+                .put("rivals", JSONArray().also { a -> hub.matches.map { it.opponentClass }.distinct().sortedBy { it.ordinal }.forEach { a.put(classJson(it)) } }))
             .also { o ->
                 StatsCalculator.streak(matches)?.let { (result, length) -> o.put("streak", length).put("streakWin", result == MatchResult.WIN) }
                 if (turns.isNotEmpty()) o.put("turns", turns.average())
                 if (seconds.isNotEmpty()) o.put("minutes", seconds.average() / 60)
+                // El mismo tiempo, justo antes, con los mismos filtros
+                if (f.from > 0) {
+                    val end = minOf(f.to, clock())
+                    val before = StatsCalculator.overall(hub.matches.filter { it.timestamp in (2 * f.from - end) until f.from && f.fits(it) })
+                    if (before.wins + before.losses >= 5) o.put("before", before.toJson())
+                }
             }
     }
 
     private fun matchSummary(m: MatchRecord): JSONObject = JSONObject().put("id", m.id).put("ts", m.timestamp).put("result", m.result.name)
         .put("resultName", m.result.spanishName).put("deck", m.deckName.ifEmpty { "Mazo sin identificar" }).put("class", classJson(m.playerClass))
-        .put("opponent", classJson(m.opponentClass)).put("archetype", m.opponentArchetype.orEmpty())
+        .put("guessed", m.guessed).put("opponent", classJson(m.opponentClass)).put("archetype", m.opponentArchetype.orEmpty())
         .also { o ->
             m.turns?.let { o.put("turns", it) }
             m.durationSeconds?.let { o.put("minutes", Math.round(it / 60f)) }
@@ -311,10 +344,14 @@ class UiApi(private val hub: Hub, private val clock: () -> Long = System::curren
 
     private fun set(args: JSONObject): JSONObject {
         val patch = hub.settings.toJson()
-        for (key in listOf("language", "side", "opacity", "scale", "showOdds", "hideDrawn", "format", "diagnostics", "oddsDraws", "autoUpdate")) {
+        for (key in listOf("language", "side", "opacity", "scale", "showOdds", "hideDrawn", "format", "diagnostics", "oddsDraws", "autoUpdate", "autoDecks")) {
             if (args.has(key)) patch.put(key, args.get(key))
         }
         hub.update { Settings.fromJson(patch) }
         return hub.settings.toJson().put("ok", true)
+    }
+
+    private companion object {
+        const val DAY = 86_400_000L
     }
 }

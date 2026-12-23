@@ -8,7 +8,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-enum class MatchResult(val spanishName: String) { WIN("Victoria"), LOSS("Derrota"), DRAW("Empate") }
+/** UNKNOWN: la partida se jugó, pero no se llegó a leer cómo acabó. No cuenta en los porcentajes. */
+enum class MatchResult(val spanishName: String) { WIN("Victoria"), LOSS("Derrota"), DRAW("Empate"), UNKNOWN("Sin resultado") }
 
 enum class MatchSource { TRACKER, AUTO }
 
@@ -34,6 +35,8 @@ data class MatchRecord(
     val timeline: List<TimelineEvent> = emptyList(),
     val mulliganOffered: List<Int> = emptyList(),
     val mulliganKept: List<Int> = emptyList(),
+    /** Deducido por la vida de los héroes, sin leer «Victoria» o «Derrota». */
+    val guessed: Boolean = false,
 ) {
     /** Cartas propias que pasaron por la mano, sin las devueltas en el mulligan. */
     fun drawnCards(): List<Int> {
@@ -60,6 +63,7 @@ data class MatchRecord(
         turns?.let { o.put("turns", it) }
         durationSeconds?.let { o.put("secs", it) }
         opponentArchetype?.let { o.put("oppDeck", it) }
+        if (guessed) o.put("guessed", true)
         val events = JSONArray()
         for (e in timeline) {
             val item = JSONObject().put("t", e.turn).put("k", e.type.name)
@@ -94,6 +98,7 @@ data class MatchRecord(
                 }.orEmpty(),
                 mulliganOffered = o.optJSONArray("offered")?.toInts().orEmpty(),
                 mulliganKept = o.optJSONArray("kept")?.toInts().orEmpty(),
+                guessed = o.optBoolean("guessed"),
             )
         }
     }
@@ -122,6 +127,7 @@ data class WinRate(val wins: Int = 0, val losses: Int = 0, val draws: Int = 0) {
         MatchResult.WIN -> copy(wins = wins + 1)
         MatchResult.LOSS -> copy(losses = losses + 1)
         MatchResult.DRAW -> copy(draws = draws + 1)
+        MatchResult.UNKNOWN -> this
     }
 
     fun toJson(): JSONObject = JSONObject().put("w", wins).put("l", losses).put("d", draws).put("games", games)
@@ -150,11 +156,11 @@ object StatsCalculator {
             val k = key(m) ?: continue
             groups[k] = (groups[k] ?: WinRate()) + m.result
         }
-        return groups.entries.map { it.key to it.value }.sortedByDescending { it.second.games }
+        return groups.entries.map { it.key to it.value }.filter { it.second.games > 0 }.sortedByDescending { it.second.games }
     }
 
     fun rolling(matches: List<MatchRecord>, window: Int = 10): List<Double> {
-        val sorted = matches.filter { it.result != MatchResult.DRAW }.sortedBy { it.timestamp }
+        val sorted = matches.filter { it.result == MatchResult.WIN || it.result == MatchResult.LOSS }.sortedBy { it.timestamp }
         return sorted.indices.map { i ->
             val slice = sorted.subList(maxOf(0, i - window + 1), i + 1)
             slice.count { it.result == MatchResult.WIN }.toDouble() / slice.size
@@ -162,7 +168,7 @@ object StatsCalculator {
     }
 
     fun streak(matches: List<MatchRecord>): Pair<MatchResult, Int>? {
-        val sorted = matches.filter { it.result != MatchResult.DRAW }.sortedByDescending { it.timestamp }
+        val sorted = matches.filter { it.result == MatchResult.WIN || it.result == MatchResult.LOSS }.sortedByDescending { it.timestamp }
         val first = sorted.firstOrNull() ?: return null
         return first.result to sorted.takeWhile { it.result == first.result }.size
     }

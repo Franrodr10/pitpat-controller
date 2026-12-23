@@ -202,6 +202,7 @@ class OverlayWindow(private val context: Context, windowType: Int, private val o
         when (id) {
             "win" -> hub.manualFinish(MatchResult.WIN)
             "loss" -> hub.manualFinish(MatchResult.LOSS)
+            "fix" -> hub.fixLast()
             "new" -> hub.newGame()
             "deck" -> hub.cycleDeck()
             "side" -> hub.update { it.copy(side = if (it.side == OverlaySide.LEFT) OverlaySide.RIGHT else OverlaySide.LEFT) }

@@ -45,7 +45,7 @@ object ScreenRegions {
 
     fun isTopBar(l: OcrLine): Boolean = l.centerY < 0.08f
 
-    fun isResult(l: OcrLine): Boolean = l.centerX in 0.3f..0.7f && l.centerY in 0.3f..0.8f && l.height >= 0.03f
+    fun isResult(l: OcrLine): Boolean = l.centerX in 0.25f..0.75f && l.centerY in 0.2f..0.92f && l.height >= 0.028f
 }
 
 /**
@@ -104,6 +104,10 @@ class VisionGameTracker(
         val friendlyClass: HsClass?,
         val opponentClass: HsClass?,
         val cards: List<CardLine>,
+        /** Leído entero y en grande: basta con verlo una vez. */
+        val resultSure: Boolean,
+        val menu: Boolean,
+        val numbers: List<Pair<Int, OcrLine>>,
     ) {
         val isGameIntro: Boolean
             get() = (friendlyClass != null && opponentClass != null) ||
@@ -150,6 +154,29 @@ class VisionGameTracker(
 
         var resultStreak = 0
         var lastResult: MatchResult? = null
+
+        /** Empezó por la pantalla de versus o el mulligan, no a medias. */
+        var fromStart = false
+        var goneFrames = 0
+        var framesWithoutButton = 0
+        val mine = HeroHealth()
+        val theirs = HeroHealth()
+    }
+
+    /** Vida de un héroe. El sitio del número se aprende al principio, cuando los dos tienen 30 o más. */
+    private class HeroHealth {
+        var x = -1f
+        var y = -1f
+        var value: Int? = null
+        fun read(numbers: List<Pair<Int, OcrLine>>, learning: Boolean, zone: ClosedFloatingPointRange<Float>) {
+            if (x < 0) {
+                if (!learning) return
+                val first = numbers.firstOrNull { (n, l) -> n in 28..40 && l.centerY in zone && l.centerX in 0.45f..0.62f } ?: return
+                x = first.second.centerX
+                y = first.second.centerY
+            }
+            numbers.firstOrNull { (_, l) -> abs(l.centerX - x) <= 0.02f && abs(l.centerY - y) <= 0.03f }?.let { value = it.first }
+        }
     }
 
     private var game = Game(0)
@@ -162,22 +189,12 @@ class VisionGameTracker(
         if (buttonHistory.size > BUTTON_WINDOW) buttonHistory.removeFirst()
 
         if (phase == Phase.PLAYING || phase == Phase.MULLIGAN) {
-            if (f.result != null) {
-                game.resultStreak = if (f.result == game.lastResult) game.resultStreak + 1 else 1
-                game.lastResult = f.result
-                if (game.resultStreak >= 2) {
-                    // Very short "games" are misrecognitions and don't belong in the match history
-                    if (phase == Phase.PLAYING && (game.turnCounter >= 2 || now - game.startedAt >= minGameMillis)) {
-                        events += GameEvent.GameEnded(f.result)
-                    }
-                    phase = Phase.ENDED
-                    endedAt = now
-                    return events
-                }
-            } else {
-                game.resultStreak = 0
-                game.lastResult = null
-            }
+            if (onResult(f.result, f.resultSure, now, events)) return events
+        }
+        if (phase == Phase.PLAYING && missedEnd(f, now)) {
+            // Se tocó la pantalla antes de poder leer el resultado: la partida se cierra igual y no se mezcla con la siguiente
+            close(null, now, events)
+            endedAt = now - RESTART_COOLDOWN_MILLIS
         }
 
         when (phase) {
@@ -187,6 +204,9 @@ class VisionGameTracker(
                     f.result != null || (phase == Phase.ENDED && sinceEnd < RESTART_COOLDOWN_MILLIS) -> Unit
                     f.isGameIntro || (f.mulliganSignal && mulliganCards(f).size >= 2) -> {
                         startGame(events, now)
+                        game.fromStart = true
+                        introFrame?.let { if (now - introAt < 15_000) updateClasses(it, events) }
+                        introFrame = null
                         phase = Phase.MULLIGAN
                         onMulliganFrame(f, now, events)
                     }
@@ -205,12 +225,83 @@ class VisionGameTracker(
         return events
     }
 
+    /** Clases vistas en la pantalla de versus mientras aún se cerraba la partida anterior. */
+    private var introFrame: FrameInfo? = null
+    private var introAt = 0L
+
+    /** Vale la pena mirar solo el centro, que es más rápido: la partida puede estar acabando. */
+    val watchingEnd: Boolean get() = phase == Phase.PLAYING && game.framesWithoutButton >= 1
+
+    /** Lectura rápida del centro de la pantalla: solo busca el resultado. */
+    fun onCenter(frame: OcrFrame): List<GameEvent> {
+        val events = mutableListOf<GameEvent>()
+        if (phase != Phase.PLAYING) return events
+        for (line in frame.lines.map { ScreenRegions.toBoard(it, frame.aspect) }) {
+            if (!ScreenRegions.isResult(line)) continue
+            val normalized = CardNameIndex.normalize(line.text)
+            val result = UiKeywords.result(normalized) ?: continue
+            onResult(result, isSure(normalized, line), frame.timestamp, events)
+            break
+        }
+        return events
+    }
+
+    /** Entero y grande, o casi entero y enorme («¡Derrotal»). Quien llama ya sabe que es un resultado. */
+    private fun isSure(normalized: String, line: OcrLine) = line.height >= 0.05f || (line.height >= 0.035f && UiKeywords.isExactResult(normalized))
+
+    private fun onResult(result: MatchResult?, sure: Boolean, now: Long, events: MutableList<GameEvent>): Boolean {
+        if (result == null) {
+            game.resultStreak = 0
+            game.lastResult = null
+            return false
+        }
+        game.resultStreak = if (result == game.lastResult) game.resultStreak + 1 else 1
+        game.lastResult = result
+        if (!sure && game.resultStreak < 2) return false
+        log { "Resultado: $result (${if (sure) "claro" else "dos lecturas"})" }
+        close(result, now, events)
+        return true
+    }
+
+    /** [result] nulo: no se ha leído. Solo se deduce si se vio a un héroe quedarse sin vida. */
+    private fun close(result: MatchResult?, now: Long, events: MutableList<GameEvent>) {
+        // Una «partida» de unos segundos que empezó a medias es una lectura equivocada
+        val real = game.turnCounter >= 2 || now - game.startedAt >= minGameMillis
+        if (result != null) {
+            if (real || game.fromStart) events += GameEvent.GameEnded(result)
+        } else if (real) {
+            val mine = game.mine.value ?: 1
+            val theirs = game.theirs.value ?: 1
+            val guess = if (theirs <= 0 && mine > 0) MatchResult.WIN else if (mine <= 0 && theirs > 0) MatchResult.LOSS else MatchResult.UNKNOWN
+            log { "Fin sin leer el resultado: vida $mine contra $theirs → $guess" }
+            events += GameEvent.GameEnded(guess, sure = false)
+        }
+        phase = Phase.ENDED
+        endedAt = now
+        choice = emptyList()
+    }
+
+    /** Ya se ve un menú o la partida siguiente, dos capturas seguidas. */
+    private fun missedEnd(f: FrameInfo, now: Long): Boolean {
+        val old = game.turnCounter >= 2 || now - game.startedAt > 45_000
+        if (f.isGameIntro) {
+            introFrame = f
+            introAt = now
+        }
+        val next = old && (f.isGameIntro || (f.mulliganSignal && mulliganCards(f).size >= 2))
+        game.goneFrames = if (f.turn == null && (f.menu || next)) game.goneFrames + 1 else 0
+        return game.goneFrames >= 2
+    }
+
     private fun classify(frame: OcrFrame): FrameInfo {
         val lines = frame.lines.map { ScreenRegions.toBoard(it, frame.aspect) }
         var mulliganSignal = false
         var turn: Boolean? = null
         var banner = false
         var result: MatchResult? = null
+        var resultSure = false
+        var menu = false
+        val numbers = ArrayList<Pair<Int, OcrLine>>()
         var coin = false
         var goesFirst = false
         var choiceHeader = false
@@ -221,8 +312,18 @@ class VisionGameTracker(
         val buttons = mutableListOf<OcrLine>()
         val nameCandidates = mutableListOf<OcrLine>()
         for (line in lines) {
+            line.text.trim().replace('–', '-').toIntOrNull()?.let { if (it in -99..199) numbers += it to line }
             val normalized = CardNameIndex.normalize(line.text)
             if (normalized.none { it.isLetter() }) continue
+            if (UiKeywords.isMenu(normalized)) {
+                menu = true
+                continue
+            }
+            if (UiKeywords.isWinStreak(normalized)) {
+                result = MatchResult.WIN
+                resultSure = true
+                continue
+            }
             if (UiKeywords.matches(normalized, UiKeywords.confirm) || UiKeywords.matches(normalized, UiKeywords.mulligan)) {
                 mulliganSignal = true
                 continue
@@ -247,6 +348,7 @@ class VisionGameTracker(
                 val r = UiKeywords.result(normalized)
                 if (r != null) {
                     result = r
+                    resultSure = isSure(normalized, line)
                     continue
                 }
             }
@@ -296,6 +398,9 @@ class VisionGameTracker(
             friendlyClass = friendly,
             opponentClass = opponent,
             cards = cards,
+            resultSure = resultSure,
+            menu = menu,
+            numbers = numbers,
         )
     }
 
@@ -419,6 +524,10 @@ class VisionGameTracker(
     }
 
     private fun onPlayingFrame(f: FrameInfo, now: Long, events: MutableList<GameEvent>) {
+        game.framesWithoutButton = if (f.turn == null) game.framesWithoutButton + 1 else 0
+        val learning = game.turnCounter <= 4
+        game.mine.read(f.numbers, learning, 0.66f..0.95f)
+        game.theirs.read(f.numbers, learning, 0.05f..0.36f)
         if (game.turnCounter <= 2) updateClasses(f, events)
         if (f.coin && !game.turnOrderKnown) {
             game.turnOrderKnown = true
@@ -430,7 +539,10 @@ class VisionGameTracker(
         handleOwnCards(f, now, events)
         handleOpponent(f, now, events)
         if (f.turn != null || f.cards.isNotEmpty()) lastActivity = now
-        if (now - lastActivity > idleTimeoutMillis) phase = Phase.IDLE
+        if (now - lastActivity > idleTimeoutMillis) {
+            close(null, now, events)
+            phase = Phase.IDLE
+        }
     }
 
     private fun readChoice(f: FrameInfo, now: Long) {

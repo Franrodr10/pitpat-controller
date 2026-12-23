@@ -8,6 +8,7 @@ import com.tabernatracker.app.core.Advice
 import com.tabernatracker.app.core.CardRow
 import com.tabernatracker.app.core.Settings
 import com.tabernatracker.app.core.HsClass
+import com.tabernatracker.app.core.MatchResult
 import com.tabernatracker.app.core.OverlayModel
 import com.tabernatracker.app.core.SecretRow
 import kotlin.math.max
@@ -272,15 +273,41 @@ class OverlayRenderer(private val density: Float) {
             y += h + u
         }
 
+        /** Entre partidas: el marcador de hoy y cómo acabó la última, para ver que se ha contado. */
+        fun score(model: OverlayModel) {
+            val h = 46 * u
+            val today = model.session
+            if (visible(h)) {
+                box(canvas, pad - 2 * u, y, width - pad + 2 * u, y + h - 3 * u, argb(0.95f, ROW), 4 * u)
+                label(canvas, "Hoy", pad + 4 * u, y + 11 * u, 9f, MUTED)
+                label(canvas, "${today.wins} – ${today.losses}", pad + 4 * u, y + 28 * u, 17f, WHITE, strong = true)
+                today.rate?.let { label(canvas, "${(it * 100).roundToInt()} %", width - pad - 4 * u, y + 28 * u, 14f, GOLD, strong = true, align = Paint.Align.RIGHT) }
+            }
+            y += h
+            model.last?.let { m ->
+                val color = when (m.result) {
+                    MatchResult.WIN -> GREEN
+                    MatchResult.LOSS -> RED
+                    else -> MUTED
+                }
+                title("Última: ${m.result.spanishName.lowercase()}", color)
+                note(listOf(m.deckName, if (m.opponentClass.isPlayable) "contra ${m.opponentClass.spanishName}" else "").filter { it.isNotEmpty() }.joinToString(" "))
+            }
+        }
+
         fun deck(model: OverlayModel) {
+            if (!model.inGame && model.picks.isEmpty()) {
+                score(model)
+                note("El resultado se lee solo al acabar cada partida.")
+                return
+            }
             if (model.picks.isNotEmpty()) picks(model)
             if (!model.inGame && model.picks.isNotEmpty()) return
             model.fatigue?.let { title(it, GOLD) }
             if (showOdds && model.deckKnown && model.inGame) oddsPicker()
             if (!model.deckKnown) {
                 note(
-                    if (model.inGame) "Aún no reconozco tu mazo. Importa su código en la app o elígelo en •••."
-                    else "Abre una partida: el mazo se reconoce solo con la mano inicial.",
+                    "Aún no sé qué cartas lleva. Ábrelo en tu colección y lo leo, o copia su código y abre la app.",
                 )
             }
             for (row in model.deck) card(row, Target.DeckCard(row.dbfId), showOdds)
@@ -358,14 +385,19 @@ class OverlayRenderer(private val density: Float) {
         }
 
         fun menu(model: OverlayModel) {
-            if (model.session.games > 0) title("Sesión: ${model.session.wins} – ${model.session.losses}", WHITE)
-            action("Gané", "win", GREEN)
-            action("Perdí", "loss", RED)
-            action("Nueva partida", "new", WHITE)
+            if (model.session.games > 0) title("Hoy: ${model.session.wins} – ${model.session.losses}", WHITE)
+            action("Abrir la app", "app", WHITE)
             action("Cambiar mazo", "deck", WHITE)
             action("Cambiar de lado", "side", WHITE)
-            action("Abrir la app", "app", WHITE)
             action("Ocultar", "hide", MUTED)
+            y += 4 * u
+            title("Solo si algo falla")
+            model.last?.let { action(if (it.result == MatchResult.WIN) "La última fue derrota" else "La última fue victoria", "fix", WHITE) }
+            if (model.inGame) {
+                action("Acabar: gané", "win", GREEN)
+                action("Acabar: perdí", "loss", RED)
+            }
+            action("Empezar de cero", "new", MUTED)
             note("¿Se ha saltado una carta? Mantenla pulsada en Mazo para marcarla robada; con doble toque vuelve al mazo. En Rival, mantener pulsado la quita. Si ocultas la ventana, vuelve al salir y entrar en Hearthstone.")
         }
 

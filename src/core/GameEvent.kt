@@ -51,5 +51,6 @@ sealed interface GameEvent {
     /** Counts the turns of both players. */
     data class TurnChanged(val turn: Int) : GameEvent
     data class TurnOrderDetected(val friendlyWentFirst: Boolean) : GameEvent
-    data class GameEnded(val result: MatchResult) : GameEvent
+    /** [sure] es false si no se llegó a leer el resultado y se ha deducido (o es UNKNOWN). */
+    data class GameEnded(val result: MatchResult, val sure: Boolean = true) : GameEvent
 }

@@ -9,7 +9,7 @@
 :root{
   --bg:#14111a;--card:#1f1b27;--raise:#2a2533;--line:#383143;
   --ink:#f4efe6;--soft:#b9b0c3;--mute:#978da3;
-  --gold:#f2c14e;--gold-ink:#231a05;--bar:#5b8def;--good:#6fd08c;--bad:#ff7b72;
+  --gold:#f2c14e;--gold-ink:#231a05;--bar:#5b8def;--loss:#c9793b;--good:#6fd08c;--bad:#ff7b72;
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -107,6 +107,22 @@ dialog h2{margin:0 0 10px}dialog .pair{margin-top:16px}
 .seg button[aria-pressed=true]{background:var(--raise);color:var(--gold);font-weight:600}
 .tier{display:grid;gap:8px}.tier h2{margin:22px 0 2px}
 .diff{display:grid;gap:4px;margin-top:10px}.diff div{display:flex;gap:10px;align-items:baseline}.diff b{width:26px;flex:none}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.filters label{display:grid;gap:4px;font-size:12.5px;color:var(--soft);min-width:0}
+.filters select{max-width:none;width:100%;font-size:14.5px;color:var(--ink);text-overflow:ellipsis}
+.filters select.on{border-color:var(--gold);color:var(--gold)}
+button.bar{padding:0;border-radius:6px}button.bar:active{filter:brightness(1.2)}
+.bar.few .fill{opacity:.45}
+.kpi{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:var(--card);border-radius:var(--r);padding:16px}
+.kpi strong{display:block;font:600 60px/1 Grenze,Georgia,serif;font-variant-numeric:lining-nums}
+.kpi .side{text-align:right;font-size:14px;color:var(--soft)}.kpi .side b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:132px;align-items:end}
+.days button{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;font-size:11.5px;color:var(--soft);text-align:center;min-width:0}
+.days u{display:block;text-decoration:none;max-width:26px;width:100%;margin:0 auto}
+.days .w{background:var(--bar);border-radius:4px 4px 0 0}.days .l{background:var(--loss)}.days .w+.l,.days .l:only-of-type{border-radius:0}
+.days button[aria-pressed=true] span{color:var(--gold);font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-bottom:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+input[type=date]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font:inherit;color-scheme:dark}
 .turn{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:52px 1fr;gap:10px}
 .turn b{color:var(--gold);font-weight:600}.turn div div+div{margin-top:4px}
 .lines{font:13px/1.5 ui-monospace,monospace;color:var(--soft);overflow-wrap:anywhere}
@@ -138,7 +154,7 @@ const icons={
   meta:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
   stats:'<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
   settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
-const tabs=[["play","Jugar"],["decks","Mazos"],["meta","Meta"],["stats","Datos"],["settings","Ajustes"]];
+const tabs=[["play","Jugar"],["decks","Mazos"],["meta","Meta"],["stats","Panel"],["settings","Ajustes"]];
 let stack=[{s:"play"}];
 const cur=()=>stack[stack.length-1];
 function go(s,a){cur().y=view.scrollTop;stack.push({s,...a});draw(true)}
@@ -158,6 +174,12 @@ const back=t=>`<div class="top"><button class="back" data-do="back" aria-label="
 /* ---------- Piezas ---------- */
 const dot=c=>`<span class="dot" style="background:${c.color}"></span>`;
 const card=c=>`<div class="c" style="--rar:${c.rarity}"><i>${c.cost}</i><span>${esc(c.name)}</span><span class="q">${c.count>1?"×"+c.count:""}</span></div>`;
+/* Tocar una barra filtra todo el panel por ella */
+const pickBars=(list,name,key,val,on)=>`<div class="bars">${list.map(x=>`<button class="bar${x.rate.games<5?" few":""}" data-do="pick" data-k="${key}" data-id="${esc(val(x))}" aria-pressed="${on===val(x)}"><span class="nm">${name(x)}</span><span class="num"><b>${pct(x.rate.rate)}</b> <span class="soft small">${wl(x.rate)}</span></span><div class="track"><div class="fill" style="width:${(x.rate.rate||0)*100}%"></div></div></button>`).join("")}</div>`;
+function perDay(days,sel){
+  if(days.length<2)return "";
+  const max=Math.max(...days.map(d=>d.w+d.l)),px=n=>Math.max(3,Math.round(n/max*88));
+  return `<h2>Por día</h2><div class="card"><div class="legend"><span><i style="background:var(--bar)"></i>Victorias</span><span><i style="background:var(--loss)"></i>Derrotas</span></div><div class="days">${days.map((d,i)=>{const t=new Date(d.day);return `<button data-do="dayTip" data-i="${i}" aria-label="${t.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}: ${d.w} victorias y ${d.l} derrotas"><span>${d.w+d.l}</span>${d.w?`<u class="w" style="height:${px(d.w)}px"></u>`:""}${d.l?`<u class="l" style="height:${px(d.l)}px"></u>`:""}<span>${t.getDate()}${days.length<=8?"/"+(t.getMonth()+1):""}</span></button>`}).join("")}</div><p class="tip" id="dayTip">Toca un día para ver el detalle.</p></div>`}
 function bars(list,name){return `<div class="bars">${list.map(x=>`<div class="bar"><span class="nm">${name(x)}</span><span class="num"><b>${pct(x.rate.rate)}</b> <span class="soft small">${wl(x.rate)}</span></span><div class="track"><div class="fill" style="width:${(x.rate.rate||0)*100}%"></div></div></div>`).join("")}</div>`}
 function curve(v){const m=Math.max(1,...v);return `<div class="curve" role="img" aria-label="Curva de maná: ${v.map((n,i)=>n+" de coste "+(i===7?"7 o más":i)).join(", ")}">${v.map((n,i)=>`<div><span>${n||""}</span><u style="height:${n/m*50}px"></u><span>${i===7?"7+":i}</span></div>`).join("")}</div>`}
 function trend(v){
@@ -186,8 +208,12 @@ const wrBars=(list,sub)=>`<div class="bars">${list.map(x=>`<div class="bar"><spa
 const metaRow=(x,extra)=>`<button class="row" data-do="metaDeck" data-id="${esc(x.id)}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${extra||`${esc(x.class.name)}${x.dust?` · ${x.dust.toLocaleString("es-ES")} de polvo`:""}`}</span></span><span class="r num"><b>${pct1(x.wr)}</b><span class="soft small">${plural(x.games,"partida","partidas")}</span></span></button>`;
 const crowd=c=>c&&c.length?`<h2>En HSReplay, contra cada clase</h2><div class="card">${wrBars(c)}</div>`:"";
 const diff=u=>`<div class="diff">${u.adds.map(c=>`<div><b style="color:var(--good)">+${c.count}</b><span>${esc(c.name)}</span></div>`).join("")}${u.cuts.map(c=>`<div><b style="color:var(--bad)">−${c.count}</b><span>${esc(c.name)}</span></div>`).join("")}</div>`;
-const matchRow=m=>`<button class="row" data-do="match" data-id="${m.id}"><span class="dot" style="background:${m.result==="WIN"?"var(--good)":m.result==="LOSS"?"var(--bad)":"var(--mute)"}"></span><span class="t"><b>${m.resultName} contra ${esc(m.archetype||m.opponent.name)}</b><span class="soft small">${esc(m.deck)}</span></span><span class="r soft small num">${when(m.ts)}<br>${m.turns?m.turns+" turnos":""}</span></button>`;
+const matchRow=m=>`<button class="row" data-do="match" data-id="${m.id}"><span class="dot" style="background:${m.result==="WIN"?"var(--good)":m.result==="LOSS"?"var(--bad)":"var(--mute)"}"></span><span class="t"><b>${m.result==="UNKNOWN"?"Sin resultado":m.resultName} contra ${esc(m.archetype||m.opponent.name)}</b><span class="soft small">${esc(m.deck)}${m.guessed?" · resultado deducido":""}</span></span><span class="r soft small num">${when(m.ts)}<br>${m.turns?m.turns+" turnos":""}</span></button>`;
 
+const filterArgs=p=>({days:p.days||0,from:p.from||0,to:p.to||0,deckId:p.deckId||"",hero:p.hero||"",rival:p.rival||"",turn:p.turn||""});
+const shortDate=t=>new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+const rangeText=p=>p.from&&p.to?`${shortDate(p.from)} – ${shortDate(p.to-1)}`:p.from?`Desde ${shortDate(p.from)}`:`Hasta ${shortDate(p.to-1)}`;
+const isoDay=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 /* ---------- Pantallas ---------- */
 const screens={
 play(){
@@ -197,41 +223,43 @@ play(){
   let h=`<h1>${l.inGame?"Partida en curso":live?"Leyendo Hearthstone":auto?"Todo listo":"Prepara el tracker"}</h1>`;
   if(l.error)h+=`<p class="card" style="margin-top:14px;color:var(--bad)">${esc(l.error)}</p>`;
   if(l.inGame||live)h+=`<div class="card" style="margin-top:14px"><b>${esc(l.deck)}</b><p class="soft">${l.inGame?`${l.total?`${l.left} de ${l.total} cartas en el mazo. `:""}Turno ${l.turn}${l.opponent.id==="UNKNOWN"?"":", contra "+esc(l.opponent.name)}.`:esc(l.status)+". Abre Hearthstone y juega."}</p></div>`;
+  if(l.last){const t=l.today;h+=`<button class="kpi" data-do="today" style="margin-top:14px;width:100%;text-align:left"><div><span class="soft small">Hoy</span><strong style="font-size:44px">${t.w} – ${t.l}</strong></div><div class="side">${t.rate==null?"":`<b>${pct(t.rate)}</b>`}Última: ${l.last.result==="UNKNOWN"?"sin resultado":l.last.resultName.toLowerCase()}<br>contra ${esc(l.last.opponent.name)}</div></button>`}
   if(!auto){
     h+=`<p class="soft" style="margin:8px 0 18px">${d.canUseAccessibility?"Solo hay que hacerlo una vez.":live?"":"Cada vez que vayas a jugar, toca «Compartir pantalla y jugar» y elige compartir toda la pantalla. Mientras compartes, la app lee lo que haya en pantalla, pero nada sale del móvil."}</p><div class="steps">`;
     if(d.canUseAccessibility)h+=`<div class="step"><span class="n">1</span><div><b>Activa el seguimiento automático</b><p class="soft small">En Accesibilidad, entra en Taberna Tracker y actívalo. Sirve para hacer capturas mientras Hearthstone está delante; no lee otras apps.</p><div class="stack"><button class="btn main" data-do="native" data-m="openAccessibility">Abrir Accesibilidad</button></div></div></div>`
       +(d.restricted?`<div class="step"><span class="n">2</span><div><b>¿Sale en gris o «ajuste restringido»?</b><p class="soft small">Abre la información de la app, toca ⋮ arriba a la derecha y elige «Permitir ajustes restringidos». Después repite el paso 1.</p><div class="stack"><button class="btn ghost" data-do="native" data-m="openAppInfo">Información de la app</button></div></div></div>`:"");
     h+=`</div>`;
   }
-  if(!has)h+=`<h2>Añade tu mazo</h2><p class="soft" style="margin-bottom:12px">En Hearthstone, abre el mazo y toca «Copiar». Luego vuelve y pégalo.</p>`;
+  if(!has)h+=`<h2>Tus mazos</h2><p class="soft" style="margin-bottom:12px">Se guardan solos al jugar. Para tener la lista completa desde ya, abre el mazo en Hearthstone, toca «Copiar» y vuelve aquí.</p>`;
   h+=`<div class="stack" style="margin-top:18px">`;
   if(!has)h+=`<button class="btn ${auto?"main":""}" data-do="paste">Pegar código de mazo</button>`;
   if(auto)h+=`<button class="btn ${has?"main":""}" data-do="native" data-m="launchGame">Abrir Hearthstone</button>`;
   else if(live)h+=`<button class="btn" data-do="native" data-m="launchGame">Volver a Hearthstone</button><button class="btn ghost" data-do="native" data-m="stopCapture">Dejar de compartir</button>`;
   else h+=`<button class="btn ${d.canUseAccessibility?"ghost":"main"}" data-do="native" data-m="startCapture">${d.canUseAccessibility?"Mejor compartir pantalla cada vez":"Compartir pantalla y jugar"}</button>`;
   h+=`</div>`;
-  if(has)h+=`<h2>Mazo de la próxima partida</h2><div class="card"><select id="active" style="max-width:none;width:100%"><option value="">Reconocerlo solo</option>${k.decks.map(x=>`<option value="${x.id}"${x.active?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="soft small" style="margin-top:10px">Al terminar el mulligan compara tu mano con tus mazos guardados. En Arena no hay mazo que reconocer: verás las cartas según salen.</p></div>`;
+  if(has)h+=`<h2>Mazo de la próxima partida</h2><div class="card"><select id="active" style="max-width:none;width:100%"><option value="">Reconocerlo solo</option>${k.decks.filter(x=>!x.partial).map(x=>`<option value="${x.id}"${x.active?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="soft small" style="margin-top:10px">Lee el nombre del mazo que eliges en Hearthstone y lo compara con tu mano. Si no lo tenías, lo guarda solo.</p></div>`;
   h+=`<h2>Qué estoy leyendo</h2><div class="card">${l.frames?`<p class="small soft num">${plural(l.frames,"captura","capturas")} · ${l.readMillis} ms la última</p>`:""}<p class="lines">${l.lines.length?l.lines.map(esc).join("<br>"):"Nada todavía. Aquí aparece el texto que reconoce en la pantalla del juego."}</p></div>`;
   return h;
 },
 decks(){
   const k=api("decks");
   return `<div class="top"><h1>Tus mazos</h1></div><div class="stack" style="margin-bottom:16px"><button class="btn main" data-do="paste">Pegar código de mazo</button></div>`+
-  (k.decks.length?`<div class="list">${k.decks.map(x=>`<button class="row" data-do="deck" data-id="${x.id}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${esc(x.class.name)} · ${esc(x.format)}</span>${x.active?'<br><span class="tag">Fijado para jugar</span>':""}${x.newer?'<br><span class="tag">Hay una versión más jugada</span>':""}</span><span class="r num"><b>${pct(x.rate.rate)}</b><span class="soft small">${plural(x.rate.games,"partida","partidas")}</span></span></button>`).join("")}</div>`
-  :`<p class="soft">Copia un mazo en Hearthstone, en una web o en Discord y pégalo aquí. También puedes compartir el texto con Taberna Tracker desde otra app, o guardar uno desde Meta.</p>`);
+  (k.decks.length?`<div class="list">${k.decks.map(x=>`<button class="row" data-do="deck" data-id="${x.id}">${dot(x.class)}<span class="t"><b>${esc(x.name)}</b><span class="soft small">${esc(x.class.name)} · ${x.partial?`${x.count} de 30 cartas vistas`:esc(x.format)}</span>${x.active?'<br><span class="tag">Fijado para jugar</span>':""}${x.newer?`<br><span class="tag">${x.partial?"HSReplay tiene una lista que encaja":"Hay una versión más jugada"}</span>`:""}</span><span class="r num"><b>${pct(x.rate.rate)}</b><span class="soft small">${plural(x.rate.games,"partida","partidas")}</span></span></button>`).join("")}</div>`
+  :`<p class="soft">Se guardan solos cuando juegas con ellos. También puedes copiar un mazo en Hearthstone, en una web o en Discord y volver aquí, o guardar uno desde Meta.</p>`);
 },
 deck(p){
   const x=api("deck",{id:p.id});if(x.missing)return back("Mazo eliminado");
   const seen=x.cards.filter(c=>c.offered||(c.drawn&&c.drawn.games));
   const cell=r=>!r||!r.games?'<td class="low">–</td>':`<td class="num${r.games<8?" low":""}">${pct(r.rate)}<br><span class="small low">${r.games}</span></td>`;
   return back(x.name)+`<div class="figs"><div class="fig"><strong>${pct(x.rate.rate)}</strong><span>${plural(x.rate.games,"partida","partidas")}</span></div><div class="fig"><strong>${pct(x.first.rate)}</strong><span>saliendo primero</span></div><div class="fig"><strong>${pct(x.second.rate)}</strong><span>con moneda</span></div></div>
-  <div class="stack" style="margin-top:14px">${x.active?`<button class="btn" data-do="choose" data-id="">Volver a reconocerlo solo</button>`:`<button class="btn main" data-do="choose" data-id="${x.id}">Jugar siempre con este</button>`}<div class="pair"><button class="btn" data-do="copy" data-code="${x.code}">Copiar código</button><button class="btn" data-do="rename" data-id="${x.id}" data-name="${esc(x.name)}">Renombrar</button></div></div>
-  ${x.update?`<h2>Versión que más se juega ahora</h2><div class="card"><p class="soft small">${pct1(x.update.wr)} de victorias en ${plural(x.update.games,"partida","partidas")} de HSReplay. Respecto a la tuya:</p>${diff(x.update)}<div class="pair" style="margin-top:14px"><button class="btn main" data-do="updateDeck" data-id="${x.id}">Actualizarlo</button><button class="btn" data-do="metaDeck" data-id="${esc(x.update.id)}">Ver mazo</button></div></div>`:""}
-  ${guide(x.id,x.guide)}
+  ${x.partial?`<p class="card soft small" style="margin-top:14px">Lo voy completando con las cartas que te veo jugar: ${x.count} de 30. Para tenerlo entero ya, ábrelo en tu colección con la ventana flotante puesta y recorre la lista, o toca «Copiar» y abre esta app.</p>`:x.source==="hsreplay"?`<p class="card soft small" style="margin-top:14px">La lista es la de HSReplay que encaja con lo que jugaste. Si la tuya cambia alguna carta, cópiala en Hearthstone y abre esta app.</p>`:""}
+  <div class="stack" style="margin-top:14px">${x.partial?"":x.active?`<button class="btn" data-do="choose" data-id="">Volver a reconocerlo solo</button>`:`<button class="btn main" data-do="choose" data-id="${x.id}">Jugar siempre con este</button>`}<div class="pair">${x.partial?`<button class="btn" data-do="paste">Pegar código</button>`:`<button class="btn" data-do="copy" data-code="${x.code}">Copiar código</button>`}<button class="btn" data-do="rename" data-id="${x.id}" data-name="${esc(x.name)}">Renombrar</button></div></div>
+  ${x.update?`<h2>${x.partial?"Lista de HSReplay que encaja":"Versión que más se juega ahora"}</h2><div class="card"><p class="soft small">${pct1(x.update.wr)} de victorias en ${plural(x.update.games,"partida","partidas")} de HSReplay. Respecto a la tuya:</p>${diff(x.update)}<div class="pair" style="margin-top:14px"><button class="btn main" data-do="updateDeck" data-id="${x.id}">${x.partial?"Usar esta lista":"Actualizarlo"}</button><button class="btn" data-do="metaDeck" data-id="${esc(x.update.id)}">Ver mazo</button></div></div>`:""}
+  ${x.partial?"":guide(x.id,x.guide)}
   ${crowd(x.crowd)}
   <h2>Con tus partidas</h2>${seen.length?`<div class="card"><table><thead><tr><th>Carta</th><th>Al quedártela</th><th>Al cambiarla</th><th>Al robarla</th></tr></thead><tbody>${seen.sort((a,b)=>((b.kept&&b.kept.rate)||0)-((a.kept&&a.kept.rate)||0)).map(c=>`<tr><td>${esc(c.name)}</td>${cell(c.kept)}${cell(c.tossed)}${cell(c.drawn)}</tr>`).join("")}</tbody></table><p class="soft small" style="margin-top:10px">Victorias de tus partidas y cuántas son. En gris, menos de 8: todavía no dicen gran cosa.</p></div>`:`<p class="soft">Se llena con tus partidas: qué pasa cuando te quedas, cambias o robas cada carta. </p>`}
   ${x.matchups.length?`<h2>Tú, contra cada clase</h2><div class="card">${bars(x.matchups,m=>dot(m)+esc(m.name))}</div>`:""}
-  <h2>${plural(x.count,"carta","cartas")}</h2>${x.dust?`<p class="soft small" style="margin:-4px 0 10px">Crearlo entero cuesta ${x.dust.toLocaleString("es-ES")} de polvo.</p>`:""}<div class="card" style="margin-bottom:10px">${curve(x.curve)}</div><div class="cards">${x.cards.map(card).join("")}</div>
+  <h2>${plural(x.count,"carta","cartas")}</h2>${x.dust&&!x.partial?`<p class="soft small" style="margin:-4px 0 10px">Crearlo entero cuesta ${x.dust.toLocaleString("es-ES")} de polvo.</p>`:""}<div class="card" style="margin-bottom:10px">${curve(x.curve)}</div><div class="cards">${x.cards.map(card).join("")}</div>
   <div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="history" data-deck="${x.id}">Ver sus partidas</button><button class="btn ghost bad" data-do="delete" data-id="${x.id}" data-name="${esc(x.name)}">Eliminar mazo</button></div>`;
 },
 meta(p){
@@ -250,21 +278,31 @@ metaDeck(p){
   return back(x.name)+`<p class="soft" style="margin:-8px 0 14px">${esc(x.class.name)} · ${x.wr==null?"":pct1(x.wr)+" de victorias en "}${plural(x.games,"partida","partidas")}${x.dust?` · ${x.dust.toLocaleString("es-ES")} de polvo`:""}</p><div class="pair"><button class="btn main" data-do="saveMeta" data-id="${esc(x.id)}">Guardar mazo</button><button class="btn" data-do="copy" data-code="${x.code}">Copiar código</button></div>${x.archetype?`<div class="stack" style="margin-top:10px"><button class="btn ghost" data-do="archetype" data-id="${x.archetype}">Ver sus enfrentamientos</button></div>`:""}${guide(x.id,x.guide)}${crowd(x.crowd)}<h2>Cartas</h2><div class="card" style="margin-bottom:10px">${curve(x.curve)}</div><div class="cards">${x.cards.map(card).join("")}</div>`;
 },
 stats(p){
-  const days=p.days||0,s=api("stats",{days}),r=s.overall,m=api("matches",{days});
-  const chips=[[0,"Todo"],[1,"Hoy"],[7,"7 días"],[30,"30 días"]].map(([d,n])=>`<button class="chip" data-do="days" data-id="${d}" aria-pressed="${days===d}">${n}</button>`).join("");
-  let h=`<div class="top"><h1>Tus datos</h1></div><div class="chips">${chips}</div>`;
-  if(!r.games)return h+`<p class="soft">${days?"No hay partidas en este periodo.":"Las partidas se guardan solas al leer «Victoria» o «Derrota». Si alguna no la pilla, márcala en ••• dentro de la ventana."}</p>`;
-  h+=`<div class="fig hero"><strong>${pct(r.rate)}</strong><span>${wl(r)} en ${plural(r.games,"partida","partidas")}${s.streak>1?`. Racha de ${s.streak} ${s.streakWin?"victorias":"derrotas"}`:""}</span></div>
-  <div class="figs" style="margin-top:10px"><div class="fig"><strong>${pct(s.first.rate)}</strong><span>saliendo primero</span></div><div class="fig"><strong>${pct(s.second.rate)}</strong><span>con moneda</span></div><div class="fig"><strong>${s.minutes?Math.round(s.minutes)+" min":"–"}</strong><span>${s.turns?s.turns.toLocaleString("es-ES",{maximumFractionDigits:1})+" turnos de media":"por partida"}</span></div></div>`;
+  const f=filterArgs(p),s=api("stats",f),r=s.overall,m=api("matches",f),o=s.options;
+  if(!s.ever)return `<div class="top"><h1>Panel</h1></div><p class="soft">Juega y se llena solo: al acabar cada partida la app lee «Victoria» o «Derrota» y la guarda con tu mazo, tu héroe y el rival. No tienes que apuntar nada.</p>`;
+  const days=p.days||0,custom=p.from||p.to;
+  const chips=[[1,"Hoy"],[7,"7 días"],[30,"30 días"],[0,"Todo"]].map(([d,n])=>`<button class="chip" data-do="days" data-id="${d}" aria-pressed="${!custom&&days===d}">${n}</button>`).join("")+`<button class="chip" data-do="dates" aria-pressed="${!!custom}">${custom?esc(rangeText(p)):"Elegir fechas"}</button>`;
+  const sel=(k,label,all,list,val,name)=>`<label>${label}<select data-f="${k}" class="${p[k]?"on":""}"><option value="">${all}</option>${list.map(x=>`<option value="${esc(val(x))}"${p[k]===val(x)?" selected":""}>${esc(name(x))}</option>`).join("")}</select></label>`;
+  const some=p.deckId||p.hero||p.rival||p.turn||custom||days;
+  let h=`<div class="top"><h1>Panel</h1></div><div class="chips">${chips}</div><div class="filters">${sel("deckId","Mazo","Todos",o.decks,x=>x.key,x=>x.name)}${sel("hero","Mi héroe","Todos",o.heroes,x=>x.id,x=>x.name)}${sel("rival","Rival","Todos",o.rivals,x=>x.id,x=>x.name)}${sel("turn","Turno","Los dos",[["first","Salgo primero"],["second","Con moneda"]],x=>x[0],x=>x[1])}</div>`;
+  if(some)h+=`<div class="stack" style="margin:-4px 0 16px"><button class="btn ghost" data-do="clear">Quitar filtros</button></div>`;
+  if(!r.games)return h+`<p class="soft">Ninguna partida cumple estos filtros.${s.unknown?` Hay ${plural(s.unknown,"partida","partidas")} sin resultado.`:""}</p>`+(m.matches.length?`<div class="list" style="margin-top:14px">${m.matches.slice(0,8).map(matchRow).join("")}</div>`:"");
+  const diff=s.before&&r.rate!=null?Math.round((r.rate-s.before.rate)*100):null;
+  h+=`<div class="kpi"><div><strong>${pct(r.rate)}</strong><span class="soft small">de victorias en ${plural(r.games,"partida","partidas")}${diff==null?"":`<br><b style="color:${diff>0?"var(--good)":diff<0?"var(--bad)":"var(--soft)"}">${diff>0?"▲ "+diff:diff<0?"▼ "+-diff:"= igual"}</b>${diff?` ${Math.abs(diff)===1?"punto":"puntos"}`:""} que en el periodo anterior`}</span></div><div class="side"><b>${wl(r)}</b>victorias–derrotas${s.streak>1?`<b style="margin-top:8px">${s.streak} seguidas</b>${s.streakWin?"ganadas":"perdidas"}`:""}</div></div>
+  <div class="figs" style="margin-top:10px"><div class="fig"><strong>${pct(s.first.rate)}</strong><span>saliendo primero (${s.first.games})</span></div><div class="fig"><strong>${pct(s.second.rate)}</strong><span>con moneda (${s.second.games})</span></div><div class="fig"><strong>${s.minutes?Math.round(s.minutes)+" min":"–"}</strong><span>${s.turns?s.turns.toLocaleString("es-ES",{maximumFractionDigits:1})+" turnos de media":"por partida"}</span></div></div>`;
+  if(s.unknown||s.guessed)h+=`<p class="soft small" style="margin-top:12px">${s.unknown?`${plural(s.unknown,"partida se quedó","partidas se quedaron")} sin resultado y no ${s.unknown===1?"cuenta":"cuentan"}. ${s.unknown===1?"Tócala":"Tócalas"} abajo para ponerlo. `:""}${s.guessed?`${plural(s.guessed,"resultado está deducido","resultados están deducidos")} por la vida de los héroes.`:""}</p>`;
+  h+=perDay(s.days);
   if(s.rolling.length>=3)h+=`<h2>Últimas 10, partida a partida</h2>${trend(s.rolling)}`;
-  h+=`<h2>Por mazo</h2><div class="card">${bars(s.decks,d=>dot(d.class)+esc(d.name))}</div><h2>Contra cada clase</h2><div class="card">${bars(s.classes,c=>dot(c)+esc(c.name))}</div>`;
+  h+=`<h2>Por mazo</h2><div class="card">${pickBars(s.decks,d=>dot(d.class)+esc(d.name),"deckId",d=>d.key,p.deckId)}<p class="soft small" style="margin-top:12px">Toca una barra para filtrar todo el panel. Las apagadas llevan menos de 5 partidas.</p></div>
+  <h2>Por héroe</h2><div class="card">${pickBars(s.heroes,c=>dot(c)+esc(c.name),"hero",c=>c.id,p.hero)}</div>
+  <h2>Contra cada clase</h2><div class="card">${pickBars(s.classes,c=>dot(c)+esc(c.name),"rival",c=>c.id,p.rival)}</div>`;
   if(s.archetypes.length)h+=`<h2>Contra cada mazo</h2><div class="card">${bars(s.archetypes,c=>esc(c.name))}</div>`;
-  return h+`<h2>Partidas</h2><div class="list">${m.matches.slice(0,8).map(matchRow).join("")}</div><div class="stack" style="margin-top:12px">${m.total>8?`<button class="btn" data-do="history" data-days="${days}">Ver las ${m.total}</button>`:""}<button class="btn ghost" data-do="native" data-m="export" data-kind="csv">Exportar a Excel (CSV)</button></div>`;
+  return h+`<h2>Partidas</h2><div class="list">${m.matches.slice(0,8).map(matchRow).join("")}</div><div class="stack" style="margin-top:12px">${m.total>8?`<button class="btn" data-do="history">Ver las ${m.total}</button>`:""}<button class="btn ghost" data-do="native" data-m="export" data-kind="csv">Exportar a Excel (CSV)</button></div>`;
 },
 history(p){
   const f=p.result||"";let list=[],total=0;
-  do{const m=api("matches",{days:p.days||0,deckId:p.deck||"",result:f,offset:list.length});if(!m.matches||!m.matches.length)break;list=list.concat(m.matches);total=m.total}while(list.length<Math.min(total,p.max||40));
-  return back("Partidas")+`<div class="chips">${[["","Todas"],["WIN","Victorias"],["LOSS","Derrotas"]].map(([v,n])=>`<button class="chip" data-do="result" data-id="${v}" aria-pressed="${f===v}">${n}</button>`).join("")}</div>${list.length?`<div class="list">${list.map(matchRow).join("")}</div>`:'<p class="soft">No hay ninguna.</p>'}${total>list.length?`<div class="stack" style="margin-top:12px"><button class="btn" data-do="more">Ver más</button></div>`:""}`;
+  do{const m=api("matches",{...(p.f||{}),result:f,offset:list.length});if(!m.matches||!m.matches.length)break;list=list.concat(m.matches);total=m.total}while(list.length<Math.min(total,p.max||40));
+  return back("Partidas")+`<div class="chips">${[["","Todas"],["WIN","Victorias"],["LOSS","Derrotas"],["UNKNOWN","Sin resultado"]].map(([v,n])=>`<button class="chip" data-do="result" data-id="${v}" aria-pressed="${f===v}">${n}</button>`).join("")}</div>${list.length?`<div class="list">${list.map(matchRow).join("")}</div>`:'<p class="soft">No hay ninguna.</p>'}${total>list.length?`<div class="stack" style="margin-top:12px"><button class="btn" data-do="more">Ver más</button></div>`:""}`;
 },
 match(p){
   const m=api("match",{id:p.id});if(m.missing)return back("Partida eliminada");
@@ -273,7 +311,7 @@ match(p){
   ${m.mulligan.length?`<h2>Mulligan</h2><div class="card">${m.mulligan.map(c=>`<div class="field"><span>${esc(c.name)}</span><span class="${c.kept?"":"soft"}">${c.kept?"Te la quedaste":"La cambiaste"}</span></div>`).join("")}</div>`:""}
   <h2>Turno a turno</h2><div class="card">${m.timeline.length?m.timeline.map(t=>`<div class="turn"><b>T${t.turn}</b><div>${line("Robaste",t.drawn)}${line("Devolviste",t.returned)}${line("Fuera del mazo",t.extra)}${line("Rival jugó",t.opponent)}</div></div>`).join(""):'<p class="soft">Sin detalle de turnos.</p>'}</div>
   ${m.opponentCards.length?`<h2>Cartas del rival</h2><div class="cards">${m.opponentCards.map(card).join("")}</div>`:""}
-  <div class="stack" style="margin-top:22px"><button class="btn ghost" data-do="flip" data-id="${m.id}" data-r="${m.result==="WIN"?"LOSS":"WIN"}">Corregir: fue ${m.result==="WIN"?"derrota":"victoria"}</button><button class="btn ghost bad" data-do="delMatch" data-id="${m.id}">Eliminar partida</button></div>`;
+  <div class="stack" style="margin-top:22px">${m.result==="UNKNOWN"?`<div class="pair"><button class="btn" data-do="flip" data-id="${m.id}" data-r="WIN">Fue victoria</button><button class="btn" data-do="flip" data-id="${m.id}" data-r="LOSS">Fue derrota</button></div>`:`<button class="btn ghost" data-do="flip" data-id="${m.id}" data-r="${m.result==="WIN"?"LOSS":"WIN"}">Corregir: fue ${m.result==="WIN"?"derrota":"victoria"}</button>`}<button class="btn ghost bad" data-do="delMatch" data-id="${m.id}">Eliminar partida</button></div>`;
 },
 settings(){
   const s=api("settings"),d=api("device");
@@ -281,6 +319,7 @@ settings(){
   const kb=Math.round((d.diagnosticsSize||0)/1024);
   return `<h1>Ajustes</h1><h2>Hearthstone</h2><div class="card"><div class="field"><label for="language">Idioma del juego</label><select id="language" data-set="language">${opt("ES_ES","Español (España)",s.language)}${opt("ES_MX","Español (Latam)",s.language)}${opt("EN_US","Inglés",s.language)}</select></div><div class="field"><label for="format">Formato para Meta</label><select id="format" data-set="format">${opt("STANDARD","Estándar",s.format)}${opt("WILD","Salvaje",s.format)}</select></div></div>
   <h2>Ventana flotante</h2><div class="card"><div class="field"><label for="side">Lado</label><select id="side" data-set="side">${opt("RIGHT","Derecha",s.side)}${opt("LEFT","Izquierda",s.side)}</select></div><div class="field"><label for="scale">Tamaño</label><input type="range" id="scale" data-set="scale" min="0.8" max="1.4" step="0.1" value="${s.scale}"></div><div class="field"><label for="opacity">Opacidad</label><input type="range" id="opacity" data-set="opacity" min="0.4" max="1" step="0.05" value="${s.opacity}"></div>${sw("showOdds","Mostrar % de robo")}<div class="field"><label for="oddsDraws">El % es de verla en</label><select id="oddsDraws" data-set="oddsDraws">${[[1,"1 robo"],[2,"2 robos"],[3,"3 robos"],[5,"5 robos"]].map(([v,n])=>opt(v,n,s.oddsDraws)).join("")}</select></div>${sw("hideDrawn","Ocultar las que ya no quedan")}</div>
+  <h2>Mazos</h2><div class="card">${sw("autoDecks","Guardarlos solos")}<p class="soft small">Guarda los mazos con los que juegas, los que abres en tu colección y los que copias en Hearthstone.</p></div>
   <h2>Actualizaciones</h2><div class="card">${sw("autoUpdate","Poner al día solo")}<p class="soft small">Una vez al día baja los mazos, los niveles y las guías nuevas de HSReplay. Con wifi, también las cartas de cada expansión.</p>${s.newerCards?`<div class="stack" style="margin-top:12px"><button class="btn main" data-do="updateCards"${busy?" disabled":""}>${busy?"Descargando…":"Bajar cartas nuevas (unos 3 MB)"}</button></div>`:""}</div>
   <h2>Copia de seguridad</h2><p class="soft small" style="margin-bottom:10px">Tus mazos y partidas solo están en este móvil.</p><div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="backup">Guardar copia</button><button class="btn" data-do="native" data-m="importBackup">Restaurar</button></div>
   <h2>Si algo no se lee bien</h2><div class="card">${sw("diagnostics","Grabar diagnóstico")}<p class="soft small" style="margin-bottom:12px">Guarda el texto leído y capturas reducidas del juego en este móvil. Juega una partida, expórtalo y pásaselo a Claude para que corrija la lectura.</p>${kb?`<div class="pair"><button class="btn" data-do="native" data-m="export" data-kind="diagnostics">Exportar (${kb>999?(kb/1024).toLocaleString("es-ES",{maximumFractionDigits:1})+" MB":kb+" KB"})</button><button class="btn" data-do="native" data-m="clearDiagnostics">Borrar</button></div>`:""}</div>
@@ -317,8 +356,8 @@ const after={
   meta(p){if(p.v!=="arena")return;const m=api("arena",{});if((m.missing||m.stale)&&!busy&&!p.asked){p.asked=true;acts.loadArena({dataset:{}})}
     const q=$("#arenaQ");if(q)q.oninput=()=>{p.q=q.value;$("#arenaCards").innerHTML=arenaCards(api("arena",{query:p.q,class:p.cls||""}))}},
   play(){const a=$("#active");if(a)a.onchange=()=>{api("chooseDeck",{id:a.value});toast(a.value?"Mazo fijado":"Lo reconoceré solo")}},
-  stats(p){bindTrend(api("stats",{days:p.days||0}).rolling)},
-  deck(p){autoGuide(p.id,api("deck",{id:p.id}))},
+  stats(p){bindTrend(api("stats",filterArgs(p)).rolling||[]);view.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{p[i.dataset.f]=i.value;i.blur();draw()})},
+  deck(p){const x=api("deck",{id:p.id});if(!x.partial)autoGuide(p.id,x)},
   metaDeck(p){autoGuide(p.id,api("metaDeck",{id:p.id}))},
   settings(){view.querySelectorAll("[data-set]").forEach(i=>i.onchange=()=>{let v=i.type==="checkbox"?i.checked:i.type==="range"?+i.value:i.value;api("set",{[i.dataset.set]:v})})}
 };
@@ -341,15 +380,21 @@ const acts={
   native(b){api(b.dataset.m,{kind:b.dataset.kind||""});if(b.dataset.m==="clearDiagnostics"){toast("Diagnóstico borrado");draw()}},
   paste(){const t=api("paste").text||"";if(!importText(t,false))pasteBox()},
   deck(b){go("deck",{id:b.dataset.id})},metaDeck(b){go("metaDeck",{id:b.dataset.id})},match(b){go("match",{id:b.dataset.id})},
-  history(b){go("history",{deck:b.dataset.deck||"",days:+(b.dataset.days||0)})},
+  history(b){go("history",{f:b.dataset.deck?{deckId:b.dataset.deck}:filterArgs(cur())})},
+  pick(b){const c=cur(),k=b.dataset.k;c[k]=c[k]===b.dataset.id?"":b.dataset.id;draw(true)},
+  today(){stack=[{s:"stats",days:1}];draw(true)},
+  clear(){const c=cur();for(const k of ["days","from","to","deckId","hero","rival","turn"])c[k]=0;draw(true)},
+  dayTip(b){const p=cur(),d=api("stats",filterArgs(p)).days[+b.dataset.i];view.querySelectorAll(".days button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#dayTip").textContent=`${new Date(d.day).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}: ${d.w}–${d.l}, ${pct(d.w/(d.w+d.l))}`},
+  dates(){const p=cur(),d=ask(`<h2>Elegir fechas</h2><div class="stack"><label class="soft small">Desde<input type="date" id="from" value="${p.from?isoDay(p.from):""}"></label><label class="soft small">Hasta<input type="date" id="to" value="${p.to?isoDay(p.to-1):""}"></label></div><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn main" data-y>Aplicar</button></div>`);
+    d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{const at=(id,plus)=>{const v=$(id).value;if(!v)return 0;const [y,m,q]=v.split("-").map(Number);return new Date(y,m-1,q+plus).getTime()};let a=at("#from",0),z=at("#to",1);if(a&&z&&a>=z){[a,z]=[at("#to",0),at("#from",1)]}d.close();p.from=a;p.to=z;p.days=0;draw(true)}},
   more(){cur().max=(cur().max||40)+40;draw()},
   choose(b){api("chooseDeck",{id:b.dataset.id});toast(b.dataset.id?"Mazo fijado":"Lo reconoceré solo");draw()},
   copy(b){api("copy",{text:b.dataset.code});toast("Código copiado. Crea un mazo en Hearthstone y lo detecta solo")},
   rename(b){const d=ask(`<h2>Nombre del mazo</h2><input type="text" maxlength="60" aria-label="Nombre del mazo"><div class="pair"><button class="btn" data-x>Cancelar</button><button class="btn main" data-y>Guardar</button></div>`);const i=d.querySelector("input");i.value=b.dataset.name;i.focus();d.querySelector("[data-x]").onclick=()=>d.close();d.querySelector("[data-y]").onclick=()=>{d.close();api("renameDeck",{id:b.dataset.id,name:i.value});draw()}},
-  delete(b){confirmBox(`¿Eliminar ${b.dataset.name}?`,"Sus partidas se quedan en Datos.","Eliminar",()=>{api("deleteDeck",{id:b.dataset.id});tab("decks");toast("Mazo eliminado")})},
+  delete(b){confirmBox(`¿Eliminar ${b.dataset.name}?`,"Sus partidas se quedan en el Panel.","Eliminar",()=>{api("deleteDeck",{id:b.dataset.id});tab("decks");toast("Mazo eliminado")})},
   delMatch(b){confirmBox("¿Eliminar esta partida?","Dejará de contar en tus datos.","Eliminar",()=>{api("deleteMatch",{id:b.dataset.id});goBack();toast("Partida eliminada")})},
   flip(b){api("setMatchResult",{id:b.dataset.id,result:b.dataset.r});draw();toast("Resultado corregido")},
-  cls(b){cur().cls=b.dataset.id;draw()},days(b){cur().days=+b.dataset.id;draw()},result(b){cur().result=b.dataset.id;cur().max=40;draw()},
+  cls(b){cur().cls=b.dataset.id;draw()},days(b){const c=cur();c.days=+b.dataset.id;c.from=c.to=0;draw()},result(b){cur().result=b.dataset.id;cur().max=40;draw()},
   view(b){const c=cur();c.v=b.dataset.id;c.cls="";draw(true)},sort(b){cur().sort=b.dataset.id;draw()},archetype(b){go("archetype",{id:+b.dataset.id})},
   refresh(){busy=true;api("refreshMeta");draw()},
   loadArena(b){busy=true;api("loadArena",{force:!!b.dataset.force});draw()},

@@ -96,6 +96,21 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Copias el mazo en Hearthstone, abres la app y se guarda solo. Android solo deja mirar el portapapeles con la app delante. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus || web == null || !app.hub.settings.autoDecks) return
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        val info = clipboard.primaryClipDescription ?: return
+        val memory = getSharedPreferences("portapapeles", MODE_PRIVATE)
+        if (!info.hasMimeType("text/*") || info.timestamp == memory.getLong("visto", 0L)) return
+        memory.edit().putLong("visto", info.timestamp).apply()
+        val text = clipboardText()
+        if ("AAE" !in text) return
+        val saved = app.hub.importDecks(text)
+        if (saved.isNotEmpty()) toast(if (saved.size == 1) "Mazo guardado: ${saved[0].name}" else "Guardados ${saved.size} mazos")
+    }
+
     override fun onPause() {
         app.unlisten(listener)
         web?.onPause()

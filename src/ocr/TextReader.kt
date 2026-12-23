@@ -55,8 +55,8 @@ class TextReader(detectionModel: ByteArray, recognitionModel: ByteArray, private
     }
 
     /** Líneas en coordenadas de 0 a 1; [skip] descarta cajas (en píxeles) antes de leerlas. */
-    fun read(image: ArgbImage, skip: (TextBox) -> Boolean = { false }): List<OcrLine> {
-        val boxes = detect(image).filterNot(skip)
+    fun read(image: ArgbImage, maxSide: Int = DETECTION_MAX_SIDE, skip: (TextBox) -> Boolean = { false }): List<OcrLine> {
+        val boxes = detect(image, maxSide).filterNot(skip)
         val texts = recognize(image, boxes)
         val w = image.width.toFloat()
         val h = image.height.toFloat()
@@ -74,8 +74,28 @@ class TextReader(detectionModel: ByteArray, recognitionModel: ByteArray, private
         return lines
     }
 
-    fun detect(image: ArgbImage): List<TextBox> {
-        val scale = min(1f, DETECTION_MAX_SIDE.toFloat() / max(image.width, image.height))
+    /**
+     * Solo el centro de la pantalla y a menos resolución: tarda una fracción y basta para letras grandes («¡Victoria!»).
+     * Las líneas salen en coordenadas de la pantalla entera.
+     */
+    fun readCenter(image: ArgbImage): List<OcrLine> {
+        val x0 = (image.width * CENTER_LEFT).toInt()
+        val y0 = (image.height * CENTER_TOP).toInt()
+        val w = image.width - 2 * x0
+        val h = (image.height * (CENTER_BOTTOM - CENTER_TOP)).toInt()
+        val crop = IntArray(w * h)
+        for (y in 0 until h) System.arraycopy(image.pixels, (y0 + y) * image.stride + x0, crop, y * w, w)
+        // Las letras del resultado miden más del 3 % del alto; lo demás ni se lee
+        return read(ArgbImage(crop, w, h), CENTER_MAX_SIDE) { it.height < image.height * 0.03f }.map {
+            OcrLine(
+                it.text, (x0 + it.left * w) / image.width, (y0 + it.top * h) / image.height,
+                (x0 + it.right * w) / image.width, (y0 + it.bottom * h) / image.height,
+            )
+        }
+    }
+
+    fun detect(image: ArgbImage, maxSide: Int = DETECTION_MAX_SIDE): List<TextBox> {
+        val scale = min(1f, maxSide.toFloat() / max(image.width, image.height))
         val w = max(32, (image.width * scale / 32).roundToInt() * 32)
         val h = max(32, (image.height * scale / 32).roundToInt() * 32)
         val map = NativeOcr.detect(handle, image.pixels, image.width, image.height, image.stride, w, h) ?: error(NativeOcr.lastError())
@@ -132,6 +152,10 @@ class TextReader(detectionModel: ByteArray, recognitionModel: ByteArray, private
 
     private companion object {
         const val DETECTION_MAX_SIDE = 1280
+        const val CENTER_MAX_SIDE = 640
+        const val CENTER_LEFT = 0.22f
+        const val CENTER_TOP = 0.2f
+        const val CENTER_BOTTOM = 0.92f
         const val HEIGHT = 48f
         const val MIN_WIDTH = 320f
         const val MAX_RATIO = 25f

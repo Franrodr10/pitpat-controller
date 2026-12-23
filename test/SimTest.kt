@@ -123,7 +123,8 @@ fun main(args: Array<String>) {
     check(s.opponentCards.map { db.name(it, GameLanguage.ES_ES) } == listOf(opp[0], opp[1], opp[3], opp[4], opp[3])) { "rival" }
     check(s.turn == 5) { "turno ${s.turn}" }
     now += 60_000
-    feed(T("¡Victoria!", .515f, .65f, .05f), times = 2)
+    feed(T("x", .7f, .96f, .02f)); check(hub.watchingEnd)
+    feed(T("¡Victoria!", .515f, .65f, .05f), times = 1)
     val m = hub.matches.single()
     println("GUARDADA: ${m.result} ${m.deckName} vs ${m.opponentClass} turnos=${m.turns} ofrecidas=${m.mulliganOffered.size} quedadas=${m.mulliganKept.map { db.name(it, GameLanguage.ES_ES) }}")
     check(m.result == MatchResult.WIN && m.mulliganOffered.size == 3 && m.mulliganKept.size == 3)

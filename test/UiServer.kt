@@ -16,7 +16,12 @@ fun main(args: Array<String>) {
         val m = hub.metaDecks().filter { d -> (d.archetypeId ?: 0) > 0 && d.sideboards.isEmpty() && d.cards.values.sum() == 30 && hub.metaDecks().filter { it.archetypeId == d.archetypeId }.maxByOrNull { it.games } === d }.first()
         val c = m.cards.toMutableMap(); repeat(2) { i -> val k = c.entries.first { it.value == 2 }.key; c.remove(k); c[db.cards.filter { it.isNeutral && it.rarity == Rarity.RARE && it.dbfId !in m.cards }[i].dbfId] = 2 }
         if (hub.decks.none { it.name == "Mi mazo de siempre" }) hub.importDecks("### Mi mazo de siempre\n" + DeckCode.encode(DeckDefinition(listOf(m.heroClass.defaultHeroDbfId!!), GameFormat.STANDARD, c))) 
-        hub.refreshAll(false) }
+        hub.refreshAll(false)
+        // Un mazo a medias y partidas con otro héroe, sin resultado y deducidas
+        val r = java.util.Random(8); val extra = JSONArray(); val hunter = db.cards.filter { it.classes == setOf(HsClass.HUNTER) && it.set == "CORE" }.distinctBy { it.names[0] }.take(9)
+        val part = Deck(id = "medias", name = "Caza mayor", heroClass = HsClass.HUNTER, cards = hunter.associate { it.dbfId to 2 }, updatedAt = now, partial = true, source = "visto")
+        repeat(17) { i -> extra.put(MatchRecord(id = "x$i", timestamp = now - i * 9_000_000L, deckId = "medias", deckName = "Caza mayor", playerClass = HsClass.HUNTER, opponentClass = HsClass.playable[r.nextInt(11)], result = if (i == 2) MatchResult.UNKNOWN else if (r.nextInt(10) < 6) MatchResult.WIN else MatchResult.LOSS, guessed = i == 4, wentFirst = i % 2 == 0, turns = 8, durationSeconds = 500).toJson()) }
+        hub.restore(JSONObject().put("app", "taberna-tracker").put("decks", JSONArray().put(part.toJson())).put("matches", extra).toString()) }
     val api = UiApi(hub) { now }
     var accessibility = args[1] == "1"
     hub.capture.lines = listOf("Tu turno", "LISTO", "Seguir los pasos"); hub.capture.frames = if (accessibility) 412 else 0; hub.capture.readMillis = 380

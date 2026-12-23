@@ -65,6 +65,24 @@ object UiKeywords {
     fun isChoice(normalized: String): Boolean =
         tight(normalized).let { text -> choice.any { tight(it) == text } || choicePrefixes.any { text.startsWith(tight(it)) } }
 
+    private val menus = setOf(
+        "mi coleccion", "mis mazos", "elige tu mazo", "jugar en estandar", "jugar en salvaje", "jugar en aficionado", "campos de batalla", "abrir sobres", "buscando oponente",
+        "my collection", "my decks", "choose your deck", "play standard", "play wild", "battlegrounds", "open packs", "finding opponent",
+    ).map(::tight).toSet()
+    private val playButtons = setOf("jugar", "play")
+
+    /** Textos que solo salen en los menús: si están, la partida ha terminado. */
+    fun isMenu(normalized: String): Boolean = tight(normalized) in menus
+
+    /** El botón grande: «Jugar», «Jugar en estándar» o su primera línea. */
+    fun isPlayButton(text: String): Boolean = tight(normalizeForSearch(text)).let { t -> t in playButtons || t == "jugaren" || t.startsWith("jugaren") && t.length <= 18 || t == "playstandard" || t == "playwild" }
+
+    /** La racha solo se anuncia al ganar. */
+    fun isWinStreak(normalized: String): Boolean = tight(normalized).let { "rachadevictorias" in it || "winstreak" in it }
+
+    /** El texto entero, sin dudas. */
+    fun isExactResult(normalized: String): Boolean = tight(normalized).let { t -> (victory + defeat).any { tight(it) == t || tight(it) == t.removePrefix("i") } }
+
     /** Botón de turno: true = turno propio, false = del rival, null = ilegible. */
     fun turnButton(normalized: String): Boolean? {
         val compact = normalized.replace(" ", "")

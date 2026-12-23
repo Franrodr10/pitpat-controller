@@ -16,6 +16,10 @@ data class Deck(
     val updatedAt: Long = 0,
     /** Acompañantes que ha añadido la app: no van en el código que se copia. */
     val added: Set<Int> = emptySet(),
+    /** Lista a medias: solo lleva las cartas que se han visto jugar. */
+    val partial: Boolean = false,
+    /** De dónde sale la lista: vacío si la pegaste tú, «juego» si se leyó en la colección, «hsreplay» o «visto». */
+    val source: String = "",
 ) {
     val cardCount: Int get() = cards.values.sum()
 
@@ -34,6 +38,7 @@ data class Deck(
 
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("class", heroClass.name).put("code", code()).put("updated", updatedAt)
+        .also { o -> if (partial) o.put("partial", true) }.also { o -> if (source.isNotEmpty()) o.put("source", source) }
 
     companion object {
         fun fromDefinition(definition: DeckDefinition, name: String?, db: CardDatabase, now: Long): Deck {
@@ -60,6 +65,8 @@ data class Deck(
                 sideboards = definition.sideboards,
                 heroDbfId = definition.heroes.firstOrNull(),
                 updatedAt = o.optLong("updated"),
+                partial = o.optBoolean("partial"),
+                source = o.optString("source"),
             )
         }
 

@@ -55,12 +55,13 @@ fun main() {
     shot(Tab.DECK); shot(Tab.OPPONENT); shot(Tab.MENU); shot(Tab.DECK, w = 110f, scale = .9f); shot(Tab.DECK, bubble = true)
     // Descubrir, Arena, cruces y secretos: mismos textos que saca la app, con números de prueba
     fun with(o: OverlayModel, picks: List<PickRow> = o.picks, title: String = o.picksTitle, note: String = o.picksNote, crowd: List<String> = o.crowdMatchups, secrets: List<SecretRow> = o.secrets, clock: TurnClock? = o.clock, fatigue: String? = null, inGame: Boolean = o.inGame) =
-        OverlayModel(inGame, o.status, o.deckName, o.deckKnown, o.turn, o.left, o.total, o.wentFirst, o.opponentClass, o.deck, o.extra, o.opponent, o.predictionName, o.predictionDetail, o.predicted, o.matchup, o.mulligan, o.mulliganSource, o.session, o.warning, clock, picks, title, note, crowd, secrets, fatigue)
+        OverlayModel(inGame, o.status, o.deckName, o.deckKnown, o.turn, o.left, o.total, o.wentFirst, o.opponentClass, o.deck, o.extra, o.opponent, o.predictionName, o.predictionDetail, o.predicted, o.matchup, o.mulligan, o.mulliganSource, o.session, o.last, o.warning, clock, picks, title, note, crowd, secrets, fatigue)
     val pk = listOf(PickRow("Haz ocular", 3, .44, "la eligen el 34 %", false), PickRow("Visión espectral", 2, .47, "la eligen el 43 %", false), PickRow("Manifestaciones cósmicas", 4, .50, "la eligen el 32 %", true))
     shot(Tab.DECK, model = with(live.overlay(), pk, "Qué elegir", "HSReplay, al jugar Estudios Illidari", clock = TurnClock(57, true, 201, 245)))
     shot(Tab.OPPONENT, scroll = 330f, model = with(live.overlay(), crowd = listOf("57 % contra Sacerdote", "54 % contra Control Priest"), secrets = listOf(SecretRow("Bloque de hielo", 3, .39), SecretRow("Contrahechizo", 3, .12), SecretRow("Llamas del Infinito", 2, .004))))
     shot(Tab.OPPONENT, model = with(live.overlay(), crowd = listOf("57 % contra Sacerdote", "54 % contra Control Priest")))
     shot(Tab.DECK, w = 116f, model = with(live.overlay(), pk.map { PickRow(it.name, it.cost, it.rate, "robada 43 % · jugada 52 %", it.best) }, "Qué elegir en la Arena", "HSReplay, victorias de los mazos que la llevan", inGame = false, clock = null))
+    feed(l("¡Victoria!", .5f, .6f, .07f)); shot(Tab.DECK); shot(Tab.MENU); shot(Tab.DECK, w = 116f)
     val total = shots.sumOf { it.width + 30 } + 30
     val out = BufferedImage(total, shots[0].height + 60, BufferedImage.TYPE_INT_RGB); val g = out.createGraphics()
     g.paint = GradientPaint(0f, 0f, Color(92, 66, 40), total.toFloat(), 900f, Color(150, 112, 70)); g.fillRect(0, 0, total, out.height)

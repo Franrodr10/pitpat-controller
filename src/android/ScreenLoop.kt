@@ -72,9 +72,10 @@ class ScreenLoop(
 
     private fun interval(): Long {
         val base = when (hub.phase) {
-            VisionGameTracker.Phase.PLAYING -> 500L
+            // Al acabar solo hay un par de segundos para leer el resultado
+            VisionGameTracker.Phase.PLAYING -> if (hub.watchingEnd) 150L else 500L
             VisionGameTracker.Phase.MULLIGAN -> 600L
-            else -> 1_500L
+            else -> if (hub.readingDeck) 400L else 1_200L
         }
         var factor = 1.0
         if (power.isPowerSaveMode) factor *= 1.5
@@ -124,6 +125,14 @@ class ScreenLoop(
         val reuse = known != null && before != null && now - lastReadAt < maxReuse() && isSimilar(print, before)
         if (stopped.get()) return
         worker.execute {
+            if (!reuse && hub.watchingEnd && readEnd(shot, aspect)) {
+                handler.post {
+                    lastLines = null
+                    lastPrint = null
+                    scheduleNext()
+                }
+                return@execute
+            }
             val lines = if (reuse) known else read(shot, covered)
             if (lines != null) {
                 try {
@@ -145,15 +154,30 @@ class ScreenLoop(
         }
     }
 
-    private fun read(shot: Capture, covered: Rect?): List<OcrLine>? {
-        val engine = reader() ?: return null
-        val started = SystemClock.elapsedRealtime()
+    private fun image(shot: Capture): ArgbImage {
         val width = shot.width
         val height = shot.height
         if (pixels.size < width * height) pixels = IntArray(width * height)
+        shot.bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+        return ArgbImage(pixels, width, height)
+    }
+
+    /** Un vistazo rápido al centro por si la partida ha acabado. */
+    private fun readEnd(shot: Capture, aspect: Float): Boolean {
+        val engine = reader() ?: return false
         return try {
-            shot.bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
-            val lines = engine.read(ArgbImage(pixels, width, height)) { box ->
+            hub.onCenter(OcrFrame(System.currentTimeMillis(), engine.readCenter(image(shot)), aspect))
+        } catch (e: Exception) {
+            Log.w(TAG, "Vistazo fallido", e)
+            false
+        }
+    }
+
+    private fun read(shot: Capture, covered: Rect?): List<OcrLine>? {
+        val engine = reader() ?: return null
+        val started = SystemClock.elapsedRealtime()
+        return try {
+            val lines = engine.read(image(shot)) { box ->
                 covered != null && covered.intersects(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
             }
             hub.capture.readMillis = SystemClock.elapsedRealtime() - started
