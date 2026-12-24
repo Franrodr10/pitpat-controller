@@ -1,6 +1,14 @@
-# Taberna Tracker
+# HS Deck Tracker con mulligan y paneles
 
 > App independiente de PitPat Controller. Vive en esta rama solo para poder descargarla.
+
+**Descarga directa:** [HSDeckTracker-2.0.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/HSDeckTracker-2.0.apk) (Android 8 o posterior)
+
+Es [HS Deck Tracker for Android](https://github.com/stroexd/hs-deck-tracker-android), de stroexd, con la guía de mulligan de HSReplay y los paneles de Taberna Tracker añadidos. Se instala encima de Taberna Tracker y conserva sus mazos y partidas. Código y detalles en [`hs-deck-tracker`](hs-deck-tracker). Licencia GPL-3.0.
+
+---
+
+# Taberna Tracker 1.7 (versión anterior)
 
 **Descarga directa:** [TabernaTracker-1.7-compartir.apk](https://github.com/Franrodr10/pitpat-controller/raw/taberna-tracker/TabernaTracker-1.7-compartir.apk)
 

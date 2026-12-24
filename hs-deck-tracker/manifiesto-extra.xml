@@ -1,0 +1,11 @@
+        <activity android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale" android:enableOnBackInvokedCallback="false" android:exported="false" android:launchMode="singleTop" android:name="com.tabernatracker.app.PanelActivity" android:theme="@android:style/Theme.Material.NoActionBar" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale" android:excludeFromRecents="true" android:exported="false" android:name="com.tabernatracker.app.AskActivity" android:screenOrientation="behind" android:taskAffinity="com.tabernatracker.app.pregunta" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <service android:exported="false" android:foregroundServiceType="specialUse" android:name="com.tabernatracker.app.WatchService">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Waits for Hearthstone to open, at the user's request, to offer deck tracking"/>
+        </service>
+        <receiver android:exported="true" android:name="com.tabernatracker.app.BootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
