@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.gastos.motor.ExtractoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-01T13:55:34.723Z" hostname="runnervmtxfie" time="0.196">
+  <properties/>
+  <testcase name="lo que no es un listado se explica" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.018"/>
+  <testcase name="un listado largo se lee entero" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.105"/>
+  <testcase name="lee igual todos los formatos del banco" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.057"/>
+  <testcase name="una tabla web con nombre de Excel tambien vale" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.006"/>
+  <testcase name="avisa si falta una linea en medio o si hay filas que no entiende" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.002"/>
+  <testcase name="admite cargo y abono por separado, comillas y fechas cortas" classname="io.github.franrodr10.gastos.motor.ExtractoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

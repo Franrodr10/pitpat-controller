@@ -1,0 +1,12 @@
+Ajustes restringidos tras instalar por cable: No operations.
+Default mode: default
+--- Antes del permiso de textos completos:
+Row: 0 id=1, app=SABADELL, momento=1798812030048, titulo=Compra con tarjeta, texto=Compra de 12,50 EUR con tarjeta 1234 en TIENDA UNO, tapado=0
+Row: 1 id=2, app=SABADELL, momento=1798812038972, titulo=Compra, texto=Has pagado 3,40 EUR en BAR DOS, tapado=0
+--- Con el permiso:
+Row: 0 id=1, app=SABADELL, momento=1798812030048, titulo=Compra con tarjeta, texto=Compra de 12,50 EUR con tarjeta 1234 en TIENDA UNO, tapado=0
+Row: 1 id=2, app=SABADELL, momento=1798812038972, titulo=Compra, texto=Has pagado 3,40 EUR en BAR DOS, tapado=0
+Row: 2 id=3, app=SABADELL, momento=1798812044825, titulo=Compra con tarjeta, texto=Compra de 12,50 EUR con tarjeta 1234 en TIENDA UNO bis, tapado=0
+Row: 3 id=4, app=WALLET, momento=1798812051570, titulo=TIENDA TRES, texto=9,99 € con Visa ••1234, tapado=0
+--- Tras reiniciar:
+Row: 4 id=5, app=SABADELL, momento=1798812114475, titulo=Compra con tarjeta, texto=Compra de 7,00 EUR con tarjeta 1234 en TRAS REINICIAR, tapado=0

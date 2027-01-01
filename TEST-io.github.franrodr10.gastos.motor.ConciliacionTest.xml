@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.gastos.motor.ConciliacionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2027-01-01T13:55:30.047Z" hostname="runnervmtxfie" time="4.669">
+  <properties/>
+  <testcase name="el listado no toca lo que no cubre" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.007"/>
+  <testcase name="el banco y wallet cuentan el mismo pago una vez" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.0"/>
+  <testcase name="una compra en otra moneda se reconoce por el nombre" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.001"/>
+  <testcase name="un aviso repetido al momento no cuenta dos veces, otro cafe si" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.001"/>
+  <testcase name="con dos candidatos gana el que coincide en nombre" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.002"/>
+  <testcase name="un mes al azar acaba igual que el banco" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="4.654"/>
+  <testcase name="importar dos veces o con dias solapados no duplica nada" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.001"/>
+  <testcase name="el listado confirma los avisos, anade lo que falta y no duplica" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.002"/>
+  <testcase name="el aviso que llega tarde se junta con el listado ya importado" classname="io.github.franrodr10.gastos.motor.ConciliacionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

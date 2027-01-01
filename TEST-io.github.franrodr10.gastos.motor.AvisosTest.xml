@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.gastos.motor.AvisosTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-01T13:55:29.819Z" hostname="runnervmtxfie" time="0.219">
+  <properties/>
+  <testcase name="lo que no mueve dinero no se cuenta" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.132"/>
+  <testcase name="compras, recibos, bizum y abonos del banco" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.02"/>
+  <testcase name="importes escritos de muchas formas" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.002"/>
+  <testcase name="el informe no lleva importes, nombres ni cuentas" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.051"/>
+  <testcase name="el nombre del listado se lee de un vistazo" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.001"/>
+  <testcase name="google wallet" classname="io.github.franrodr10.gastos.motor.AvisosTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

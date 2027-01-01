@@ -1,0 +1,461 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :gastos
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/build.gradle.kts:45:38: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Task :motor-gastos:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :motor-gastos:processResources NO-SOURCE
+> Task :motor-gastos:processTestResources
+> Task :gastos:preBuild UP-TO-DATE
+> Task :gastos:preDebugBuild UP-TO-DATE
+> Task :gastos:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :comun:preBuild UP-TO-DATE
+> Task :comun:preDebugBuild UP-TO-DATE
+> Task :comun:generateDebugResources
+> Task :comun:packageDebugResources
+> Task :comun:processDebugNavigationResources
+> Task :comun:javaPreCompileDebug
+> Task :gastos:generateDebugBuildConfig
+> Task :gastos:generateDebugResources
+> Task :comun:parseDebugLocalResources
+> Task :gastos:packageDebugResources
+> Task :comun:generateDebugRFile
+> Task :gastos:processDebugNavigationResources
+> Task :gastos:parseDebugLocalResources
+> Task :gastos:javaPreCompileDebug
+> Task :comun:generateDebugAssets UP-TO-DATE
+> Task :gastos:generateDebugRFile
+> Task :comun:mergeDebugAssets
+> Task :gastos:generateDebugAssets UP-TO-DATE
+> Task :gastos:mergeDebugAssets
+> Task :gastos:compressDebugAssets
+> Task :comun:compileDebugKotlin
+
+> Task :motor-gastos:compileKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/motor-gastos/src/main/kotlin/io/github/franrodr10/gastos/motor/Extracto.kt:63:104 Elvis operator (?:) always returns the left operand of non-nullable type 'Long'.
+
+> Task :gastos:generateDebugGlobalSynthetics
+> Task :motor-gastos:compileJava NO-SOURCE
+> Task :motor-gastos:classes UP-TO-DATE
+> Task :motor-gastos:jar
+> Task :comun:compileDebugJavaWithJavac NO-SOURCE
+> Task :comun:bundleLibCompileToJarDebug
+> Task :motor-gastos:compileTestKotlin
+> Task :motor-gastos:compileTestJava NO-SOURCE
+> Task :motor-gastos:testClasses
+> Task :motor-gastos:test
+> Task :comun:processDebugJavaRes
+> Task :gastos:desugarDebugFileDependencies
+> Task :comun:bundleLibRuntimeToDirDebug
+> Task :comun:mapDebugSourceSetPaths
+> Task :gastos:checkDebugDuplicateClasses
+> Task :comun:compileDebugLibraryResources
+> Task :gastos:kspDebugKotlin
+> Task :gastos:mergeExtDexDebug
+> Task :comun:writeDebugAarMetadata
+> Task :gastos:mergeLibDexDebug
+> Task :gastos:mapDebugSourceSetPaths
+> Task :gastos:checkDebugAarMetadata
+> Task :gastos:compileDebugNavigationResources
+> Task :gastos:createDebugCompatibleScreenManifests
+> Task :comun:extractDeepLinksDebug
+> Task :comun:processDebugManifest
+> Task :gastos:extractDeepLinksDebug
+> Task :gastos:mergeDebugResources
+> Task :gastos:processDebugMainManifest
+> Task :gastos:processDebugManifest
+> Task :comun:mergeDebugJniLibFolders
+> Task :comun:mergeDebugNativeLibs NO-SOURCE
+> Task :gastos:processDebugManifestForPackage
+> Task :comun:copyDebugJniLibsProjectOnly
+> Task :gastos:mergeDebugJniLibFolders
+> Task :gastos:mergeDebugNativeLibs
+
+> Task :gastos:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :gastos:processDebugResources
+> Task :gastos:validateSigningDebug
+> Task :gastos:writeDebugAppMetadata
+> Task :gastos:writeDebugSigningConfigVersions
+> Task :gastos:preDebugAndroidTestBuild SKIPPED
+> Task :gastos:mergeDebugAndroidTestManifest
+> Task :gastos:processDebugAndroidTestManifest
+> Task :gastos:generateDebugAndroidTestBuildConfig
+> Task :gastos:generateDebugAndroidTestResources FROM-CACHE
+> Task :gastos:packageDebugAndroidTestResources
+> Task :gastos:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :gastos:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :gastos:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :gastos:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :gastos:generateDebugAndroidTestRFile
+> Task :gastos:mergeDebugAndroidTestAssets
+> Task :gastos:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :gastos:compressDebugAndroidTestAssets
+> Task :gastos:checkDebugAndroidTestDuplicateClasses
+> Task :gastos:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :gastos:mergeLibDexDebugAndroidTest
+> Task :gastos:checkDebugAndroidTestAarMetadata
+> Task :gastos:mapDebugAndroidTestSourceSetPaths
+> Task :gastos:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :gastos:mergeDebugAndroidTestJniLibFolders
+> Task :gastos:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :gastos:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :gastos:validateSigningDebugAndroidTest
+> Task :gastos:writeDebugAndroidTestSigningConfigVersions
+> Task :comun:preReleaseBuild UP-TO-DATE
+> Task :comun:mergeReleaseJniLibFolders
+> Task :comun:mergeReleaseNativeLibs NO-SOURCE
+> Task :comun:copyReleaseJniLibsProjectOnly
+> Task :gastos:preReleaseBuild UP-TO-DATE
+> Task :gastos:mergeReleaseJniLibFolders
+> Task :gastos:mergeReleaseNativeLibs
+> Task :gastos:mergeDebugAndroidTestResources
+
+> Task :gastos:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :gastos:extractReleaseNativeSymbolTables
+> Task :gastos:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :comun:generateReleaseResources FROM-CACHE
+> Task :comun:packageReleaseResources
+> Task :comun:processReleaseNavigationResources FROM-CACHE
+> Task :comun:parseReleaseLocalResources FROM-CACHE
+> Task :comun:generateReleaseRFile FROM-CACHE
+> Task :gastos:processDebugAndroidTestResources
+> Task :comun:javaPreCompileRelease FROM-CACHE
+> Task :gastos:checkReleaseDuplicateClasses
+> Task :gastos:generateReleaseBuildConfig
+> Task :gastos:generateReleaseResources FROM-CACHE
+> Task :gastos:packageReleaseResources
+> Task :gastos:processReleaseNavigationResources FROM-CACHE
+> Task :gastos:parseReleaseLocalResources FROM-CACHE
+> Task :gastos:generateReleaseRFile FROM-CACHE
+> Task :gastos:javaPreCompileRelease FROM-CACHE
+> Task :gastos:compileDebugKotlin
+> Task :comun:mapReleaseSourceSetPaths
+> Task :gastos:mergeExtDexDebugAndroidTest
+> Task :comun:compileReleaseKotlin
+> Task :gastos:compileDebugJavaWithJavac
+> Task :gastos:processDebugJavaRes
+> Task :gastos:mergeDebugJavaResource
+> Task :gastos:dexBuilderDebug
+> Task :comun:compileReleaseJavaWithJavac NO-SOURCE
+> Task :comun:bundleLibCompileToJarRelease
+> Task :gastos:bundleDebugClassesToCompileJar
+> Task :comun:bundleLibRuntimeToDirRelease
+> Task :gastos:mergeProjectDexDebug
+> Task :gastos:kspDebugAndroidTestKotlin
+> Task :gastos:packageDebug
+> Task :gastos:createDebugApkListingFileRedirect
+> Task :gastos:assembleDebug
+> Task :comun:compileReleaseLibraryResources
+> Task :comun:writeReleaseAarMetadata
+> Task :gastos:mapReleaseSourceSetPaths
+> Task :gastos:compileReleaseNavigationResources FROM-CACHE
+> Task :gastos:checkReleaseAarMetadata
+> Task :gastos:createReleaseCompatibleScreenManifests
+> Task :comun:extractDeepLinksRelease FROM-CACHE
+> Task :comun:processReleaseManifest FROM-CACHE
+> Task :gastos:extractDeepLinksRelease FROM-CACHE
+> Task :gastos:processReleaseMainManifest
+> Task :gastos:processReleaseManifest
+> Task :gastos:kspReleaseKotlin
+> Task :gastos:processReleaseManifestForPackage
+> Task :gastos:desugarReleaseFileDependencies
+> Task :gastos:mergeReleaseStartupProfile
+> Task :gastos:mergeReleaseResources
+
+> Task :gastos:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/src/androidTest/kotlin/io/github/franrodr10/gastos/GastosTest.kt:53:27 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :gastos:compileReleaseKotlin
+> Task :gastos:compileDebugAndroidTestJavaWithJavac
+> Task :gastos:processDebugAndroidTestJavaRes
+> Task :gastos:dexBuilderDebugAndroidTest
+> Task :gastos:mergeDebugAndroidTestJavaResource
+> Task :gastos:mergeProjectDexDebugAndroidTest
+> Task :gastos:compileReleaseJavaWithJavac
+> Task :comun:prepareReleaseArtProfile
+> Task :gastos:mergeReleaseArtProfile
+> Task :gastos:packageDebugAndroidTest
+> Task :gastos:createDebugAndroidTestApkListingFileRedirect
+> Task :gastos:assembleDebugAndroidTest
+> Task :gastos:processReleaseResources
+> Task :comun:bundleLibRuntimeToJarRelease
+> Task :gastos:dexBuilderRelease
+> Task :comun:generateReleaseAssets UP-TO-DATE
+> Task :comun:mergeReleaseAssets
+> Task :gastos:generateReleaseAssets UP-TO-DATE
+> Task :gastos:mergeReleaseAssets
+> Task :gastos:compressReleaseAssets
+> Task :gastos:extractReleaseVersionControlInfo
+> Task :gastos:mergeReleaseGlobalSynthetics
+> Task :comun:extractProguardFiles
+> Task :gastos:mergeExtDexRelease
+> Task :comun:generateReleaseLintVitalModel
+> Task :comun:prepareLintJarForPublish
+> Task :comun:processReleaseJavaRes
+> Task :comun:createFullJarRelease
+> Task :comun:generateReleaseLintModel
+> Task :gastos:extractProguardFiles
+
+> Task :gastos:generateReleaseLintVitalReportModel
+Warning: Lint will treat :motor-gastos as an external dependency and not analyze it.
+ * Recommended Action: Apply the 'com.android.lint' plugin to java library project :motor-gastos. to enable lint to analyze those sources.
+
+
+> Task :comun:checkReleaseAarMetadata
+> Task :comun:extractDeepLinksForAarRelease
+> Task :comun:extractReleaseAnnotations
+> Task :comun:mergeReleaseGeneratedProguardFiles
+> Task :comun:mergeReleaseConsumerProguardFiles
+> Task :comun:writeReleaseLintModelMetadata
+> Task :comun:mergeReleaseJavaResource
+> Task :gastos:processReleaseJavaRes
+> Task :comun:syncReleaseLibJars
+> Task :comun:bundleReleaseLocalLintAar
+> Task :gastos:optimizeReleaseResources
+> Task :gastos:collectReleaseDependencies
+> Task :gastos:sdkReleaseDependencyData
+> Task :gastos:writeReleaseAppMetadata
+> Task :gastos:writeReleaseSigningConfigVersions
+> Task :gastos:mergeReleaseJavaResource
+
+> Task :gastos:generateReleaseLintReportModel
+Warning: Lint will treat :motor-gastos as an external dependency and not analyze it.
+ * Recommended Action: Apply the 'com.android.lint' plugin to java library project :motor-gastos. to enable lint to analyze those sources.
+
+
+> Task :lector:preBuild UP-TO-DATE
+> Task :lector:preDebugBuild UP-TO-DATE
+> Task :lector:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :lector:generateDebugBuildConfig
+> Task :lector:generateDebugResources
+> Task :lector:packageDebugResources
+> Task :lector:processDebugNavigationResources
+> Task :lector:parseDebugLocalResources
+> Task :lector:generateDebugRFile
+
+> Task :lector:compileDebugKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/lector/src/main/kotlin/io/github/franrodr10/lector/MainActivity.kt:55:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/lector/src/main/kotlin/io/github/franrodr10/lector/Ventanilla.kt:46:59 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+
+> Task :lector:javaPreCompileDebug FROM-CACHE
+> Task :lector:compileDebugJavaWithJavac
+> Task :lector:generateDebugAssets UP-TO-DATE
+> Task :lector:mergeDebugAssets
+> Task :lector:compressDebugAssets FROM-CACHE
+> Task :lector:generateDebugGlobalSynthetics FROM-CACHE
+> Task :lector:processDebugJavaRes
+> Task :lector:mergeDebugJavaResource
+> Task :lector:checkDebugDuplicateClasses
+> Task :lector:desugarDebugFileDependencies FROM-CACHE
+> Task :gastos:mergeDexRelease
+> Task :gastos:compileReleaseArtProfile
+> Task :lector:mergeLibDexDebug
+> Task :lector:checkDebugAarMetadata
+> Task :lector:mapDebugSourceSetPaths
+> Task :lector:compileDebugNavigationResources FROM-CACHE
+> Task :lector:mergeDebugResources
+> Task :lector:createDebugCompatibleScreenManifests
+> Task :lector:extractDeepLinksDebug
+> Task :lector:processDebugMainManifest
+> Task :lector:processDebugManifest
+> Task :lector:processDebugManifestForPackage
+> Task :lector:processDebugResources
+> Task :lector:dexBuilderDebug
+> Task :lector:mergeProjectDexDebug
+> Task :lector:mergeDebugJniLibFolders
+> Task :lector:mergeDebugNativeLibs
+
+> Task :lector:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :lector:validateSigningDebug
+> Task :lector:writeDebugAppMetadata
+> Task :lector:writeDebugSigningConfigVersions
+> Task :lector:preReleaseBuild UP-TO-DATE
+> Task :lector:mergeReleaseJniLibFolders
+> Task :lector:mergeReleaseNativeLibs
+
+> Task :lector:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :lector:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :lector:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :lector:checkReleaseDuplicateClasses
+> Task :lector:generateReleaseBuildConfig
+> Task :lector:generateReleaseResources FROM-CACHE
+> Task :lector:packageReleaseResources
+> Task :lector:processReleaseNavigationResources FROM-CACHE
+> Task :lector:parseReleaseLocalResources FROM-CACHE
+> Task :lector:generateReleaseRFile FROM-CACHE
+> Task :comun:lintVitalAnalyzeRelease
+> Task :lector:mergeExtDexDebug
+
+> Task :lector:compileReleaseKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/lector/src/main/kotlin/io/github/franrodr10/lector/MainActivity.kt:55:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/lector/src/main/kotlin/io/github/franrodr10/lector/Ventanilla.kt:46:59 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+
+> Task :lector:packageDebug
+> Task :lector:createDebugApkListingFileRedirect
+> Task :lector:assembleDebug
+> Task :lector:javaPreCompileRelease FROM-CACHE
+> Task :lector:checkReleaseAarMetadata
+> Task :lector:mapReleaseSourceSetPaths
+> Task :lector:compileReleaseNavigationResources FROM-CACHE
+> Task :lector:compileReleaseJavaWithJavac
+> Task :lector:createReleaseCompatibleScreenManifests
+> Task :lector:extractDeepLinksRelease FROM-CACHE
+> Task :lector:processReleaseMainManifest
+> Task :lector:processReleaseManifest
+> Task :lector:processReleaseManifestForPackage
+> Task :lector:desugarReleaseFileDependencies FROM-CACHE
+> Task :lector:mergeReleaseStartupProfile
+> Task :lector:mergeReleaseResources
+> Task :lector:processReleaseResources
+> Task :lector:dexBuilderRelease
+> Task :lector:mergeReleaseArtProfile
+> Task :lector:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :lector:generateReleaseAssets UP-TO-DATE
+> Task :lector:mergeReleaseAssets
+> Task :lector:compressReleaseAssets FROM-CACHE
+> Task :lector:extractReleaseVersionControlInfo
+> Task :lector:extractProguardFiles
+> Task :lector:generateReleaseLintVitalReportModel
+> Task :comun:lintAnalyzeRelease
+> Task :lector:lintVitalAnalyzeRelease
+> Task :lector:lintVitalReportRelease SKIPPED
+> Task :lector:lintVitalRelease SKIPPED
+> Task :lector:processReleaseJavaRes
+> Task :lector:mergeReleaseJavaResource
+> Task :lector:optimizeReleaseResources
+> Task :lector:collectReleaseDependencies
+> Task :lector:sdkReleaseDependencyData
+> Task :lector:writeReleaseAppMetadata
+> Task :lector:writeReleaseSigningConfigVersions
+> Task :lector:generateReleaseLintReportModel
+> Task :lector:mergeExtDexRelease
+> Task :gastos:lintVitalAnalyzeRelease
+> Task :gastos:lintVitalReportRelease SKIPPED
+> Task :gastos:lintVitalRelease SKIPPED
+> Task :gastos:packageRelease
+> Task :gastos:createReleaseApkListingFileRedirect
+> Task :gastos:assembleRelease
+> Task :avisos-de-prueba:preBuild UP-TO-DATE
+> Task :avisos-de-prueba:preBancoDebugBuild UP-TO-DATE
+> Task :avisos-de-prueba:mergeBancoDebugNativeDebugMetadata NO-SOURCE
+> Task :avisos-de-prueba:generateBancoDebugResources
+> Task :avisos-de-prueba:packageBancoDebugResources
+> Task :avisos-de-prueba:processBancoDebugNavigationResources
+> Task :avisos-de-prueba:parseBancoDebugLocalResources FROM-CACHE
+> Task :avisos-de-prueba:generateBancoDebugRFile
+> Task :avisos-de-prueba:compileBancoDebugKotlin
+> Task :avisos-de-prueba:javaPreCompileBancoDebug FROM-CACHE
+> Task :avisos-de-prueba:compileBancoDebugJavaWithJavac NO-SOURCE
+> Task :avisos-de-prueba:generateBancoDebugAssets UP-TO-DATE
+> Task :avisos-de-prueba:mergeBancoDebugAssets
+> Task :avisos-de-prueba:compressBancoDebugAssets FROM-CACHE
+> Task :avisos-de-prueba:generateBancoDebugGlobalSynthetics FROM-CACHE
+> Task :avisos-de-prueba:processBancoDebugJavaRes
+> Task :avisos-de-prueba:mergeBancoDebugJavaResource
+> Task :avisos-de-prueba:checkBancoDebugDuplicateClasses
+> Task :avisos-de-prueba:desugarBancoDebugFileDependencies FROM-CACHE
+> Task :avisos-de-prueba:mergeExtDexBancoDebug
+> Task :avisos-de-prueba:mergeLibDexBancoDebug FROM-CACHE
+> Task :avisos-de-prueba:checkBancoDebugAarMetadata
+> Task :avisos-de-prueba:mapBancoDebugSourceSetPaths
+> Task :avisos-de-prueba:compileBancoDebugNavigationResources FROM-CACHE
+> Task :avisos-de-prueba:mergeBancoDebugResources
+> Task :avisos-de-prueba:createBancoDebugCompatibleScreenManifests
+> Task :avisos-de-prueba:extractDeepLinksBancoDebug
+> Task :avisos-de-prueba:processBancoDebugMainManifest
+> Task :avisos-de-prueba:processBancoDebugManifest
+> Task :avisos-de-prueba:processBancoDebugManifestForPackage
+> Task :avisos-de-prueba:processBancoDebugResources
+> Task :avisos-de-prueba:dexBuilderBancoDebug
+> Task :avisos-de-prueba:mergeProjectDexBancoDebug
+> Task :avisos-de-prueba:mergeBancoDebugJniLibFolders
+> Task :avisos-de-prueba:mergeBancoDebugNativeLibs NO-SOURCE
+> Task :avisos-de-prueba:stripBancoDebugDebugSymbols NO-SOURCE
+> Task :avisos-de-prueba:validateSigningBancoDebug
+> Task :avisos-de-prueba:writeBancoDebugAppMetadata
+> Task :avisos-de-prueba:writeBancoDebugSigningConfigVersions
+> Task :avisos-de-prueba:packageBancoDebug
+> Task :avisos-de-prueba:createBancoDebugApkListingFileRedirect
+> Task :avisos-de-prueba:assembleBancoDebug
+> Task :avisos-de-prueba:preWalletDebugBuild UP-TO-DATE
+> Task :avisos-de-prueba:mergeWalletDebugNativeDebugMetadata NO-SOURCE
+> Task :avisos-de-prueba:generateWalletDebugResources FROM-CACHE
+> Task :avisos-de-prueba:packageWalletDebugResources
+> Task :avisos-de-prueba:processWalletDebugNavigationResources
+> Task :avisos-de-prueba:parseWalletDebugLocalResources FROM-CACHE
+> Task :avisos-de-prueba:generateWalletDebugRFile FROM-CACHE
+> Task :avisos-de-prueba:compileWalletDebugKotlin
+> Task :avisos-de-prueba:javaPreCompileWalletDebug FROM-CACHE
+> Task :avisos-de-prueba:compileWalletDebugJavaWithJavac NO-SOURCE
+> Task :avisos-de-prueba:generateWalletDebugAssets UP-TO-DATE
+> Task :avisos-de-prueba:mergeWalletDebugAssets
+> Task :avisos-de-prueba:compressWalletDebugAssets FROM-CACHE
+> Task :avisos-de-prueba:generateWalletDebugGlobalSynthetics FROM-CACHE
+> Task :avisos-de-prueba:checkWalletDebugDuplicateClasses
+> Task :avisos-de-prueba:desugarWalletDebugFileDependencies FROM-CACHE
+> Task :avisos-de-prueba:mergeExtDexWalletDebug FROM-CACHE
+> Task :avisos-de-prueba:mergeLibDexWalletDebug FROM-CACHE
+> Task :avisos-de-prueba:checkWalletDebugAarMetadata
+> Task :avisos-de-prueba:mapWalletDebugSourceSetPaths
+> Task :avisos-de-prueba:compileWalletDebugNavigationResources FROM-CACHE
+> Task :avisos-de-prueba:mergeWalletDebugResources
+> Task :avisos-de-prueba:createWalletDebugCompatibleScreenManifests
+> Task :avisos-de-prueba:extractDeepLinksWalletDebug
+> Task :avisos-de-prueba:processWalletDebugMainManifest
+> Task :avisos-de-prueba:processWalletDebugManifest
+> Task :avisos-de-prueba:processWalletDebugManifestForPackage
+> Task :avisos-de-prueba:processWalletDebugResources
+> Task :avisos-de-prueba:dexBuilderWalletDebug
+> Task :avisos-de-prueba:mergeProjectDexWalletDebug FROM-CACHE
+> Task :avisos-de-prueba:processWalletDebugJavaRes
+> Task :avisos-de-prueba:mergeWalletDebugJavaResource
+> Task :avisos-de-prueba:mergeWalletDebugJniLibFolders
+> Task :avisos-de-prueba:mergeWalletDebugNativeLibs NO-SOURCE
+> Task :avisos-de-prueba:stripWalletDebugDebugSymbols NO-SOURCE
+> Task :avisos-de-prueba:validateSigningWalletDebug
+> Task :avisos-de-prueba:writeWalletDebugAppMetadata
+> Task :avisos-de-prueba:writeWalletDebugSigningConfigVersions
+> Task :avisos-de-prueba:packageWalletDebug
+> Task :avisos-de-prueba:createWalletDebugApkListingFileRedirect
+> Task :avisos-de-prueba:assembleWalletDebug
+> Task :avisos-de-prueba:assembleDebug
+> Task :lector:lintAnalyzeRelease
+> Task :lector:mergeDexRelease
+
+> Task :lector:lintReportRelease
+Wrote HTML report to file:///home/runner/work/pitpat-controller/pitpat-controller/lector/build/reports/lint-results-release.html
+Wrote SARIF report to file:///home/runner/work/pitpat-controller/pitpat-controller/lector/build/reports/lint-results-release.sarif
+
+> Task :lector:lintRelease
+> Task :lector:compileReleaseArtProfile
+> Task :lector:packageRelease
+> Task :lector:createReleaseApkListingFileRedirect
+> Task :lector:assembleRelease
+> Task :gastos:lintAnalyzeRelease
+
+> Task :gastos:lintReportRelease
+Wrote HTML report to file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/build/reports/lint-results-release.html
+Wrote SARIF report to file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/build/reports/lint-results-release.sarif
+
+> Task :gastos:lintRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798811679697.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/pitpat-controller/pitpat-controller/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 34s
+341 actionable tasks: 286 executed, 55 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html

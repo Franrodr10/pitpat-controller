@@ -1,0 +1,309 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "1b89acac850bcc780103202458ea7fc8",
+    "entities": [
+      {
+        "tableName": "movimiento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `centimos` INTEGER NOT NULL, `moneda` TEXT NOT NULL, `fecha` TEXT NOT NULL, `concepto` TEXT NOT NULL, `tipo` TEXT NOT NULL, `momento` INTEGER, `origenes` TEXT NOT NULL, `bancoFecha` TEXT, `bancoConcepto` TEXT, `bancoCentimos` INTEGER, `bancoValor` TEXT, `bancoSaldo` INTEGER, `bancoReferencias` TEXT NOT NULL, `bancoOrden` INTEGER NOT NULL, `sinBanco` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "centimos",
+            "columnName": "centimos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "moneda",
+            "columnName": "moneda",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "concepto",
+            "columnName": "concepto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "momento",
+            "columnName": "momento",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "origenes",
+            "columnName": "origenes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bancoFecha",
+            "columnName": "bancoFecha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bancoConcepto",
+            "columnName": "bancoConcepto",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bancoCentimos",
+            "columnName": "bancoCentimos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bancoValor",
+            "columnName": "bancoValor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bancoSaldo",
+            "columnName": "bancoSaldo",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bancoReferencias",
+            "columnName": "bancoReferencias",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bancoOrden",
+            "columnName": "bancoOrden",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinBanco",
+            "columnName": "sinBanco",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_movimiento_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ]
+      },
+      {
+        "tableName": "aviso",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `app` TEXT NOT NULL, `momento` INTEGER NOT NULL, `titulo` TEXT NOT NULL, `texto` TEXT NOT NULL, `tapado` INTEGER NOT NULL, `movimiento` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "app",
+            "columnName": "app",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "momento",
+            "columnName": "momento",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "texto",
+            "columnName": "texto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tapado",
+            "columnName": "tapado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "movimiento",
+            "columnName": "movimiento",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_aviso_app_momento_titulo_texto",
+            "unique": true,
+            "columnNames": [
+              "app",
+              "momento",
+              "titulo",
+              "texto"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_aviso_app_momento_titulo_texto` ON `${TABLE_NAME}` (`app`, `momento`, `titulo`, `texto`)"
+          },
+          {
+            "name": "index_aviso_movimiento",
+            "unique": false,
+            "columnNames": [
+              "movimiento"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_aviso_movimiento` ON `${TABLE_NAME}` (`movimiento`)"
+          }
+        ]
+      },
+      {
+        "tableName": "listado",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `momento` INTEGER NOT NULL, `formato` TEXT NOT NULL, `desde` TEXT NOT NULL, `hasta` TEXT NOT NULL, `lineas` INTEGER NOT NULL, `nuevas` INTEGER NOT NULL, `confirmadas` INTEGER NOT NULL, `repetidas` INTEGER NOT NULL, `ilegibles` INTEGER NOT NULL, `cuadra` INTEGER, `enlaza` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "momento",
+            "columnName": "momento",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "formato",
+            "columnName": "formato",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "desde",
+            "columnName": "desde",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasta",
+            "columnName": "hasta",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lineas",
+            "columnName": "lineas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nuevas",
+            "columnName": "nuevas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confirmadas",
+            "columnName": "confirmadas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repetidas",
+            "columnName": "repetidas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ilegibles",
+            "columnName": "ilegibles",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cuadra",
+            "columnName": "cuadra",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "enlaza",
+            "columnName": "enlaza",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "ajuste",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`clave` TEXT NOT NULL, `valor` TEXT NOT NULL, PRIMARY KEY(`clave`))",
+        "fields": [
+          {
+            "fieldPath": "clave",
+            "columnName": "clave",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valor",
+            "columnName": "valor",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "clave"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1b89acac850bcc780103202458ea7fc8')"
+    ]
+  }
+}

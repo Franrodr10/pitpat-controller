@@ -1,0 +1,32 @@
+Gastos x · y
+Sin importes, fechas, cuentas ni nombres.
+Lector: bien 1.0.0
+
+CUÁNTO CUBREN LOS AVISOS
+  Compra: 2 de 4
+  Recibo: 1 de 2
+  Nómina: 0 de 1
+  Total: 3 de 7
+
+AVISOS DE SABADELL
+  1× COMPRA CON TARJETA / HAS PAGADO 0 € EN x
+      [sale, Compra]
+  1× RECIBO / SE HA CARGADO UN RECIBO DE x DE x POR IMPORTE DE 0 €
+      [sale, Recibo]
+
+AVISOS DE GOOGLE WALLET
+  2× x / 0 € CON VISA ••0
+      [sale, Compra]
+
+CÓMO LOS ESCRIBE EL LISTADO
+  4× COMPRA TARJ. 0x0 x  [sale, con saldo]
+  1× RECIBO x  [sale, con saldo]
+  1× NOMINA x DE x  [entra, con saldo]
+  1× RECIBO x DE xx0  [sale, con saldo]
+  1× BIZUM ENVIADO A x CONCEPTO x  [sale, con saldo]
+  1× TRANSFERENCIA A FAVOR DE x  [sale, con saldo]
+
+LISTADOS
+  Texto: 3 líneas, 2 nuevas, 0 confirmadas, 1 repetidas, 0 sin leer, saldos cuadran
+  Excel antiguo: 7 líneas, 4 nuevas, 3 confirmadas, 0 repetidas, 0 sin leer, saldos cuadran
+  Excel: 7 líneas, 0 nuevas, 0 confirmadas, 7 repetidas, 0 sin leer, saldos cuadran
