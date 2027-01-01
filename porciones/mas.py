@@ -203,7 +203,7 @@ def fideos_arroz(H): hebras(H, pinta('fideo', [(0.86, 0.83, 0.76), (0.94, 0.92, 
 def cuscus(H):
     m = pinta('cuscus', [(0.72, 0.50, 0.20), (0.88, 0.68, 0.34), (0.94, 0.78, 0.46)], 260, 0.55, 0.3, (1, .8, .4), 0.001, 0.2, 0.0002); P = [bola(f'g{i}', m, 0.0011 * k, 0.0009 * k, 0.0009 * k, 2, 0.35, 2, i) for i, k in enumerate((1, 0.8, 1.25, 1.1))]; granos(H, P, 285, 4200, 3, 0.0013, material('d', (0.66, 0.46, 0.20), 0.8), inclina=1.0)
 def quinoa(H):
-    m = pinta('quinoa', [(0.74, 0.60, 0.38), (0.88, 0.77, 0.56)], 320, 0.42, 0.45, (1, .9, .6), 0.0015, 0.1, 0.0001); cola = material('cola', (0.95, 0.91, 0.80), 0.5, 0.2)
+    m = pinta('quinoa', [(0.70, 0.50, 0.24), (0.86, 0.68, 0.38)], 320, 0.42, 0.25, (1, .9, .6), 0.0015, 0.1, 0.0001); cola = material('cola', (0.95, 0.91, 0.80), 0.5, 0.2)
     o = bola('g', m, 0.00112, 0.00112, 0.00085, 3); an = tubo_curvo('a', cola, lambda u: (0.00118 * math.cos(5.3 * u), 0.00118 * math.sin(5.3 * u), 0.0003 * u), lambda u: 0.00022, 6, 20); an.location = (0, 0, -1); bpy.ops.object.select_all(action='DESELECT'); an.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); granos(H, [o], 290, 4200, 3, 0.0013, material('d', (0.68, 0.55, 0.34), 0.8), inclina=0.9)
 def bulgur(H):
     m = pinta('bulgur', [(0.46, 0.27, 0.10), (0.66, 0.44, 0.20), (0.78, 0.58, 0.32)], 240, 0.5, 0.25, (1, .7, .4), 0.001, 0.2, 0.0002); P = [bola(f'g{i}', m, 0.0019 * k, 0.0013, 0.0011, 2, 0.5, 1.6, i * 3) for i, k in enumerate((1, 0.75, 1.2, 0.9))]; granos(H, P, 300, 2700, 3, 0.0017, material('d', (0.48, 0.31, 0.14), 0.8), inclina=0.7)
@@ -212,7 +212,7 @@ def gnocchi(H):
     for v in o.data.vertices: c = v.co.copy(); q = (abs(c.x) ** 2.6 + abs(c.y) ** 3.2 + abs(c.z) ** 2.4) ** (1 / 2.7); c /= q; v.co = Vector((c.x * 0.0088, c.y * 0.0145, c.z * 0.0078)) * (1 + 0.045 * math.cos(c.y * 15) * (1 if c.z > -0.2 else 0.2)) * (1 + 0.04 * noise.noise(c * 2))
     o.location = (0, 0, -1); print('ñoqui', round(volumen(o) * 1.12, 1), 'g'); pila(H, [o], 40, 25, a=0.043, b=0.048, alto=0.065, paso=0.008)
 def boniato(H):
-    m = pinta('boniato', [(0.36, 0.11, 0.05), (0.52, 0.19, 0.085), (0.62, 0.27, 0.13)], 42, 0.6, 0.12, (1, .5, .3), 0.002, 0.45, 0.0008, 6, escr=220); o = esfera('boniato', m, 6)
+    m = pinta('boniato', [(0.20, 0.045, 0.022), (0.34, 0.090, 0.040), (0.46, 0.160, 0.070)], 42, 0.65, 0.04, (1, .5, .3), 0.002, 0.45, 0.0008, 6, escr=220); o = esfera('boniato', m, 6)
     for v in o.data.vertices: c = v.co.copy(); af = 1 - 0.42 * abs(c.y) ** 2.6; v.co = Vector((c.x * 0.0285 * af + 0.006 * (c.y ** 2 - 0.4), c.y * 0.078, c.z * 0.0265 * af)) * (1 + 0.09 * noise.noise(c * 1.5 + Vector((8, 1, 2))) + 0.02 * noise.noise(c * 7))
     pesar(o, 225, 1.05); a_la_mano(H, o, 0.000, 0.022, (0.03, 0, 0.5))
 def rebanada_molde(t, l=0.052):
@@ -332,20 +332,22 @@ def kiwi(H):
     ent = [en, copia(en)]; print('kiwi entero', round(volumen(en) * 1.03), 'g con piel'); P = []
     P.append(a_la_mano(H, o, -0.024, 0.006, (0.25, 0.25, 0))); P.append(a_la_mano(H, gemela(o), 0.026, 0.006, (0.3, -0.15, 1.2), sobre=P)); P.append(a_la_mano(H, ent[0], 0.000, 0.056, (0, 0, 1.3), sobre=P)); a_la_mesa(H, ent[1], 0.100, 0.122, (0, 0, 0.6)); a_la_mesa(H, copia(en), 0.102, -0.028, (0, 0, -0.5))
 def arandanos(H):
-    m = pinta('arandano', [(0.030, 0.045, 0.115), (0.085, 0.115, 0.23), (0.17, 0.21, 0.34)], 75, 0.62, 0.05, rel=0.1, dist=0.0002); f = lambda c: (c.x, c.y, c.z * 0.90 - (0.20 * math.exp(-((math.hypot(c.x, c.y) - 0.10) / 0.16) ** 2) - 0.16 * math.exp(-((math.hypot(c.x, c.y) - 0.34) / 0.07) ** 2)) * (1 if c.z > 0 else 0)); P = [bola(f'a{i}', m, 0.0070, 0.0070, 0.0070, 5, 0.04, 2, i * 2, f) for i in range(3)]; print('arándano', round(volumen(P[0]), 2), 'g'); pila(H, P, 150, 110, a=0.050, b=0.057, alto=0.066, paso=0.004)
+    m = pinta('arandano', [(0.016, 0.022, 0.060), (0.045, 0.058, 0.125), (0.105, 0.125, 0.215)], 75, 0.62, 0.05, rel=0.1, dist=0.0002); f = lambda c: (c.x, c.y, c.z * 0.90 - (0.20 * math.exp(-((math.hypot(c.x, c.y) - 0.10) / 0.16) ** 2) - 0.16 * math.exp(-((math.hypot(c.x, c.y) - 0.34) / 0.07) ** 2)) * (1 if c.z > 0 else 0)); P = [bola(f'a{i}', m, 0.0070, 0.0070, 0.0070, 5, 0.04, 2, i * 2, f) for i in range(3)]; print('arándano', round(volumen(P[0]), 2), 'g'); pila(H, P, 150, 110, a=0.050, b=0.057, alto=0.066, paso=0.004)
 def datiles(H):
-    m = pinta('datil', [(0.10, 0.028, 0.010), (0.24, 0.085, 0.025), (0.36, 0.15, 0.05)], 42, 0.30, 0.25, (1, .4, .15), 0.003, 0.55, 0.0016, 5, coat=0.25, escr=95, estira=(1.4, 0.35, 1.4)); o = bola('datil', m, 0.0125, 0.0225, 0.0118, 6, 0.10, 2, 3); pesar(o, 21, 1.15); P = []
+    m = pinta('datil', [(0.10, 0.028, 0.010), (0.24, 0.085, 0.025), (0.36, 0.15, 0.05)], 42, 0.40, 0.15, (1, .4, .15), 0.002, 0.55, 0.0012, 5, coat=0.08, escr=95, estira=(1.4, 0.35, 1.4)); o = bola('datil', m, 0.0125, 0.0225, 0.0118, 6, 0.10, 2, 3)
+    for v in o.data.vertices: c = v.co; t = math.atan2(c.z, c.x); w = noise.noise(Vector((math.cos(t) * 3.4, math.sin(t) * 3.4, c.y * 42))); v.co = Vector((c.x * (1 - 0.11 * math.exp(-(w / 0.10) ** 2)), c.y, c.z * (1 - 0.11 * math.exp(-(w / 0.10) ** 2))))
+    pesar(o, 21, 1.15); P = []
     for i, (x, y, g) in enumerate([(-0.024, 0.004, 0.25), (0.002, 0.008, 0.10), (0.027, 0.006, -0.15)]): P.append(a_la_mano(H, o if i == 0 else gemela(o), x, y, (0, i * 1.1, g), sobre=P))
 def mango(H):
     m = material('mango_p', rug=0.33, sss=0.2, radio=(1, .6, .2), escala=0.003, coat=0.15); n, l = nodos(m); a = ruido(n, l, 14, 4); r = rampa(n, l, a.outputs['Fac'], [(0.34, (0.58, 0.055, 0.025)), (0.48, (0.82, 0.24, 0.035)), (0.60, (0.90, 0.48, 0.05)), (0.74, (0.42, 0.46, 0.07))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color']); b = ruido(n, l, 420, 2); relieve(m, b.outputs['Fac'], 0.12, 0.0003)
     o = bola('mango', m, 0.039, 0.053, 0.034, 6, 0.05, 1.3, 2, lambda c: (c.x + 0.16 * c.y * c.y - 0.05, c.y, c.z)); pesar(o, 430, 1.03); rabo(o, 0, 0.004, 0.002).location = (0.004, 0.0528, 0); a_la_mano(H, o, 0.000, 0.022, (0, 0.1, 0.5))
 def pina(H):
-    ca = material('pina', rug=0.3, sss=0.35, radio=(1, .8, .3), escala=0.003, coat=0.15); n, l = nodos(ca); at = n.new('ShaderNodeAttribute'); at.attribute_name = 'fib'; r = rampa(n, l, at.outputs['Fac'], [(0.2, (0.86, 0.56, 0.08)), (0.8, (0.97, 0.79, 0.28))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    ca = material('pina', rug=0.3, sss=0.35, radio=(1, .8, .3), escala=0.003, coat=0.15); n, l = nodos(ca); at = n.new('ShaderNodeAttribute'); at.attribute_name = 'fib'; r = rampa(n, l, at.outputs['Fac'], [(0.1, (0.84, 0.47, 0.035)), (0.5, (0.92, 0.62, 0.09)), (0.95, (0.96, 0.74, 0.20))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
     def aro(sem):
         V, F, Q = [], [], []; k, n_ = 160, 16; r1, r2, h = 0.0125, 0.0455, 0.0145
         P = [(r1 + (r2 - r1) * j / n_, h / 2) for j in range(n_ + 1)] + [(r2 - (r2 - r1) * j / n_, -h / 2) for j in range(n_ + 1)]
         for (q, z) in P:
-            for i in range(k): t = 2 * PI * i / k; e = 1 + (0.030 * abs(math.cos(7 * t + sem)) if q > 0.03 else 0); f = 0.5 + 0.5 * math.sin(40 * t + 3 * noise.noise(Vector((math.cos(t) * 3, math.sin(t) * 3, q * 90 + sem)))); V.append((q * e * math.cos(t), q * e * math.sin(t), z + 0.0008 * f * (1 if z > 0 else -1))); Q.append(f)
+            for i in range(k): t = 2 * PI * i / k; e = 1 + (0.030 * abs(math.cos(7 * t + sem)) if q > 0.03 else 0); f = 0.5 + 0.32 * math.sin(26 * t + 5 * noise.noise(Vector((math.cos(t) * 3, math.sin(t) * 3, q * 90 + sem)))); V.append((q * e * math.cos(t), q * e * math.sin(t), z + 0.0003 * f * (1 if z > 0 else -1))); Q.append(f)
         m = len(P)
         for j in range(m):
             for i in range(k): F.append((j * k + i, j * k + (i + 1) % k, ((j + 1) % m) * k + (i + 1) % k, ((j + 1) % m) * k + i)[::-1])
@@ -378,7 +380,7 @@ def sandia(H):
             t = 1.7 * ((i + 0.5) / 16 - 0.5) + R.gauss(0, 0.03); q = 0.118 * (0.52 + 0.20 * (i % 2) + R.gauss(0, 0.03)); p = copia(pe); p.parent = o; p.matrix_local = Matrix.LocRotScale(Vector((q * math.sin(t), q * math.cos(t), s * 0.0149)), Euler((0, 0, -t)), None)
     a_la_mano(H, o, 0.010, -0.040, (0, 0, -0.10))
 def melon(H):
-    ca = material('melon', rug=0.4, sss=0.4, radio=(.9, 1, .5), escala=0.004, coat=0.1); por_atributo(ca, 'z', [(0.0, (0.90, 0.80, 0.50)), (0.55, (0.86, 0.84, 0.58)), (0.85, (0.66, 0.74, 0.36)), (1.0, (0.34, 0.46, 0.12))], 0.08, 70); co = pinta('piel_m', [(0.05, 0.11, 0.022), (0.15, 0.25, 0.06), (0.42, 0.42, 0.14)], 55, 0.5, 0.05, rel=0.5, dist=0.001, escr=170, estira=(1, .35, 1))
+    ca = material('melon', rug=0.4, sss=0.4, radio=(.9, 1, .5), escala=0.004, coat=0.1); por_atributo(ca, 'z', [(0.0, (0.92, 0.72, 0.34)), (0.50, (0.90, 0.80, 0.44)), (0.82, (0.68, 0.72, 0.26)), (1.0, (0.28, 0.42, 0.08))], 0.08, 70); co = pinta('piel_m', [(0.05, 0.11, 0.022), (0.15, 0.25, 0.06), (0.42, 0.42, 0.14)], 55, 0.5, 0.05, rel=0.5, dist=0.001, escr=170, estira=(1, .35, 1))
     V, F, Z = [], [], []; n, k = 50, 24; L, W, Hh = 0.085, 0.024, 0.040   # media luna con la piel abajo
     for j in range(n + 1):
         u = (j / n - 0.5) * 2; a = math.sqrt(max(0.0008, 1 - u * u))
@@ -419,7 +421,7 @@ def medallones(H, nombre, cara, canto, r, h, sitios, forma=lambda t: 1.0, onda=0
     for i, (x, y, g) in enumerate(sitios): P.append(a_la_mano(H, disco(f'{nombre}{i}', cara, r * R.uniform(0.95, 1.05), h, canto, 72, 0.0022, forma, onda, i), x, y, (R.gauss(0, 0.05), R.gauss(0, 0.05), g), 0.001, P))
     print(nombre, round(sum(volumen(p) for p in P) * 1.05), 'g'); return P
 def solomillo(H):
-    ca = pinta('sol', [(0.62, 0.30, 0.20), (0.78, 0.50, 0.36), (0.84, 0.62, 0.47)], 45, 0.42, 0.3, (1, .6, .5), 0.002, 0.5, 0.0009, escr=330); ct = tostada(material('cs', rug=0.5), (0.055, 0.020, 0.008), (0.23, 0.09, 0.03), (0.46, 0.22, 0.09), 0, 60); medallones(H, 'medallón', ca, ct, 0.0245, 0.0165, [(-0.024, -0.008, 0), (0.024, -0.006, 1), (-0.020, 0.040, 2), (0.022, 0.038, 3)], lambda t: 1 + 0.05 * math.cos(2 * t + 1) + 0.02 * math.cos(3 * t))
+    ca = pinta('sol', [(0.54, 0.24, 0.14), (0.70, 0.40, 0.25), (0.78, 0.52, 0.34)], 45, 0.42, 0.15, (1, .6, .5), 0.002, 0.5, 0.0009, escr=330); ct = tostada(material('cs', rug=0.5), (0.045, 0.014, 0.005), (0.17, 0.060, 0.018), (0.36, 0.15, 0.05), 0, 60); medallones(H, 'medallón', ca, ct, 0.0245, 0.0165, [(-0.024, -0.008, 0), (0.024, -0.006, 1), (-0.020, 0.040, 2), (0.022, 0.038, 3)], lambda t: 1 + 0.05 * math.cos(2 * t + 1) + 0.02 * math.cos(3 * t))
 def lomo(H):
     c = ((0.15, 0.055, 0.018), (0.58, 0.32, 0.13), (0.85, 0.64, 0.40)); gr = tostada(material('grasa', rug=0.4, sss=0.3), (0.50, 0.28, 0.10), (0.82, 0.62, 0.36), (0.92, 0.80, 0.58), 0, 50); P = []
     f = lambda t: 0.0375 * (1 + 0.16 * math.cos(2 * (t - 1.45)) + 0.07 * math.cos(3 * t - 1.1))
@@ -428,8 +430,8 @@ def lomo(H):
         for p in o.data.polygons: q = p.center; t = math.atan2(q.y, q.x); p.material_index = 1 if math.hypot(q.x, q.y) > f(t) * 0.90 and -0.6 < t < 1.9 else 0
         pesar(o, 60, 1.06); P.append(a_la_mano(H, o, x, y, (0, 0, g), 0.0012, P))
 def conejo(H):
-    c = ((0.14, 0.045, 0.012), (0.52, 0.25, 0.075), (0.80, 0.54, 0.26)); P = []
-    for i, (x, y, g, s, pe, al) in enumerate([(-0.022, 0.004, 0.35, 21, 46, 0.75), (0.022, 0.000, -0.30, 14, 38, 0.55), (0.002, 0.044, 1.2, 30, 31, 0.5)]):
+    c = ((0.085, 0.026, 0.008), (0.36, 0.145, 0.040), (0.64, 0.35, 0.13)); P = []
+    for i, (x, y, g, s, pe, al) in enumerate([(-0.024, 0.012, 0.25, 21, 50, 1.35), (0.020, 0.008, -0.35, 14, 40, 1.0), (0.002, 0.050, 1.35, 30, 25, 0.8)]):
         m = tostada(material(f'con{i}', rug=0.42, sss=0.12, radio=(1, .6, .3), escala=0.002), *c, 0, 48); o = filete(f'conejo{i}', m, lambda t: 0.021 * (1 + al * max(0, math.sin(t)) ** 2 + 0.25 * max(0, -math.sin(t)) ** 3 + 0.06 * math.cos(3 * t + s)), 0.024, 0.7, s); pesar(o, pe, 1.06); P.append(a_la_mano(H, o, x, y, (0, 0.1 * (i - 1), g), 0.0015, P))
 def pescado(H, nombre, cols, g, medidas, ondas, hundir, rot=0.32, punta=0.42, tueste=None, x=-0.005, y=0.012, rug=0.42, sss=0.4):
     """Lomo de pescado con sus lascas."""
@@ -443,25 +445,26 @@ def pescado(H, nombre, cols, g, medidas, ondas, hundir, rot=0.32, punta=0.42, tu
 def merluza(H): pescado(H, 'merluza', ((0.90, 0.87, 0.80), (0.86, 0.81, 0.72), (0.66, 0.58, 0.47)), 145, (0.058, 0.100, 0.026), 62, 0.0016, tueste=(0.78, 0.56, 0.28))
 def bacalao(H): pescado(H, 'bacalao', ((0.94, 0.92, 0.87), (0.88, 0.84, 0.76), (0.60, 0.53, 0.43)), 150, (0.060, 0.080, 0.034), 48, 0.0026, rot=0.15, punta=0.25)
 def lubina(H):
-    c = ((0.15, 0.15, 0.14), (0.40, 0.38, 0.33), (0.66, 0.62, 0.53)); m = tostada(material('piel_l', rug=0.24, sss=0.05, esp=0.7, coat=0.2), (0.16, 0.10, 0.05), (0.38, 0.36, 0.31), (0.70, 0.67, 0.59), 0, 42); n, l = nodos(m); t = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 330; l.new(t.outputs['Object'], v.inputs['Vector']); relieve(m, v.outputs['Distance'], 0.5, 0.0006); cn = pinta('carne_l', [(0.84, 0.79, 0.70), (0.93, 0.90, 0.84)], 70, 0.45, 0.3, rel=0.4); P = []
-    for i, (x, y, g) in enumerate([(-0.017, 0.024, 0.22), (0.020, 0.022, 0.05)]):
-        o = filete(f'lubina{i}', m, lambda t: 0.0185 * (1 + 2.3 * abs(math.sin(t)) ** 3.2 - 0.25 * max(0, math.sin(t)) ** 9), 0.0135, 0.18, 3 + i, 7); o.data.materials.append(cn)
-        for p in o.data.polygons: q = p.center; p.material_index = 1 if q.z < 0.0008 else 0
-        # cortes en la piel, como se hace a la plancha
+    m = material('piel_l', rug=0.38, sss=0.05, esp=0.5, coat=0.1); por_atributo(m, 'lado', [(0.05, (0.66, 0.54, 0.38)), (0.35, (0.46, 0.37, 0.24)), (0.62, (0.24, 0.19, 0.12)), (0.92, (0.070, 0.055, 0.035))], 0.55, 34); n, l = nodos(m); t = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 430; l.new(t.outputs['Object'], v.inputs['Vector']); relieve(m, v.outputs['Distance'], 0.7, 0.0007); cn = pinta('carne_l', [(0.84, 0.72, 0.55), (0.93, 0.85, 0.70)], 70, 0.45, 0.2, rel=0.4); P = []
+    for i, (x, y, g) in enumerate([(-0.022, 0.024, 0.20), (0.019, 0.020, 0.06)]):
+        # filete de pescado: ancho arriba y en punta hacia la cola
+        o = taco(f'lubina{i}', m, 2, 2, 2, sub=7, exp=5); o.data.materials.append(cn); La = []
         for v_ in o.data.vertices:
-            if v_.co.z > 0.001: d = abs(((v_.co.y + v_.co.x * 0.5) * 62 + 0.5) % 1 - 0.5); v_.co.z -= 0.0016 * math.exp(-(d / 0.05) ** 2) * (1 if abs(v_.co.y) < 0.040 else 0)
+            c = v_.co.copy(); u = 0.5 - 0.5 * c.y; an = 0.0205 * (1 - 0.62 * u ** 1.9) * (1 - 0.16 * max(0, 0.18 - u) / 0.18); x_, y_ = c.x * an + 0.004 * u * u * (1 if i else -1), c.y * 0.060; z = c.z * 0.0068 * (1 - 0.35 * u) + 0.0006 * noise.noise(Vector((x_ * 90, y_ * 90, i))); d = abs(((y_ + x_ * 0.45) * 66 + 0.5) % 1 - 0.5); co = math.exp(-(d / 0.07) ** 2) if c.z > 0.4 and abs(c.x) < 0.72 and abs(c.y) < 0.62 else 0; v_.co = Vector((x_, y_, z - 0.0024 * co)); La.append(0.5 + 0.45 * c.x * (1 if i else -1) - 0.5 * co)
+        dato(o, 'lado', La)
+        for p in o.data.polygons: q = p.center; p.material_index = 1 if q.z < 0.0015 else 0
         pesar(o, 72, 1.05); P.append(a_la_mano(H, o, x, y, (0, 0, g), 0.0015, P))
 def atun_fresco(H): carne(H, 'atun', ((0.10, 0.045, 0.028), (0.34, 0.17, 0.115), (0.52, 0.31, 0.22)), lambda t: 0.040 * (1 + 0.10 * math.cos(2 * (t - 1.5)) + 0.06 * math.cos(3 * t + 0.4)), 0.0225, 0.16, 11, 115, (0.46, 0.085, 0.070), (0.48, 0.28, 0.20), 14, 40)
 def trozos(nombre, m, n, tam, bulto=0.55): return [bola(f'{nombre}{i}', m, tam * R.uniform(.8, 1.2), tam * R.uniform(.6, 1.0), tam * R.uniform(.38, .6), 4, bulto, 1.7, i * 5) for i in range(n)]
 def atun_lata(H):
-    m = pinta('atun_l', [(0.50, 0.30, 0.20), (0.72, 0.50, 0.36), (0.82, 0.64, 0.49)], 90, 0.5, 0.25, (1, .6, .4), 0.002, 0.7, 0.0011, escr=260, estira=(1, .25, 1)); P = trozos('t', m, 6, 0.0125); print('trozo', round(volumen(P[0]) * 1.05, 1)); v = sum(volumen(p) for p in P) / 6 * 1.05; k = round(135 / v); print('trozos', k); pila(H, P, int(k * 1.35), k, a=0.044, b=0.050, alto=0.055, paso=0.008)
+    m = pinta('atun_l', [(0.42, 0.22, 0.13), (0.66, 0.41, 0.26), (0.78, 0.55, 0.38)], 70, 0.5, 0.15, (1, .6, .4), 0.002, 0.8, 0.0012, escr=200, estira=(.35, 2.2, 2.2)); P = [taco(f't{i}', m, 0.026 * k, 0.015 * (2 - k), 0.0075, sub=5, exp=4, bulto=0.55, f=75, sem=i * 3) for i, k in enumerate((1.15, 0.9, 1.0, 0.75, 1.25, 0.85))]; v = sum(volumen(p) for p in P) / 6 * 1.05; k = round(135 / v); print('lasca', round(v, 1), k); pila(H, P, int(k * 1.3), k, a=0.046, b=0.052, alto=0.055, paso=0.009, giro=lambda: (R.gauss(0, 0.5), R.gauss(0, 0.5), R.uniform(0, 6.28)))
 def sardinas(H):
-    m = material('sardina', rug=0.22, sss=0.05, esp=0.8, coat=0.3); nodos(m)[0]['Principled BSDF'].inputs['Metallic'].default_value = 0.35; por_atributo(m, 'lado', [(0.15, (0.62, 0.58, 0.50)), (0.50, (0.58, 0.56, 0.50)), (0.66, (0.20, 0.22, 0.24)), (0.9, (0.065, 0.085, 0.11))], 0.25, 60); P = []
+    m = material('sardina', rug=0.34, sss=0.05, esp=0.6, coat=0.25); por_atributo(m, 'lado', [(0.10, (0.68, 0.50, 0.33)), (0.36, (0.62, 0.55, 0.44)), (0.56, (0.50, 0.50, 0.46)), (0.68, (0.15, 0.17, 0.18)), (0.9, (0.045, 0.060, 0.075))], 0.45, 70); n, l = nodos(m); b = ruido(n, l, 260, 3); relieve(m, b.outputs['Fac'], 0.4, 0.0006); P = []
     for i in range(7):
         o = tubo_curvo('s', m, lambda u: (0.004 * math.sin(u * 3), (u - 0.5) * 0.083, 0), lambda u: 0.0092 * max(0.25, math.sin(PI * min(1, 0.16 + u * 0.80)) ** 0.7), 28, 30, aplana=0.72); dato(o, 'lado', [0.5 + 0.5 * v.co.x / 0.0092 for v in o.data.vertices]); fila = i // 4; P.append(a_la_mano(H, o, -0.031 + 0.0195 * (i % 4) + 0.010 * fila, 0.020 + R.gauss(0, 0.003), (0.0, R.gauss(0, 0.1), 0.12 + R.gauss(0, 0.05)), 0.0008, P))
     print('sardina', round(volumen(P[0]) * 1.05, 1), 'g')
 def gambas(H):
-    m = material('gamba', rug=0.32, sss=0.4, radio=(1, .5, .35), escala=0.003, coat=0.15); por_atributo(m, 'banda', [(0.15, (0.93, 0.72, 0.60)), (0.55, (0.90, 0.47, 0.30)), (0.95, (0.78, 0.22, 0.10))], 0.25, 120); co = pinta('cola', [(0.62, 0.10, 0.04), (0.80, 0.22, 0.09)], 90, 0.35, 0.2)
+    m = material('gamba', rug=0.32, sss=0.4, radio=(1, .5, .35), escala=0.003, coat=0.15); por_atributo(m, 'banda', [(0.10, (0.90, 0.60, 0.44)), (0.60, (0.88, 0.48, 0.31)), (0.95, (0.80, 0.30, 0.15))], 0.45, 90); co = pinta('cola', [(0.62, 0.10, 0.04), (0.80, 0.22, 0.09)], 90, 0.35, 0.2)
     rr = lambda u: 0.0074 * (1 - 0.66 * u ** 1.5) * (1 if u > 0.04 else 0.75); an = lambda u: 4.1 * u; eje = lambda u: (0.0155 * (1 - 0.15 * u) * math.cos(an(u)), 0.0155 * (1 - 0.15 * u) * math.sin(an(u)), 0); o = tubo_curvo('gamba', m, eje, lambda u: rr(u) * (1 + 0.07 * math.sin(u * 7 * 2 * PI)), 20, 84)
     dato(o, 'banda', [max(0, min(1, 0.45 + 0.45 * math.sin(j / 84 * 7 * 2 * PI - 1.3) * (0.4 + 0.6 * math.hypot(o.data.vertices[j * 20 + i].co.x, o.data.vertices[j * 20 + i].co.y) / 0.02))) for j in range(85) for i in range(20)]); pf = Vector(eje(1)); d = (pf - Vector(eje(0.97))).normalized(); ab = []
     for s in (-0.5, 0, 0.5): h = hoja('c', co, 0.0115, 0.0055, 0.15, 0.0003, nl=8, nw=4); q = Matrix.Rotation(math.atan2(d.y, d.x) - PI / 2 + s, 4, 'Z'); h.matrix_world = Matrix.Translation(pf - d * 0.002) @ q; ab.append(h)
@@ -475,10 +478,26 @@ def calamar(H):
         for v in p.data.vertices: v.co *= 1 + 0.05 * noise.noise(v.co * 90)
     md = sum(volumen(p) for p in P) / 4 * 1.05; k = round(105 / md); print('aro', round(md, 1), 'g;', k); pila(H, P, int(k * 1.5), k, a=0.046, b=0.052, alto=0.058, paso=0.013)
 def mejillones(H):
-    m = material('mejillon', rug=0.32, sss=0.35, radio=(1, .5, .2), escala=0.003, coat=0.2); por_atributo(m, 'borde', [(0.35, (0.90, 0.46, 0.13)), (0.70, (0.84, 0.36, 0.08)), (0.90, (0.20, 0.085, 0.04)), (1.0, (0.05, 0.028, 0.02))], 0.12, 90); P = []
-    for i in range(3):
-        o = bola(f'm{i}', m, 0.0100, 0.0168, 0.0068, 5, 0.16, 1.6, i * 4, lambda c: (c.x * (1 - 0.30 * c.y), c.y, c.z * (1 - 0.15 * c.y))); dato(o, 'borde', [max(0, 1 - abs(v.co.z + 0.001) / 0.0042) * (1 if v.co.y < 0.012 else 0.5) for v in o.data.vertices]); P.append(o)
-    md = volumen(P[0]) * 1.05; k = round(145 / md); print('mejillón', round(md, 1), k); pila(H, P, int(k * 1.35), k, a=0.047, b=0.053, alto=0.062, paso=0.009)
+    m = material('mejillon', rug=0.34, sss=0.25, radio=(1, .5, .2), escala=0.002, coat=0.15); por_atributo(m, 'borde', [(0.20, (0.86, 0.38, 0.075)), (0.55, (0.80, 0.30, 0.050)), (0.80, (0.34, 0.12, 0.04)), (1.0, (0.030, 0.018, 0.014))], 0.30, 110); n, l = nodos(m); b = ruido(n, l, 170, 4); relieve(m, b.outputs['Fac'], 0.5, 0.0009); P = []
+    f = lambda c: (c.x * (1 - 0.34 * c.y) * (1 + 0.10 * math.sin(c.y * 11) * abs(c.x)), c.y, c.z * (1 - 0.15 * c.y) + 0.30 * c.y * c.y)
+    for i in range(3): o = bola(f'm{i}', m, 0.0102, 0.0165, 0.0064, 5, 0.22, 2.2, i * 4, f); dato(o, 'borde', [max(0, 1 - abs(v.co.z / 0.0064 - 0.30 * (v.co.y / 0.0165) ** 2) / 0.42) * (1 if v.co.y < 0.010 else 0.3) for v in o.data.vertices]); P.append(o)
+    fu = pinta('concha', [(0.006, 0.007, 0.012), (0.020, 0.022, 0.034), (0.055, 0.050, 0.060)], 60, 0.22, 0, rel=0.3, dist=0.0006, escr=200, coat=0.3, estira=(1, .4, 1)); de = pinta('nacar', [(0.20, 0.22, 0.30), (0.62, 0.62, 0.66), (0.78, 0.76, 0.74)], 24, 0.18, 0, rel=0, coat=0.4)
+    def concha():
+        V, F = [], []; k, nr = 64, 18
+        for s in (0, 1):
+            for j in range(nr + 1):
+                q = j / nr
+                for i in range(k): t = 2 * PI * i / k; y = math.sin(t); an = 0.0165 * (1 - 0.42 * max(0, y) ** 1.3); V.append((an * q * math.cos(t) + 0.003 * y * q, 0.031 * q * y, -0.0125 * (1 - q ** 2.2) ** 0.8 - (0.0011 if s else 0)))
+        N = (nr + 1) * k
+        for s in (0, 1):
+            for j in range(nr):
+                for i in range(k): q = [s * N + j * k + i, s * N + j * k + (i + 1) % k, s * N + (j + 1) * k + (i + 1) % k, s * N + (j + 1) * k + i]; F.append(q if s == 0 else q[::-1])
+        for i in range(k): F.append((nr * k + i, nr * k + (i + 1) % k, N + nr * k + (i + 1) % k, N + nr * k + i))
+        o = objeto('concha', V, F, fu); o.data.materials.append(de)
+        for p in o.data.polygons[:nr * k]: p.material_index = 1
+        c = copia(P[0]); c.parent = o; c.matrix_local = Matrix.Translation((0, 0.001, -0.0045)) @ Matrix.Diagonal((1.15, 1.25, 1.1, 1)); o.location = (0, 0, -1); return o
+    md = volumen(P[0]) * 1.05; k = round(145 / md); print('mejillón', round(md, 1), k); Q = pila(H, P, int(k * 1.3), k - 3, a=0.047, b=0.053, alto=0.062, paso=0.009); bpy.context.view_layer.update(); S = []
+    for x, y, r in [(-0.026, -0.006, (0.15, -0.25, 0.7)), (0.016, 0.000, (0.2, 0.25, -0.5)), (-0.008, 0.046, (-0.1, 0.0, 1.9))]: S.append(a_la_mano(H, concha(), x, y, r, 0.006, Q + S))
 def pulpo(H):
     ca = pinta('pulpo', [(0.86, 0.74, 0.66), (0.94, 0.88, 0.82)], 60, 0.35, 0.4, (1, .8, .7), 0.003, 0.2, 0.0005); n, l = nodos(ca); pm = ruido(n, l, 340, 3); r = rampa(n, l, pm.outputs['Fac'], [(0.60, (0, 0, 0)), (0.68, (1, 1, 1))]); b = n['Principled BSDF'].inputs['Base Color']; mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(r.outputs['Color'], mx.inputs['Factor']); l.new(b.links[0].from_socket, mx.inputs['A']); mx.inputs['B'].default_value = (0.62, 0.10, 0.03, 1); l.new(mx.outputs['Result'], b); pi = pinta('piel_pu', [(0.24, 0.05, 0.07), (0.46, 0.15, 0.16)], 90, 0.35, 0.2, rel=0.5, dist=0.001, escr=300); ve = material('ventosa', (0.80, 0.52, 0.48), 0.4, 0.3); P = []
     for i, q in enumerate((0.0150, 0.0128, 0.0108)):
@@ -489,7 +508,7 @@ def pulpo(H):
         bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); o.location = (0, 0, -1); P.append(o)
     md = sum(volumen(p) for p in P) / 3 * 1.05; k = round(115 / md); print('rodaja', round(md, 1), k); pila(H, P, int(k * 1.4), k, a=0.044, b=0.050, alto=0.052, paso=0.011)
 def claras(H):
-    m = material('clara', (0.96, 0.86, 0.52), 0.03, trans=0.92, ior=1.36); n, l = nodos(m); o, rs, z = bol(310, m, 0.064, 0.050, 0.0, 0.0006); es = material('espuma', (0.97, 0.96, 0.92), 0.1, trans=0.6, ior=1.2); a_la_mano(H, o, -0.002, 0.014); bpy.context.view_layer.update(); c = o.matrix_world.translation
+    m = material('clara', (0.99, 0.94, 0.72), 0.03, trans=0.96, ior=1.36); n, l = nodos(m); o, rs, z = bol(310, m, 0.064, 0.050, 0.0, 0.0006); es = material('espuma', (0.97, 0.96, 0.92), 0.1, trans=0.6, ior=1.2); a_la_mano(H, o, -0.002, 0.014); bpy.context.view_layer.update(); c = o.matrix_world.translation
     for i in range(70): t = R.uniform(0, 6.28); q = rs * (0.97 - abs(R.gauss(0, 0.05))) if i < 50 else rs * R.random(); r = R.uniform(0.0006, 0.0022); b = bola('b', es, r, r, r * 0.6, 3); b.location = (c.x + q * math.cos(t), c.y + q * math.sin(t), c.z + z)
 def loncha(nombre, m, W, L, alto, ondas, sem, redondo=False, grosor=0.0009):
     """Loncha fina que cae formando pliegues."""
@@ -508,11 +527,11 @@ def jamon_serrano(H):
     m = material('jamon', rug=0.30, sss=0.3, radio=(1, .25, .15), escala=0.002, coat=0.2); n, l = nodos(m); a = ruido(n, l, 1, 5, dist=1.2); mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (75, 26, 40); t = n.new('ShaderNodeTexCoord'); l.new(t.outputs['Object'], mp.inputs['Vector']); l.new(mp.outputs['Vector'], a.inputs['Vector']); r = rampa(n, l, a.outputs['Fac'], [(0.36, (0.25, 0.018, 0.016)), (0.56, (0.42, 0.045, 0.035)), (0.67, (0.80, 0.46, 0.36))]); at = n.new('ShaderNodeAttribute'); at.attribute_name = 'canto'; q = rampa(n, l, at.outputs['Fac'], [(0.80, (0, 0, 0)), (0.90, (1, 1, 1))]); mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(q.outputs['Color'], mx.inputs['Factor']); l.new(r.outputs['Color'], mx.inputs['A']); mx.inputs['B'].default_value = (0.93, 0.80, 0.62, 1); l.new(mx.outputs['Result'], n['Principled BSDF'].inputs['Base Color']); lonchas(H, m, 9, 0.040, 0.066, 0.0125, 2.6, [(-0.022, -0.004, 0.3), (0.018, 0.000, -0.4), (-0.004, 0.036, 1.3)])
 def lomo_embuchado(H):
     m = pinta('lomo_e', [(0.34, 0.035, 0.020), (0.50, 0.085, 0.040), (0.78, 0.44, 0.28)], 70, 0.34, 0.25, (1, .3, .15), 0.002, 0.2, 0.0005, 5); c = pinta('ce', [(0.30, 0.05, 0.02), (0.55, 0.15, 0.05)], 90, 0.5, 0.05); P = [disco(f'd{i}', m, 0.0232, 0.0026, c, 48, 0.0004, lambda t: 1 + 0.05 * math.cos(2 * t + i) + 0.02 * math.cos(3 * t), 0.0008, i) for i in range(3)]; md = volumen(P[0]) * 1.1; k = round(90 / md); print('rodaja', round(md, 1), k); Q = []
-    for i in range(k): f = i // 6; t = i * 2 * PI / 6 + f * 0.5; q = 0.027 if f < 2 else 0.018; Q.append(a_la_mano(H, copia(P[i % 3]), -0.003 + q * math.cos(t) * 0.9, 0.012 + q * math.sin(t) * 1.15, (0.16 * math.sin(t), -0.16 * math.cos(t), R.uniform(0, 6)), 0.0006, Q))
+    for i in range(k): f, j = i // 3, i % 3; Q.append(a_la_mano(H, copia(P[i % 3]), -0.030 + 0.027 * j + 0.006 * (f % 2) + R.gauss(0, 0.001), 0.060 - 0.0165 * f + 0.003 * j, (R.gauss(0, 0.03), R.gauss(0, 0.03), R.uniform(0, 6)), 0.0004, Q))
 def fiambre(H, c1, c2, c3, redondo):
-    m = pinta('fiambre', [c1, c2], 55, 0.36, 0.45, (1, .6, .5), 0.003, 0.12, 0.0003, coat=0.1); n, l = nodos(m); b = n['Principled BSDF'].inputs['Base Color']; at = n.new('ShaderNodeAttribute'); at.attribute_name = 'canto'; q = rampa(n, l, at.outputs['Fac'], [(0.94, (0, 0, 0)), (0.98, (1, 1, 1))]); mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(q.outputs['Color'], mx.inputs['Factor']); l.new(b.links[0].from_socket, mx.inputs['A']); mx.inputs['B'].default_value = (*c3, 1); l.new(mx.outputs['Result'], b); lonchas(H, m, 9, 0.066, 0.066, 0.0135, 1.9, [(-0.020, 0.000, 0.3), (0.016, 0.004, -0.5), (-0.004, 0.034, 1.4)], redondo, 0.0012)
-def fiambre_pavo(H): fiambre(H, (0.84, 0.62, 0.50), (0.91, 0.74, 0.63), (0.66, 0.36, 0.17), True)
-def jamon_cocido(H): fiambre(H, (0.82, 0.42, 0.36), (0.90, 0.57, 0.50), (0.93, 0.82, 0.74), False)
+    m = pinta('fiambre', [c1, c2], 55, 0.36, 0.18, (1, .6, .5), 0.002, 0.12, 0.0003, coat=0.1); n, l = nodos(m); b = n['Principled BSDF'].inputs['Base Color']; at = n.new('ShaderNodeAttribute'); at.attribute_name = 'canto'; q = rampa(n, l, at.outputs['Fac'], [(0.94, (0, 0, 0)), (0.98, (1, 1, 1))]); mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(q.outputs['Color'], mx.inputs['Factor']); l.new(b.links[0].from_socket, mx.inputs['A']); mx.inputs['B'].default_value = (*c3, 1); l.new(mx.outputs['Result'], b); lonchas(H, m, 9, 0.062, 0.064, 0.0105, 1.9, [(-0.026, -0.004, 0.3), (0.022, 0.000, -0.5), (-0.004, 0.038, 1.4)], redondo, 0.0012)
+def fiambre_pavo(H): fiambre(H, (0.76, 0.44, 0.29), (0.84, 0.55, 0.38), (0.42, 0.17, 0.06), True)
+def jamon_cocido(H): fiambre(H, (0.74, 0.26, 0.20), (0.84, 0.38, 0.31), (0.93, 0.76, 0.66), False)
 def tofu(H):
     m = pinta('tofu', [(0.88, 0.82, 0.69), (0.94, 0.90, 0.80)], 60, 0.5, 0.45, (1, .95, .8), 0.004, 0.45, 0.0009, escr=330); P = []
     for i in range(3): P.append(a_la_mano(H, taco(f't{i}', m, 0.072, 0.0285, 0.037, sub=6, bulto=0.02, sem=i, exp=16), -0.003 + 0.002 * i, -0.014 + 0.0295 * i, (0, 0, 0.10 + R.gauss(0, 0.02)), 0.001, []))
@@ -520,7 +539,7 @@ def tofu(H):
     for p in P: p.location.z = z
     print('tofu', round(sum(volumen(p) for p in P) * 1.05), 'g')
 def tempeh(H):
-    m = material('tempeh', rug=0.65, sss=0.2, radio=(1, .8, .5), escala=0.002); n, l = nodos(m); t = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 120; l.new(t.outputs['Object'], v.inputs['Vector']); r = rampa(n, l, v.outputs['Distance'], [(0.0, (0.72, 0.48, 0.22)), (0.42, (0.62, 0.38, 0.16)), (0.56, (0.90, 0.82, 0.66))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color']); iv = n.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; l.new(v.outputs['Distance'], iv.inputs[1]); relieve(m, iv.outputs[0], 0.7, 0.0011); P = []
+    m = material('tempeh', rug=0.65, sss=0.2, radio=(1, .8, .5), escala=0.002); n, l = nodos(m); t = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 135; l.new(t.outputs['Object'], v.inputs['Vector']); r = rampa(n, l, v.outputs['Distance'], [(0.0, (0.74, 0.50, 0.24)), (0.50, (0.66, 0.42, 0.18)), (0.66, (0.84, 0.70, 0.48))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color']); iv = n.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; l.new(v.outputs['Distance'], iv.inputs[1]); relieve(m, iv.outputs[0], 0.7, 0.0011); P = []
     for i in range(4): P.append(a_la_mano(H, taco(f't{i}', m, 0.068, 0.0205, 0.030, sub=6, bulto=0.03, sem=i, exp=12), -0.003, -0.018 + 0.0215 * i, (0, 0, 0.12 + R.gauss(0, 0.02)), 0.001, []))
     z = max(p.location.z for p in P)
     for p in P: p.location.z = z
@@ -544,19 +563,19 @@ def proteina(H):
 
 # ---------- Grasa
 def nueces(H):
-    m = pinta('nuez', [(0.24, 0.105, 0.035), (0.50, 0.28, 0.11), (0.68, 0.44, 0.20)], 110, 0.55, 0.15, (1, .7, .4), 0.001, 0.4, 0.0006); P = []
+    m = pinta('nuez', [(0.20, 0.080, 0.025), (0.44, 0.22, 0.075), (0.62, 0.37, 0.15)], 90, 0.55, 0.15, (1, .7, .4), 0.001, 0.4, 0.0006); P = []
     for i in range(3):
         o = esfera(f'n{i}', m, 6)
-        for v in o.data.vertices: c = v.co.copy(); z = c.z * (0.62 if c.z > 0 else 0.28); ar = abs(noise.noise(c * 2.6 + Vector((i * 7, 0, 0)))) + 0.5 * abs(noise.noise(c * 5.5 + Vector((0, i * 3, 0)))); k = 0.86 + 0.55 * min(0.42, ar) - 0.22 * math.exp(-(c.x / 0.10) ** 2) * (1 if c.z > -0.2 else 0.3); v.co = Vector((c.x * 0.0128, c.y * 0.0152, z * 0.0135)) * k
+        for v in o.data.vertices: c = v.co.copy(); z = c.z * (0.66 if c.z > 0 else 0.25); q = noise.noise(Vector((c.x * 2.7, c.y * 2.3, c.z * 2.4)) + Vector((i * 7, 1, 0))) + 0.35 * noise.noise(c * 5 + Vector((0, i * 3, 2))); k = 1 - 0.24 * math.exp(-(q / 0.055) ** 2) + 0.05 * noise.noise(c * 1.4) - 0.34 * math.exp(-(c.x / 0.085) ** 2) * (1 if c.z > -0.2 else 0.2); v.co = Vector((c.x * 0.0135, c.y * 0.0155, z * 0.0135)) * k
         o.location = (0, 0, -1); P.append(o)
-    print('media nuez', round(volumen(P[0]) * 0.95, 1), 'g'); pila(H, P, 12, 10, c=(-0.006, 0.006), a=0.040, b=0.044, alto=0.05, paso=0.012)
+    print('media nuez', round(volumen(P[0]) * 0.95, 1), 'g'); pila(H, P, 12, 10, c=(-0.006, 0.006), a=0.046, b=0.050, alto=0.05, paso=0.014, esc=(0.90, 1.0))
 def secos(H, P, n, a=0.033, b=0.037, paso=0.007, c=(-0.008, 0.004), g=None): print(P[0].name, round(volumen(P[0]) * 1.0, 2), 'g'); pila(H, P, n, n, c=c, a=a, b=b, alto=0.05, paso=paso, cuadros=130)
 def cacahuetes(H): m = pinta('cacahuete', [(0.66, 0.42, 0.19), (0.83, 0.62, 0.36)], 80, 0.45, 0.25, (1, .8, .5), 0.001, 0.25, 0.0005); secos(H, [bola(f'c{i}', m, 0.0044, 0.0076, 0.0043, 4, 0.10, 2, i * 3, lambda c: (c.x * (1 - 0.14 * c.y), c.y, c.z * (1 - 0.14 * c.y))) for i in range(3)], 38)
 def anacardos(H):
     m = pinta('anacardo', [(0.74, 0.54, 0.31), (0.88, 0.73, 0.50)], 60, 0.42, 0.3, (1, .85, .6), 0.002, 0.12, 0.0004); o = tubo_curvo('anacardo', m, lambda u: (0.0088 * math.cos(3.3 * u), 0.0098 * math.sin(3.3 * u), 0), lambda u: 0.0049 * max(0.08, math.sin(PI * (0.05 + 0.90 * u))) ** 0.5 * (1.12 - 0.30 * u), 20, 30, aplana=0.85); secos(H, [o], 17, paso=0.010)
 def pistachos(H): m = pinta('pistacho', [(0.24, 0.085, 0.075), (0.40, 0.42, 0.12), (0.56, 0.58, 0.20)], 120, 0.5, 0.2, (.8, 1, .4), 0.001, 0.4, 0.0006); secos(H, [bola(f'p{i}', m, 0.0039, 0.0084, 0.0041, 4, 0.10, 2, i * 3, lambda c: (c.x * (1 - 0.15 * c.y), c.y, c.z)) for i in range(3)], 40)
 def avellanas(H): m = pinta('avellana', [(0.20, 0.070, 0.022), (0.36, 0.15, 0.050), (0.58, 0.34, 0.15)], 130, 0.5, 0.12, (1, .6, .3), 0.001, 0.4, 0.0006, estira=(1, 1, .25)); secos(H, [bola(f'a{i}', m, 0.0067, 0.0064, 0.0072, 5, 0.05, 2, i * 3, lambda c: (c.x, c.y, c.z + 0.18 * max(0, c.z) ** 8)) for i in range(3)], 16, paso=0.010)
-def pipas(H): m = pinta('pipa', [(0.46, 0.40, 0.30), (0.68, 0.62, 0.50)], 200, 0.5, 0.2, rel=0.3, dist=0.0003); granos(H, [bola('p', m, 0.0022, 0.0049, 0.0011, 4, 0.05, 2, 1, lambda c: (c.x * (1 - 0.35 * max(0, c.y) ** 1.5), c.y, c.z))], 42, 640, 3, 0.0015, material('d', (0.38, 0.33, 0.24), 0.8), c=(-0.006, 0.004), a=0.034, b=0.038, inclina=0.35)
+def pipas(H): m = pinta('pipa', [(0.40, 0.31, 0.19), (0.66, 0.55, 0.38)], 200, 0.5, 0.1, rel=0.3, dist=0.0003); granos(H, [bola('p', m, 0.0022, 0.0049, 0.0011, 4, 0.05, 2, 1, lambda c: (c.x * (1 - 0.35 * max(0, c.y) ** 1.5), c.y, c.z))], 42, 640, 3, 0.0015, material('d', (0.38, 0.33, 0.24), 0.8), c=(-0.006, 0.004), a=0.034, b=0.038, inclina=0.35)
 def aceitunas(H):
     m = pinta('aceituna', [(0.24, 0.27, 0.045), (0.38, 0.40, 0.085), (0.48, 0.48, 0.14)], 40, 0.24, 0.3, (.8, 1, .3), 0.003, 0.08, 0.0003, coat=0.2); P = []
     for i in range(3):
@@ -573,7 +592,7 @@ def mozzarella(H):
     m = pinta('mozza', [(0.92, 0.90, 0.84), (0.96, 0.95, 0.91)], 40, 0.16, 0.5, (1, .97, .9), 0.005, 0.05, 0.0005, coat=0.4); ct = pinta('corte', [(0.90, 0.87, 0.79), (0.96, 0.94, 0.89)], 60, 0.30, 0.5, (1, .97, .9), 0.005, 0.5, 0.0012, escr=150, coat=0.15); o = redonda('mozza', m, 0.0305, 0.90, 0, 0, 0.3, 0.03, 5); bm = bmesh.new(); bm.from_mesh(o.data); r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0.001), plane_no=(0, 0, 1), clear_outer=True); f = bmesh.ops.triangle_fill(bm, use_beauty=True, edges=[e for e in r['geom_cut'] if isinstance(e, bmesh.types.BMEdge)])
     for g in f['geom']:
         if isinstance(g, bmesh.types.BMFace): g.material_index = 1
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.materials.append(ct); pesar(o, 65, 1.05); a_la_mano(H, o, -0.004, 0.004, (0.35, 0.15, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.materials.append(ct); pesar(o, 65, 1.05); a_la_mano(H, o, -0.004, 0.006, (PI - 0.55, 0.25, 0))
 def crema_cacahuete(H): cucharada(H, pinta('crema_c', [(0.44, 0.22, 0.07), (0.58, 0.33, 0.13)], 45, 0.38, 0.25, (1, .7, .3), 0.003, 0.4, 0.0008, escr=180), 0.0125, 0.0014)
 def tahini(H): cucharada(H, pinta('tahini', [(0.66, 0.48, 0.27), (0.76, 0.60, 0.38)], 30, 0.22, 0.3, (1, .8, .5), 0.003, 0.05), 0.0125, 0.0007)
 def mayonesa(H): cucharada(H, pinta('mayo', [(0.93, 0.85, 0.62), (0.96, 0.90, 0.72)], 30, 0.24, 0.45, (1, .95, .7), 0.004, 0.05), 0.0070, 0.0012)
@@ -598,7 +617,7 @@ def ramos(H, ta, f1, f2, Z, gr=1.0, n=230):
         o = tubo_curvo('tallo', ta, lambda u: (0, 0, s * (-0.030 + 0.030 * u)), lambda u: s * (0.0070 + 0.008 * u ** 3), 14, 8)
         for _ in range(n): d = Vector((R.gauss(0, 1), R.gauss(0, 1), abs(R.gauss(0, 1)) + 0.05)).normalized(); rr = s * (0.0195 + 0.0045 * noise.noise(d * 2.6 + Vector((s * 90, 0, 0)))); b = copia(bo); b.parent = o; q = s * R.uniform(0.0030, 0.0052) * gr; b.matrix_local = Matrix.LocRotScale(Vector((d.x * rr, d.y * rr, d.z * rr * 0.85)), None, Vector((q, q, q * 0.9)))
         o.location = (x, y, altura(H['bvh'], x, y, 0) + 0.022 * s); o.rotation_euler = (rx, ry, R.uniform(0, 6))
-def coliflor(H): ramos(H, material('tallo', (0.84, 0.85, 0.66), 0.5, 0.3, (1, 1, .7), 0.003), (0.80, 0.74, 0.57), (0.94, 0.91, 0.79), [((-0.030, 0.018), 1.18, (0.35, -0.3)), ((0.010, 0.036), 1.05, (-0.5, 0.2)), ((-0.002, -0.014), 1.2, (0.5, 0.35)), ((0.026, 0.002), 0.95, (0.2, 0.7))], 1.1, 260)
+def coliflor(H): ramos(H, material('tallo', (0.84, 0.85, 0.66), 0.5, 0.3, (1, 1, .7), 0.003), (0.84, 0.68, 0.40), (0.95, 0.85, 0.60), [((-0.030, 0.018), 1.18, (0.35, -0.3)), ((0.010, 0.036), 1.05, (-0.5, 0.2)), ((-0.002, -0.014), 1.2, (0.5, 0.35)), ((0.026, 0.002), 0.95, (0.2, 0.7))], 1.1, 260)
 def hojas(H, m, L, W, n, r, h, alto, hh, curva, onda, dientes, punta=1.0, capas=4, cae=0.55, color=(0.90, 0.89, 0.86)):
     P = [hoja(f'h{i}', m, L * k, W * k, curva * c, onda, dientes, i * 3, punta) for i, (k, c) in enumerate(((1, 1), (0.85, -0.7), (1.1, 0.6), (0.75, 1.5), (0.95, -0.3)))]; o, rs, z = bol(170, material('d', (0.03, 0.06, 0.012), 0.9), r, h, color=color); a_la_mano(H, o, -0.002, 0.014); bpy.context.view_layer.update(); c = o.matrix_world.translation
     for k in range(capas):
@@ -701,17 +720,17 @@ def calabaza(H):
     md = sum(volumen(p) for p in P) / 4; k = round(160 / md); print('dado', round(md, 1), k); pila(H, P, int(k * 1.3), k, a=0.046, b=0.052, alto=0.066, paso=0.016)
 def repollo(H):
     m = material('repollo', rug=0.4, sss=0.35, radio=(.9, 1, .6), escala=0.002); n, l = nodos(m); oi = n.new('ShaderNodeObjectInfo'); r = rampa(n, l, oi.outputs['Random'], [(0.0, (0.88, 0.89, 0.66)), (0.5, (0.70, 0.78, 0.38)), (0.95, (0.42, 0.58, 0.16))]); l.new(r.outputs['Color'], n['Principled BSDF'].inputs['Base Color']); P = []
-    for i in range(6): a, b = R.uniform(0.003, 0.009), R.uniform(0, 6); o = tubo_curvo(f't{i}', m, lambda u: ((u - 0.5) * R.choice([0.034]) , a * math.sin(2.2 * u + b), 0.004 * math.sin(5 * u + b)), lambda u: 0.0021, 6, 20, aplana=0.35); P.append(o)
-    granos(H, P, 230, 420, 4, 0.0030, material('d', (0.50, 0.58, 0.26), 0.8), a=0.052, b=0.060, inclina=0.35)
+    for i in range(6): a, b = R.uniform(0.003, 0.009), R.uniform(0, 6); o = tubo_curvo(f't{i}', m, lambda u: ((u - 0.5) * 0.046 , a * math.sin(2.2 * u + b), 0.004 * math.sin(5 * u + b)), lambda u: 0.0033, 6, 24, aplana=0.28); P.append(o)
+    granos(H, P, 230, 250, 4, 0.0036, material('d', (0.50, 0.58, 0.26), 0.8), a=0.052, b=0.060, inclina=0.35)
 
 HONDA = AHUECADA
 MAS = {**{n: (globals()[n], HONDA, 78) for n in 'arroz_integral espaguetis fideos_arroz cuscus quinoa bulgur gnocchi granola lentejas garbanzos alubias maiz guisantes uvas fresas arandanos atun_lata gambas calamar mejillones pulpo soja_texturizada nueces cacahuetes anacardos pistachos avellanas pipas aceitunas coliflor cherry champinones alcachofas calabaza repollo chia datiles jamon_serrano fiambre_pavo jamon_cocido'.split()},
-       **{n: (globals()[n], LISA, 78) for n in 'boniato pan_integral tortilla_trigo tortilla_maiz tortitas_arroz mango pina sandia melon miel pavo muslo picada solomillo lomo conejo merluza bacalao lubina atun_fresco sardinas lomo_embuchado tofu tempeh seitan proteina queso_cabra feta mozzarella crema_cacahuete mantequilla tahini chocolate mayonesa pesto tomate pepino pimiento calabacin berenjena zanahoria judias_verdes esparragos cebolla'.split()},
+       **{n: (globals()[n], LISA, 78) for n in 'boniato pan_integral tortilla_trigo tortilla_maiz tortitas_arroz mango pina melon miel pavo muslo picada solomillo lomo conejo merluza bacalao lubina atun_fresco sardinas lomo_embuchado tofu tempeh seitan proteina queso_cabra feta mozzarella crema_cacahuete mantequilla tahini chocolate mayonesa pesto tomate pepino pimiento calabacin berenjena zanahoria judias_verdes esparragos cebolla'.split()},
        **{n: (globals()[n], LISA, 72) for n in 'copos_maiz claras skyr queso_batido requeson hummus espinacas lechuga'.split()},
-       **{n: (globals()[n], LISA, 64) for n in 'manzana naranja mandarina pera melocoton kiwi'.split()}}
+       **{n: (globals()[n], LISA, 64) for n in 'manzana naranja mandarina pera melocoton kiwi sandia'.split()}}
 def foto_mas(cual, res, mu, ruta=None):
     R.seed(5); limpiar(); f, pose, lente = MAS[cual]; arm, malla = mano(**pose); bvh, V = arbol(malla); suelo = min(v.z for v in V if v.y < 0.08); mesa(suelo + 0.001); f(dict(bvh=bvh, malla=malla, suelo=suelo + 0.001)); bpy.context.view_layer.update()
-    escena((res, res), mu, pos=(0.03, -0.220, 0.405), hacia=(0.006 + (78 - lente) * 0.0012, 0.047, 0.016), lente=lente); dibujar(ruta or f'f_{cual}.png')
+    k = 0.018 if lente < 70 else 0; escena((res, res), mu, pos=(0.03, -0.220 + k, 0.405), hacia=(0.006 + (78 - lente) * 0.0012, 0.047 + k, 0.016), lente=lente); dibujar(ruta or f'f_{cual}.png')
 if __name__ == '__main__':
     import time, traceback; a = sys.argv[1:]; res, mu = int(a[0]), int(a[1]); mal = []
     for c in a[2:]:
