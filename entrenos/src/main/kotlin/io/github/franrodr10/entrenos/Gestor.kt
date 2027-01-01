@@ -232,7 +232,7 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
 
     // Menú
 
-    private suspend fun catalogo() = Catalogo.con(consultas.alimentos().mapNotNull { it.motor() }) { c -> consultas.platos().map { it.motor(c) } }
+    private suspend fun catalogo(): Catalogo { val platos = consultas.platos(); return Catalogo.con(consultas.alimentos().mapNotNull { it.motor() }) { c -> platos.map { it.motor(c) } } }
 
     private fun fila(fecha: LocalDate, m: Momento, p: Plato, elegido: Boolean, dia: DiaComida) = FilaMenu(fecha.toString(), m.name, p.id, p.nombre, Catalogo.escribirIngredientes(p.ingredientes), elegido, dia.firma)
 
