@@ -5,16 +5,40 @@ on:
 permissions:
   contents: write
 jobs:
-  comprobar:
+  ordenador:
+    # La línea de instalación tal cual está en el README, hasta que se queda esperando al móvil.
+    strategy:
+      matrix: { os: [windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - shell: python
+        run: |
+          import re, subprocess, sys, os, tempfile, time
+          t = open("README.md", encoding="utf-8").read()
+          win = sys.platform == "win32"
+          linea = re.search(r"```" + ("bat" if win else "sh") + r"\n(.*?)\n```", t, re.S).group(1)
+          p = subprocess.Popen(linea, shell=True)
+          try:
+              p.wait(90); sys.exit("La línea ha acabado sin móvil: algo ha fallado antes")
+          except subprocess.TimeoutExpired:
+              pass
+          d = tempfile.gettempdir(); ok = all(os.path.exists(os.path.join(d, *x)) for x in [("platform-tools", "adb.exe" if win else "adb"), ("Lector.apk",)])
+          print("Descargado y a la espera del móvil:", ok); subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)] if win else ["pkill", "-f", "platform-tools/adb"]); os._exit(0 if ok else 1)
+  movil:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: Descargar como lo hará el móvil
         run: |
-          mkdir -p salida; APK=$(ls Gastos-*.apk | sort -V | tail -1); echo "APK=$APK" >> $GITHUB_ENV
-          curl -fsSL -o /tmp/gastos.apk "https://github.com/${{ github.repository }}/raw/apps-fran-descarga/$APK"
-          { cmp /tmp/gastos.apk "$APK" && echo "El enlace entrega el mismo archivo: $(sha256sum < /tmp/gastos.apk)"; } | tee salida/descarga.txt
+          mkdir -p salida; B=https://github.com/${{ github.repository }}/raw
+          for a in $(ls *.apk | sed "s/.apk$//"); do
+            curl -fsSL -o /tmp/${a%%-*}.apk "$B/apps-fran-descarga/$a.apk"; cmp /tmp/${a%%-*}.apk $a.apk && echo "El enlace entrega el mismo archivo: $a $(sha256sum < $a.apk)"
+          done | tee salida/descarga.txt
+          [ $(grep -c "mismo archivo" salida/descarga.txt) = $(ls *.apk | wc -l) ]
+          curl -fsSL -o /tmp/gastos-viejo.apk "$B/9d2d424873d2712dc2194ddffb4368e2827096bf/Gastos-0.1.0.apk"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -27,6 +51,6 @@ jobs:
           script: bash .github/comprobar.sh
       - if: always()
         run: |
-          cd salida && git init -q -b apps-fran-salida && git add -A
+          cd salida && git init -q -b apps-fran-salida-descarga && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Descarga comprobada"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apps-fran-salida
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apps-fran-salida-descarga
