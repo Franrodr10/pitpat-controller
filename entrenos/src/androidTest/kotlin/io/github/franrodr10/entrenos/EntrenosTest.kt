@@ -264,7 +264,7 @@ class EntrenosTest {
         ordenar("cmd statusbar collapse"); Thread.sleep(1000)
         // Lo mismo que hace Android al tocarlo.
         avisos.activeNotifications.single().notification.contentIntent.send(app, 0, null, null, null, null, ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle())
-        esperar("Cansancio al acabar"); foto("41-desde-el-aviso")
+        esperar("Cansancio al acabar"); Thread.sleep(2000); foto("41-desde-el-aviso"); assertTrue("el registro sigue abierto", hay("Cansancio al acabar"))
 
         // Aviso diario: apagado al principio; encendido, a su hora y solo si falta el registro.
         runBlocking {
@@ -285,7 +285,7 @@ class EntrenosTest {
             abrir(); tocar("Ajustes"); esperar("Semana tipo"); foto("50-ajustes"); bajarA("Cuándo te propongo algo"); foto("51-umbrales"); bajarA("Borrar todo"); foto("52-copia")
             tocar("Guardar una copia"); esperar("Protege la copia")
             regla.onNodeWithText("Contraseña").performTextInput("caballo verde"); regla.onNodeWithText("Repítela").performTextInput("caballo verdE"); regla.onAllNodesWithText("Guardar").onLast().assertIsNotEnabled()
-            regla.onNodeWithText("Repítela").performTextReplacement("caballo verde"); foto("53-contrasena"); tocarUltimo("Guardar"); esperar("Copia guardada", 90); tocar("Entendido")
+            regla.onNodeWithText("Repítela").performTextReplacement("caballo verde"); foto("53-contrasena"); regla.onNodeWithText("Repítela").performImeAction(); Thread.sleep(1500); tocarUltimo("Guardar"); esperar("Copia guardada", 90); tocar("Entendido")
             assertEquals(martes, preferencias().ultimaCopia)
             val archivo = app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
             assertTrue(archivo.size > 500); for (claro in listOf("hombro", "planificada", "BJJ", "caballo")) assertFalse(claro, claro in archivo.toString(Charsets.ISO_8859_1))
@@ -293,8 +293,8 @@ class EntrenosTest {
             // Borrar todo, empezar como nuevo y recuperar.
             bajarA("Borrar todo"); tocar("Borrar todo"); esperar("¿Borrar todo?"); tocarUltimo("Borrar todo"); esperar("Empecemos por el peso"); assertEquals(0, runBlocking { consultas.hechas() }.size)
             empezado(70.0, 70.0); tocar("Ajustes"); esperar("Semana tipo"); bajarA("Recuperar"); tocar("Recuperar"); esperar("Recuperar la copia")
-            regla.onNodeWithText("Contraseña").performTextInput("otra cosa distinta"); tocarUltimo("Recuperar"); esperar("No se puede abrir", 90); foto("54-contrasena-mala"); tocar("Entendido"); assertEquals(70.0, preferencias().meta!!, 0.0)
-            bajarA("Recuperar"); tocar("Recuperar"); esperar("Recuperar la copia"); regla.onNodeWithText("Contraseña").performTextInput("caballo verde"); tocarUltimo("Recuperar"); esperar("Copia recuperada", 90); tocar("Entendido")
+            regla.onNodeWithText("Contraseña").performTextInput("otra cosa distinta"); regla.onNodeWithText("Contraseña").performImeAction(); Thread.sleep(1500); tocarUltimo("Recuperar"); esperar("No se puede abrir", 90); foto("54-contrasena-mala"); tocar("Entendido"); assertEquals(70.0, preferencias().meta!!, 0.0)
+            bajarA("Recuperar"); tocar("Recuperar"); esperar("Recuperar la copia"); regla.onNodeWithText("Contraseña").performTextInput("caballo verde"); regla.onNodeWithText("Contraseña").performImeAction(); Thread.sleep(1500); tocarUltimo("Recuperar"); esperar("Copia recuperada", 90); tocar("Entendido")
             assertEquals("todo igual que antes", antes, volcado())
         } finally {
             instrumentacion.removeMonitor(guardar); instrumentacion.removeMonitor(recuperar); app.contentResolver.delete(uri, null, null)

@@ -152,7 +152,7 @@ class GastosTest {
         assertEquals(10, movimientos().size); assertEquals(listOf(-10000L), movimientos().filter { it.sinBanco }.map { it.centimos })
         assertEquals("cuadra con el banco", 338983L - 300000L, movimientos().filter { it.cuenta }.sumOf { it.centimos })
         bajarA("Cuánto cubren los avisos"); foto("16-cobertura")
-        tocar("Movimientos"); esperar("GIMNASIO"); foto("17-movimientos"); regla.onNodeWithTag("movimientos").performScrollToNode(hasText("El banco no lo tiene", true)); foto("18-retencion")
+        tocar("Inicio"); esperar("GIMNASIO"); foto("17-movimientos"); regla.onNodeWithTag("movimientos").performScrollToNode(hasText("El banco no lo tiene", true)); foto("18-retencion")
         tocar("Supermercado Centro"); esperar("Saldo después"); foto("19-detalle"); regla.onNodeWithContentDescription("Volver a la lista").performClick()
 
         // Un listado que no enlaza avisa del hueco.

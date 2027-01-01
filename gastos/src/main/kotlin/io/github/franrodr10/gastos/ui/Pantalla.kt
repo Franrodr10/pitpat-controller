@@ -40,7 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.franrodr10.gastos.ModeloVista
 
 private enum class Seccion(val texto: String, val icono: ImageVector) {
-    MOVIMIENTOS("Movimientos", Icons.AutoMirrored.Filled.List),
+    MOVIMIENTOS("Inicio", Icons.AutoMirrored.Filled.List),
     LISTADO("Listado", Icons.Filled.DateRange),
     AVISOS("Avisos", Icons.Filled.Notifications),
     AJUSTES("Ajustes", Icons.Filled.Settings),

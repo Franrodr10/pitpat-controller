@@ -32,9 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.franrodr10.comun.Apartado
 import io.github.franrodr10.comun.Contador
 import io.github.franrodr10.comun.CopiaCifrada
@@ -158,11 +160,13 @@ private fun Contrasena(titulo: String, texto: String, boton: String, repetir: Bo
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(texto)
-                OutlinedTextField(una, { una = it }, label = { Text("Contraseña") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                if (repetir) OutlinedTextField(otra, { otra = it }, label = { Text("Repítela") }, singleLine = true, isError = otra.isNotEmpty() && otra != una, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                OutlinedTextField(una, { una = it }, label = { Text("Contraseña") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (repetir) ImeAction.Next else ImeAction.Done))
+                if (repetir) OutlinedTextField(otra, { otra = it }, label = { Text("Repítela") }, singleLine = true, isError = otra.isNotEmpty() && otra != una, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done))
             }
         },
         confirmButton = { TextButton({ seguir(una) }, enabled = una.length >= CopiaCifrada.LARGO_MINIMO && (!repetir || una == otra)) { Text(boton) } },
         dismissButton = { TextButton(cerrar) { Text("Cancelar") } },
+        // Un toque fuera por error no debe tirar lo que se ha escrito.
+        properties = DialogProperties(dismissOnClickOutside = false),
     )
 }
