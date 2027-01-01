@@ -20,7 +20,7 @@ jobs:
       - name: Pruebas, revisión de código y APK
         run: |
           set -o pipefail; mkdir -p salida
-          ./gradlew :motor-entrenos:test :comun:testDebugUnitTest :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest :entrenos:assembleRelease :entrenos:lintRelease --stacktrace 2>&1 | tee salida/compilacion.txt
+          ./gradlew :motor-entrenos:test :comun:testDebugUnitTest :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest :entrenos:assembleRelease :entrenos:lintRelease --continue 2>&1 | tee salida/compilacion.txt
       - name: Permisos del APK de entrega
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/3* | sort -V | tail -1)
