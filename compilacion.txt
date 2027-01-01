@@ -1,0 +1,139 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :gastos
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/build.gradle.kts:45:38: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Task :entrenos:preBuild UP-TO-DATE
+> Task :entrenos:preDebugBuild UP-TO-DATE
+> Task :entrenos:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :motor-entrenos:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :motor-entrenos:processResources NO-SOURCE
+> Task :comun:preBuild UP-TO-DATE
+> Task :comun:preDebugBuild UP-TO-DATE
+> Task :comun:generateDebugResources
+> Task :comun:packageDebugResources
+> Task :comun:processDebugNavigationResources
+> Task :comun:javaPreCompileDebug
+> Task :entrenos:generateDebugBuildConfig
+> Task :entrenos:generateDebugResources
+> Task :comun:parseDebugLocalResources
+> Task :entrenos:packageDebugResources
+> Task :comun:generateDebugRFile
+> Task :entrenos:processDebugNavigationResources
+> Task :entrenos:parseDebugLocalResources
+> Task :entrenos:javaPreCompileDebug
+> Task :comun:generateDebugAssets UP-TO-DATE
+> Task :entrenos:generateDebugRFile
+> Task :comun:mergeDebugAssets
+> Task :entrenos:generateDebugAssets UP-TO-DATE
+> Task :entrenos:mergeDebugAssets
+> Task :entrenos:compressDebugAssets
+> Task :entrenos:generateDebugGlobalSynthetics
+> Task :comun:compileDebugKotlin
+> Task :motor-entrenos:compileKotlin
+> Task :motor-entrenos:compileJava NO-SOURCE
+> Task :motor-entrenos:classes UP-TO-DATE
+> Task :entrenos:checkDebugDuplicateClasses
+> Task :motor-entrenos:jar
+> Task :comun:compileDebugJavaWithJavac NO-SOURCE
+> Task :comun:processDebugJavaRes
+> Task :entrenos:desugarDebugFileDependencies
+> Task :comun:bundleLibCompileToJarDebug
+> Task :entrenos:mergeExtDexDebug
+> Task :comun:bundleLibRuntimeToDirDebug
+> Task :comun:mapDebugSourceSetPaths
+> Task :comun:compileDebugLibraryResources
+> Task :comun:writeDebugAarMetadata
+> Task :entrenos:checkDebugAarMetadata
+> Task :entrenos:mapDebugSourceSetPaths
+> Task :entrenos:compileDebugNavigationResources
+> Task :entrenos:mergeLibDexDebug
+> Task :entrenos:createDebugCompatibleScreenManifests
+> Task :comun:extractDeepLinksDebug
+> Task :comun:processDebugManifest
+> Task :entrenos:extractDeepLinksDebug
+> Task :entrenos:mergeDebugResources
+> Task :entrenos:processDebugMainManifest
+> Task :entrenos:processDebugManifest
+> Task :comun:mergeDebugJniLibFolders
+> Task :comun:mergeDebugNativeLibs NO-SOURCE
+> Task :entrenos:processDebugManifestForPackage
+> Task :comun:copyDebugJniLibsProjectOnly
+> Task :entrenos:mergeDebugJniLibFolders
+> Task :entrenos:mergeDebugNativeLibs
+> Task :entrenos:processDebugResources
+> Task :entrenos:validateSigningDebug
+> Task :entrenos:writeDebugAppMetadata
+
+> Task :entrenos:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :entrenos:writeDebugSigningConfigVersions
+> Task :entrenos:preDebugAndroidTestBuild SKIPPED
+> Task :entrenos:mergeDebugAndroidTestManifest
+> Task :entrenos:processDebugAndroidTestManifest
+> Task :entrenos:generateDebugAndroidTestBuildConfig
+> Task :entrenos:generateDebugAndroidTestResources FROM-CACHE
+> Task :entrenos:packageDebugAndroidTestResources
+> Task :entrenos:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :entrenos:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :entrenos:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :entrenos:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :entrenos:generateDebugAndroidTestRFile
+> Task :entrenos:mergeDebugAndroidTestAssets
+> Task :entrenos:compressDebugAndroidTestAssets FROM-CACHE
+> Task :entrenos:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :entrenos:checkDebugAndroidTestDuplicateClasses
+> Task :entrenos:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :entrenos:mergeLibDexDebugAndroidTest
+> Task :entrenos:checkDebugAndroidTestAarMetadata
+> Task :entrenos:mapDebugAndroidTestSourceSetPaths
+> Task :entrenos:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :entrenos:mergeDebugAndroidTestJniLibFolders
+> Task :entrenos:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :entrenos:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :entrenos:validateSigningDebugAndroidTest
+> Task :entrenos:writeDebugAndroidTestSigningConfigVersions
+> Task :entrenos:mergeDebugAndroidTestResources
+> Task :entrenos:mergeExtDexDebugAndroidTest
+> Task :entrenos:processDebugAndroidTestResources
+> Task :entrenos:kspDebugKotlin
+> Task :entrenos:compileDebugKotlin
+> Task :entrenos:compileDebugJavaWithJavac
+> Task :entrenos:processDebugJavaRes
+> Task :entrenos:mergeDebugJavaResource
+> Task :entrenos:dexBuilderDebug
+> Task :entrenos:bundleDebugClassesToCompileJar
+> Task :entrenos:mergeProjectDexDebug
+> Task :entrenos:kspDebugAndroidTestKotlin
+> Task :entrenos:packageDebug
+> Task :entrenos:createDebugApkListingFileRedirect
+> Task :entrenos:assembleDebug
+
+> Task :entrenos:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/EntrenosTest.kt:65:27 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/EntrenosTest.kt:269:197 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/Pelicula.kt:69:27 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/Pelicula.kt:180:196 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+
+> Task :entrenos:compileDebugAndroidTestJavaWithJavac
+> Task :entrenos:processDebugAndroidTestJavaRes
+> Task :entrenos:mergeDebugAndroidTestJavaResource
+> Task :entrenos:dexBuilderDebugAndroidTest
+> Task :entrenos:mergeProjectDexDebugAndroidTest
+> Task :entrenos:packageDebugAndroidTest
+> Task :entrenos:createDebugAndroidTestApkListingFileRedirect
+> Task :entrenos:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798826703072.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/pitpat-controller/pitpat-controller/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 29s
+93 actionable tasks: 85 executed, 8 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
