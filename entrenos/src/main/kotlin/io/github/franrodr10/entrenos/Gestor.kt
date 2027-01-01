@@ -3,11 +3,14 @@ package io.github.franrodr10.entrenos
 import androidx.room.withTransaction
 import io.github.franrodr10.comun.CopiaCifrada
 import io.github.franrodr10.comun.Volcado
+import io.github.franrodr10.entrenos.motor.Andado
 import io.github.franrodr10.entrenos.motor.Calculos
 import io.github.franrodr10.entrenos.motor.Cambio
 import io.github.franrodr10.entrenos.motor.Decision
 import io.github.franrodr10.entrenos.motor.Estado
 import io.github.franrodr10.entrenos.motor.Fase
+import io.github.franrodr10.entrenos.motor.Foco
+import io.github.franrodr10.entrenos.motor.Pasos
 import io.github.franrodr10.entrenos.motor.PlanDieta
 import io.github.franrodr10.entrenos.motor.Regla
 import io.github.franrodr10.entrenos.motor.Reglas
@@ -16,6 +19,7 @@ import io.github.franrodr10.entrenos.motor.SEMANA_INICIAL
 import io.github.franrodr10.entrenos.motor.SesionTipo
 import io.github.franrodr10.entrenos.motor.Tipo
 import io.github.franrodr10.entrenos.motor.Umbrales
+import io.github.franrodr10.entrenos.motor.cuidar
 import io.github.franrodr10.entrenos.motor.diasParaCompensar
 import io.github.franrodr10.entrenos.motor.lunes
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +35,11 @@ data class Preferencias(
     val meta: Double? = null,
     val fase: Fase = Fase.BAJADA,
     val pasosExtra: Int = 0,
+    /** Lo que andaba cuando se calculó el plan. Nulo hasta tener una semana de datos. */
+    val pasosNormal: Int? = null,
+    val usarPasos: Boolean = false,
+    /** Si ya se le ha ofrecido contar los pasos y ha dicho que no. */
+    val pasosNo: Boolean = false,
     val umbrales: Umbrales = Umbrales(),
     val avisoEntreno: Boolean = true,
     val avisoDiario: LocalTime? = null,
@@ -48,6 +57,9 @@ data class Preferencias(
                 meta = v["meta"]?.toDoubleOrNull(),
                 fase = v["fase"]?.let(Fase::valueOf) ?: Fase.BAJADA,
                 pasosExtra = v["pasosExtra"]?.toIntOrNull() ?: 0,
+                pasosNormal = v["pasosNormal"]?.toIntOrNull(),
+                usarPasos = v["usarPasos"] == "si",
+                pasosNo = v["usarPasos"] == "no",
                 umbrales = Umbrales(
                     d("estancado", u.estancado), d("rapido", u.rapido), d("margen", u.margen), i("sobrecarga", u.sobrecarga),
                     d("suenoCorto", u.suenoCorto), i("cansancio", u.cansancio), i("molestia", u.molestia), d("suenoBueno", u.suenoBueno),
@@ -77,9 +89,32 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     private suspend fun <T> cambiar(bloque: suspend () -> T): T = withContext(Dispatchers.IO) {
         turno.withLock {
             val r = base.withTransaction { bloque().also { revisar() } }
+            cuenta++
             alCambiar()
             r
         }
+    }
+
+    // Deshacer
+
+    private var cuenta = 0L
+    /** Cómo estaba todo antes del último cambio hecho con un botón, y cuántos cambios iban. */
+    private var antes: Pair<Long, String>? = null
+
+    /** Un cambio que se puede deshacer mientras no se toque nada más. */
+    private suspend fun cambiarConVuelta(bloque: suspend () -> Unit) {
+        var foto = ""
+        cambiar { foto = Volcado.leer(base.openHelper.writableDatabase, APP, Base.TABLAS); bloque() }
+        antes = cuenta to foto
+    }
+
+    /** Falso si ya ha cambiado algo más y no se puede volver atrás sin perderlo. */
+    suspend fun deshacer(): Boolean {
+        val (marca, foto) = antes ?: return false
+        antes = null
+        if (marca != cuenta) return false
+        cambiar { Volcado.escribir(base.openHelper.writableDatabase, APP, Base.TABLAS, foto) }
+        return true
     }
 
     // Principio
@@ -130,6 +165,11 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
         consultas.guardar(s.copy(avisada = false))
     }
 
+    /** La pierna de la víspera de BJJ: se pasa a otro día o, si [dia] es nulo, se queda en torso. */
+    suspend fun arreglarPierna(id: Long, dia: LocalDate?) = cambiarConVuelta {
+        consultas.planificada(id)?.let { tocar(it.fecha); consultas.guardar(if (dia == null) it.copy(foco = Foco.TORSO.name) else it.copy(fecha = dia.toString(), avisada = false)) }
+    }
+
     suspend fun quitarSesion(s: FilaPlanificada) = cambiar { tocar(s.fecha); consultas.borrarPlanificada(s.id) }
 
     /** La semana tipo cambia las semanas que vienen, salvo las que Fran haya tocado. Durante el principio, también esta. */
@@ -178,6 +218,8 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
         val peso = Calculos.mediaPeso(diarios, hoy()) ?: diarios.firstOrNull { it.peso != null }?.peso ?: return@cambiar
         val fase = PlanDieta.faseInicial(peso, meta)
         poner("meta", meta.toString()); poner("fase", fase.name); poner("pasosExtra", "0")
+        // El plan nuevo ya cuenta con lo que anda ahora.
+        Pasos.normal(andado(), hoy())?.let { poner("pasosNormal", it.toString()) }
         consultas.borrarDietasFuturas(hoy().toString())
         consultas.anadir(FilaDieta.de(PlanDieta.calcular(peso, meta, fase), hoy()))
     }
@@ -185,6 +227,27 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     suspend fun ponerUmbral(clave: String, valor: String) = cambiar { poner("umbral.$clave", valor) }
     suspend fun ponerAvisoEntreno(si: Boolean) = cambiar { poner("avisoEntreno", if (si) "si" else "no") }
     suspend fun ponerAvisoDiario(hora: LocalTime?) = cambiar { poner("avisoDiario", hora?.toString().orEmpty()) }
+
+    // Pasos
+
+    private suspend fun andado(): Map<LocalDate, Int> = consultas.pasos().associate { LocalDate.parse(it.fecha) to it.pasos }
+
+    /** Guarda lo que ha leído y, la primera vez que hay una semana entera, lo toma como lo normal. */
+    suspend fun guardarPasos(nuevos: Map<LocalDate, Int>) {
+        val tenia = andado(); val distintos = nuevos.filter { (d, n) -> tenia[d] != n }
+        if (!preferencias().usarPasos || distintos.isEmpty() && preferencias().pasosNormal != null) return
+        cambiar {
+            consultas.guardarPasos(distintos.map { (d, n) -> FilaPaso(d.toString(), n) })
+            if (preferencias().pasosNormal == null) Pasos.normal(andado(), hoy())?.let { poner("pasosNormal", it.toString()) }
+        }
+    }
+
+    suspend fun usarPasos(si: Boolean) = cambiar {
+        poner("usarPasos", if (si) "si" else "no")
+        if (!si) { consultas.borrarPasos(); consultas.borrarAjuste("pasosNormal") }
+    }
+
+    suspend fun ponerObjetivoPasos(n: Int) = cambiar { preferencias().pasosNormal?.let { poner("pasosExtra", (n - it).toString()) } }
 
     // Propuestas
 
@@ -197,7 +260,7 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
             diarios = consultas.diarios().map { it.motor() }, hechas = consultas.hechas().map { it.motor() },
             planificadas = consultas.planificadas().map { it.motor() }, dolores = consultas.dolores().map { it.motor() },
             decisiones = consultas.propuestas().filter { it.respuesta != null }.map { Decision(Regla.valueOf(it.regla), Cambio.leer(it.cambio), LocalDate.parse(it.decidida!!), Respuesta.valueOf(it.respuesta!!)) },
-            umbrales = p.umbrales,
+            umbrales = p.umbrales, andado = Andado(if (p.usarPasos) andado() else emptyMap(), p.pasosNormal.takeIf { p.usarPasos }, p.pasosExtra),
         )
     }
 
@@ -213,7 +276,7 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     }
 
     /** Lo único que cambia el plan o la semana: que Fran acepte. */
-    suspend fun responder(p: FilaPropuesta, respuesta: Respuesta) = cambiar {
+    suspend fun responder(p: FilaPropuesta, respuesta: Respuesta) = cambiarConVuelta {
         consultas.guardar(p.copy(respuesta = respuesta.name, decidida = hoy().toString()))
         if (respuesta == Respuesta.ACEPTADA) aplicar(Cambio.leer(p.cambio))
     }
@@ -221,7 +284,8 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     private suspend fun aplicar(c: Cambio) {
         val plan = consultas.dietas().vigente(hoy())
         when (c) {
-            is Cambio.Pasos -> poner("pasosExtra", c.mas.toString())
+            is Cambio.Pasos -> poner("pasosExtra", (preferencias().pasosExtra + c.mas).toString())
+            Cambio.Seguir -> Unit
             is Cambio.Carbohidrato -> plan?.let { consultas.borrarDietasFuturas(hoy().toString()); consultas.anadir(FilaDieta.de(it.con(c.entreno, c.descanso), hoy())) }
             Cambio.Mantenimiento -> plan?.let {
                 poner("fase", Fase.MANTENIMIENTO.name)
@@ -231,7 +295,15 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
             is Cambio.Suavizar -> consultas.planificada(c.sesion)?.let { tocar(it.fecha); consultas.guardar(it.copy(suave = true)) }
             is Cambio.Quitar -> consultas.planificada(c.sesion)?.let { tocar(it.fecha); consultas.borrarPlanificada(it.id) }
             is Cambio.AnadirBjj -> { tocar(c.fecha.toString()); consultas.guardar(FilaPlanificada(0, c.fecha.toString(), Reglas.HORA_BJJ_TARDE.toString(), Tipo.BJJ.name, 60, null)) }
-            is Cambio.Evitar, is Cambio.Consultar -> Unit
+            is Cambio.Evitar -> cuidarZona(c.zona)
+            is Cambio.Consultar -> cuidarZona(c.zona)
+        }
+    }
+
+    private suspend fun cuidarZona(zona: String) = cuidar(zona, consultas.planificadas().map { it.motor() }, hoy()).forEach { (s, queda) ->
+        consultas.planificada(s.id)?.let { fila ->
+            tocar(fila.fecha)
+            if (queda == null) consultas.borrarPlanificada(fila.id) else consultas.guardar(fila.copy(foco = queda.foco?.name, suave = queda.suave))
         }
     }
 

@@ -29,7 +29,7 @@ jobs:
           $BT/apksigner sign --ks /tmp/p.jks --ks-pass pass:prueba1 --out salida/entrega-prueba.apk salida/entrenos-release-unsigned.apk
           $BT/aapt2 dump badging salida/entrega-prueba.apk > salida/apk.txt
           $BT/aapt2 dump xmltree --file AndroidManifest.xml salida/entrega-prueba.apk > salida/manifiesto.txt
-          if grep -E "permission.INTERNET|READ_SMS|RECEIVE_SMS|BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|REQUEST_INSTALL_PACKAGES|QUERY_ALL_PACKAGES" salida/manifiesto.txt; then echo "::error::Permiso prohibido"; exit 1; fi
+          if grep -E "permission.INTERNET|READ_SMS|RECEIVE_SMS|BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|REQUEST_INSTALL_PACKAGES|QUERY_ALL_PACKAGES|health.WRITE|health.READ_HEALTH_DATA" salida/manifiesto.txt; then echo "::error::Permiso prohibido"; exit 1; fi
       - name: Acelerar el emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Solo lectura y solo los pasos. Se pide cuando Fran lo activa. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
 
     <application
         android:name=".EntrenosApp"
@@ -26,6 +28,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Android exige poder enseñar para qué se leen los pasos; sin esto ni siquiera pregunta. -->
+        <activity android:name=".Privacidad" android:exported="false" />
+        <activity-alias
+            android:name=".PrivacidadPasos"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".Privacidad">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <receiver android:name=".Recordatorio" android:exported="false">
             <intent-filter>

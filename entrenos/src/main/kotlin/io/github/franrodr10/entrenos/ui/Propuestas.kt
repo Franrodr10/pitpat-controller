@@ -34,7 +34,7 @@ internal fun PantallaPropuestas(d: Datos, modelo: ModeloVista, cerrar: () -> Uni
         IconButton(cerrar, Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") }
         Column(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(10.dp)) {
             Text("Propuestas", style = MaterialTheme.typography.headlineMedium)
-            Secundario("La app propone y tú decides. Rechazar una regla la calla dos semanas; posponerla, dos días.")
+            Secundario("Con el primer botón el cambio se hace solo. Rechazar una regla la calla dos semanas; posponerla, dos días.")
             if (d.pendientes.isEmpty()) Text("No hay ninguna pendiente.", Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
             d.pendientes.forEach { TarjetaPropuesta(it, modelo) }
         }

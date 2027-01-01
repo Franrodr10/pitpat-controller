@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.franrodr10.entrenos.motor.Andado
+import io.github.franrodr10.entrenos.motor.Cambio
+import io.github.franrodr10.entrenos.motor.Pasos
+import io.github.franrodr10.entrenos.motor.hecho
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -25,7 +29,7 @@ import java.time.LocalTime
 data class Datos(
     val hoy: LocalDate,
     val plantilla: List<FilaPlantilla>, val planificadas: List<FilaPlanificada>, val hechas: List<FilaHecha>, val dolores: List<FilaDolor>,
-    val diarios: List<FilaDiario>, val dietas: List<FilaDieta>, val cenas: List<FilaCena>, val propuestas: List<FilaPropuesta>, val ajustes: Preferencias,
+    val diarios: List<FilaDiario>, val dietas: List<FilaDieta>, val cenas: List<FilaCena>, val propuestas: List<FilaPropuesta>, val pasos: List<FilaPaso>, val ajustes: Preferencias,
 ) {
     fun sesiones(dia: LocalDate) = planificadas.filter { it.fecha == dia.toString() }
     fun hechas(dia: LocalDate) = hechas.filter { it.fecha == dia.toString() }.sortedBy { it.hora }
@@ -34,10 +38,16 @@ data class Datos(
     fun plan(dia: LocalDate): PlanDieta? = dietas.vigente(dia)
     fun cenaQueCompensa(dia: LocalDate) = cenas.firstOrNull { dia in it.dias }
     val pendientes get() = propuestas.filter { it.respuesta == null }
+    val andado = Andado(if (ajustes.usarPasos) pasos.associate { LocalDate.parse(it.fecha) to it.pasos } else emptyMap(), ajustes.pasosNormal.takeIf { ajustes.usarPasos }, ajustes.pasosExtra)
+    /** Manos de carbohidrato que se suman hoy por haber andado por encima del objetivo. */
+    val manosPorPasos: Int get() = andado.objetivo?.let { o -> andado.dias[hoy]?.let { n -> ultimoPeso?.let { Pasos.manosDeMas(n, o, it) } } } ?: 0
     val ultimoPeso get() = diarios.firstOrNull { it.peso != null }?.peso
 }
 
 data class Aviso(val titulo: String, val texto: String)
+
+/** Un cambio recién hecho con un botón, para contarlo y poder deshacerlo. */
+data class Hecho(val texto: String, val cuando: Long = System.nanoTime())
 
 class ModeloVista(aplicacion: Application) : AndroidViewModel(aplicacion) {
     private val app = aplicacion as EntrenosApp
@@ -47,16 +57,18 @@ class ModeloVista(aplicacion: Application) : AndroidViewModel(aplicacion) {
     val aviso = MutableStateFlow<Aviso?>(null)
     val ocupado = MutableStateFlow(false)
 
+    val hecho = MutableStateFlow<Hecho?>(null)
+
     /** Sesión que hay que registrar: la trae un aviso. */
     val registrar = MutableStateFlow<Long?>(null)
 
     @Suppress("UNCHECKED_CAST")
     val datos: StateFlow<Datos?> = combine(
-        listOf<Flow<Any>>(dia, c.verPlantilla(), c.verPlanificadas(), c.verHechas(), c.verDolores(), c.verDiarios(), c.verDietas(), c.verCenas(), c.verPropuestas(), c.verAjustes()),
+        listOf<Flow<Any>>(dia, c.verPlantilla(), c.verPlanificadas(), c.verHechas(), c.verDolores(), c.verDiarios(), c.verDietas(), c.verCenas(), c.verPropuestas(), c.verPasos(), c.verAjustes()),
     ) { v ->
         Datos(
             v[0] as LocalDate, v[1] as List<FilaPlantilla>, v[2] as List<FilaPlanificada>, v[3] as List<FilaHecha>, v[4] as List<FilaDolor>,
-            v[5] as List<FilaDiario>, v[6] as List<FilaDieta>, v[7] as List<FilaCena>, v[8] as List<FilaPropuesta>, Preferencias.de(v[9] as List<FilaAjuste>),
+            v[5] as List<FilaDiario>, v[6] as List<FilaDieta>, v[7] as List<FilaCena>, v[8] as List<FilaPropuesta>, v[9] as List<FilaPaso>, Preferencias.de(v[10] as List<FilaAjuste>),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -72,8 +84,16 @@ class ModeloVista(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
-    fun alAbrir() { dia.value = gestor.hoy(); hacer { alAbrir() } }
-    fun responder(p: FilaPropuesta, r: Respuesta) = hacer { responder(p, r) }
+    fun alAbrir() { dia.value = gestor.hoy(); hacer { alAbrir(); leerPasos() } }
+
+    private suspend fun Gestor.leerPasos() { if (preferencias().usarPasos) Podometro.leer(app, hoy())?.let { guardarPasos(it) } }
+
+    /** Con el permiso recién dado, o para dejar de contarlos. */
+    fun usarPasos(si: Boolean) = hacer { usarPasos(si); leerPasos() }
+
+    fun responder(p: FilaPropuesta, r: Respuesta) = hacer { responder(p, r); if (r == Respuesta.ACEPTADA) hecho.value = Hecho(Cambio.leer(p.cambio).hecho) }
+    fun arreglarPierna(id: Long, dia: LocalDate?) = hacer { arreglarPierna(id, dia); hecho.value = Hecho(if (dia == null) "Cambiado a torso." else "Pierna, ${diaConArticulo(dia)}.") }
+    fun deshacer() = hacer { if (!deshacer()) aviso.value = Aviso("Ya no se puede deshacer", "Has cambiado algo más desde entonces. Puedes corregirlo a mano.") }
     fun dia(fecha: LocalDate, cambio: (FilaDiario) -> FilaDiario) = hacer { apuntarDia(fecha, cambio) }
     fun avisoDiario(hora: LocalTime?) = hacer { ponerAvisoDiario(hora) }
 

@@ -11,6 +11,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.franrodr10.entrenos.motor.Diario
 import io.github.franrodr10.entrenos.motor.Dolor
 import io.github.franrodr10.entrenos.motor.Foco
@@ -57,7 +59,7 @@ data class FilaDolor(@PrimaryKey(autoGenerate = true) val id: Long = 0, val hech
 
 @Entity(tableName = "diario")
 data class FilaDiario(@PrimaryKey val fecha: String, val peso: Double? = null, val sueno: Double? = null, val energia: Int? = null, val agujetas: Int? = null, val comida: String? = null) {
-    fun motor() = Diario(LocalDate.parse(fecha), peso, sueno, energia, agujetas)
+    fun motor() = Diario(LocalDate.parse(fecha), peso, sueno, energia, agujetas, comida == "A medias" || comida == "Libre")
     val vacio get() = peso == null && sueno == null && energia == null && agujetas == null && comida == null
 }
 
@@ -86,6 +88,10 @@ data class FilaPropuesta(
     /** Nula mientras está pendiente. */
     val respuesta: String? = null, val decidida: String? = null,
 )
+
+/** Los pasos de cada día, tal como los da Health Connect. El de hoy se va poniendo al día. */
+@Entity(tableName = "paso")
+data class FilaPaso(@PrimaryKey val fecha: String, val pasos: Int)
 
 /** Meta, fase, umbrales y avisos. Van en la base para que entren en la copia. */
 @Entity(tableName = "ajuste")
@@ -139,24 +145,36 @@ interface Consultas {
     @Upsert suspend fun guardar(fila: FilaPropuesta)
     @Query("DELETE FROM propuesta WHERE id = :id") suspend fun borrarPropuesta(id: Long)
 
+    @Query("SELECT * FROM paso ORDER BY fecha DESC") fun verPasos(): Flow<List<FilaPaso>>
+    @Query("SELECT * FROM paso ORDER BY fecha DESC") suspend fun pasos(): List<FilaPaso>
+    @Upsert suspend fun guardarPasos(filas: List<FilaPaso>)
+    @Query("DELETE FROM paso") suspend fun borrarPasos()
+
     @Query("SELECT * FROM ajuste") fun verAjustes(): Flow<List<FilaAjuste>>
     @Query("SELECT * FROM ajuste") suspend fun ajustes(): List<FilaAjuste>
     @Upsert suspend fun guardar(fila: FilaAjuste)
+    @Query("DELETE FROM ajuste WHERE clave = :clave") suspend fun borrarAjuste(clave: String)
 }
 
 @Database(
     entities = [
         FilaPlantilla::class, FilaSemana::class, FilaPlanificada::class, FilaHecha::class, FilaDolor::class, FilaDiario::class,
-        FilaDieta::class, FilaCena::class, FilaPropuesta::class, FilaAjuste::class,
+        FilaDieta::class, FilaCena::class, FilaPropuesta::class, FilaAjuste::class, FilaPaso::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class Base : RoomDatabase() {
     abstract fun consultas(): Consultas
 
     companion object {
         /** Todo lo que entra en la copia de seguridad. */
-        val TABLAS = listOf("plantilla", "semana", "planificada", "hecha", "dolor", "diario", "dieta", "cena", "propuesta", "ajuste")
-        fun abrir(contexto: Context): Base = Room.databaseBuilder(contexto, Base::class.java, "entrenos.db").build()
+        val TABLAS = listOf("plantilla", "semana", "planificada", "hecha", "dolor", "diario", "dieta", "cena", "propuesta", "ajuste", "paso")
+
+        /** De la 1.0 a la 1.1: solo se añade la tabla de pasos. */
+        private val DE_1_A_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("CREATE TABLE IF NOT EXISTS `paso` (`fecha` TEXT NOT NULL, `pasos` INTEGER NOT NULL, PRIMARY KEY(`fecha`))")
+        }
+
+        fun abrir(contexto: Context, nombre: String = "entrenos.db"): Base = Room.databaseBuilder(contexto, Base::class.java, nombre).addMigrations(DE_1_A_2).build()
     }
 }

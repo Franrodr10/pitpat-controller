@@ -25,8 +25,8 @@ data class Hecha(val fecha: LocalDate, val tipo: Tipo, val minutos: Int, val int
     val carga: Int get() = minutos * intensidad
 }
 
-/** El registro de un día. [sueno] son las horas de la noche anterior. */
-data class Diario(val fecha: LocalDate, val peso: Double? = null, val sueno: Double? = null, val energia: Int? = null, val agujetas: Int? = null)
+/** El registro de un día. [sueno] son las horas de la noche anterior; [fueraDePlan], si comió a medias o libre. */
+data class Diario(val fecha: LocalDate, val peso: Double? = null, val sueno: Double? = null, val energia: Int? = null, val agujetas: Int? = null, val fueraDePlan: Boolean = false)
 
 data class Dolor(val fecha: LocalDate, val zona: String, val intensidad: Int)
 

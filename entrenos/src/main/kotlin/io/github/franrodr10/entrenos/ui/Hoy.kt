@@ -51,6 +51,7 @@ import io.github.franrodr10.entrenos.motor.PlanDieta
 import io.github.franrodr10.entrenos.motor.Regla
 import io.github.franrodr10.entrenos.motor.Respuesta
 import io.github.franrodr10.entrenos.motor.Tipo
+import io.github.franrodr10.entrenos.motor.boton
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -99,6 +100,8 @@ internal fun PantallaHoy(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit,
         // Comida
         d.plan(hoy)?.let { Comida(d, it, modelo) }
 
+        PasosDeHoy(d, modelo)
+
         // Registro del día
         RegistroDiario(d, modelo)
 
@@ -121,14 +124,14 @@ internal fun zonasEnDescanso(d: Datos): List<String> = d.propuestas
 @Composable
 internal fun TarjetaPropuesta(p: FilaPropuesta, modelo: ModeloVista, modifier: Modifier = Modifier) {
     val regla = Regla.valueOf(p.regla)
-    val soloConsejo = Cambio.leer(p.cambio) is Cambio.Consultar
+    val cambio = Cambio.leer(p.cambio)
     Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(18.dp), Arrangement.spacedBy(8.dp)) {
             Text(regla.titulo, style = MaterialTheme.typography.titleSmall)
             Text(p.texto, style = MaterialTheme.typography.titleMedium)
             Text(p.motivo, style = MaterialTheme.typography.bodyMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Button({ modelo.responder(p, Respuesta.ACEPTADA) }) { Text(if (soloConsejo) "Entendido" else "Aceptar") }
+                Button({ modelo.responder(p, Respuesta.ACEPTADA) }) { Text(cambio.boton) }
                 OutlinedButton(
                     { modelo.responder(p, Respuesta.RECHAZADA) }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
@@ -141,7 +144,8 @@ internal fun TarjetaPropuesta(p: FilaPropuesta, modelo: ModeloVista, modifier: M
 
 internal fun manosDelDia(d: Datos, plan: PlanDieta, dia: LocalDate): Manos {
     val base = if (d.esEntreno(dia)) plan.entreno else plan.descanso
-    return if (d.cenaQueCompensa(dia) != null) base.copy(carbohidrato = (base.carbohidrato - 1).coerceAtLeast(2)) else base
+    val cena = if (d.cenaQueCompensa(dia) != null) base.copy(carbohidrato = (base.carbohidrato - 1).coerceAtLeast(2)) else base
+    return if (dia == d.hoy) cena.copy(carbohidrato = cena.carbohidrato + d.manosPorPasos) else cena
 }
 
 @Composable
@@ -150,13 +154,17 @@ private fun Comida(d: Datos, plan: PlanDieta, modelo: ModeloVista) {
     val cena = d.cenas.firstOrNull { it.fecha == d.hoy.toString() }
     Apartado(if (entreno) "Comida de un día de entreno" else "Comida de un día de descanso")
     FilaManos(manosDelDia(d, plan, d.hoy), Modifier.padding(horizontal = MARGEN))
-    val kcal = (if (entreno) plan.kcalEntreno else plan.kcalDescanso) - if (d.cenaQueCompensa(d.hoy) != null) PlanDieta.KCAL_MANO else 0
+    val kcal = (if (entreno) plan.kcalEntreno else plan.kcalDescanso) + (d.manosPorPasos - if (d.cenaQueCompensa(d.hoy) != null) 1 else 0) * PlanDieta.KCAL_MANO
     val extra = when {
         cena != null -> " Hoy tienes cena: disfrútala."
         d.cenaQueCompensa(d.hoy) != null -> " Una mano menos por la cena."
         else -> ""
     }
-    val pasos = if (d.ajustes.pasosExtra > 0) " Y unos ${miles(d.ajustes.pasosExtra)} pasos más de lo normal." else ""
+    val pasos = when {
+        d.manosPorPasos > 0 -> " Con ${if (d.manosPorPasos == 1) "una mano" else "dos manos"} más por lo que has andado."
+        d.andado.objetivo == null && d.ajustes.pasosExtra > 0 -> " Y unos ${miles(d.ajustes.pasosExtra)} pasos más de lo normal."
+        else -> ""
+    }
     Secundario("Unas ${miles(kcal)} kcal.$extra$pasos", Modifier.padding(horizontal = MARGEN, vertical = 8.dp))
     Row(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         val puesta = d.diario(d.hoy)?.comida

@@ -23,7 +23,9 @@ import io.github.franrodr10.comun.Titulo
 import io.github.franrodr10.entrenos.Datos
 import io.github.franrodr10.entrenos.fechaCorta
 import io.github.franrodr10.entrenos.horas
+import io.github.franrodr10.entrenos.miles
 import io.github.franrodr10.entrenos.motor.Calculos
+import io.github.franrodr10.entrenos.motor.Pasos
 import io.github.franrodr10.entrenos.motor.lunes
 import io.github.franrodr10.entrenos.numero
 import java.time.LocalDate
@@ -75,9 +77,21 @@ internal fun PantallaProgreso(d: Datos) {
         if (dormidas.isEmpty()) Secundario("Apunta en Hoy cuánto has dormido y aquí verás las tres últimas semanas.", Modifier.padding(horizontal = MARGEN))
         else Column(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(8.dp)) {
             Text("Duermes ${horas(dormidas.average())} de media", style = MaterialTheme.typography.titleMedium)
-            GraficaSueno(noches)
+            GraficaDias(noches, 10.0, listOf(0.0 to "0 h", 5.0 to "5 h", 10.0 to "10 h"), 7.0, "Horas de sueño de las últimas ${noches.size} noches.")
             Calculos.suenoTrasBjjTarde(hechas, diarios)?.let { (tras, resto) ->
                 Secundario("Después de un BJJ de noche duermes ${horas(tras)}; el resto de noches, ${horas(resto)}.")
+            }
+        }
+
+        if (d.ajustes.usarPasos) {
+            Apartado("Pasos")
+            val dias = diasEntre(d.hoy.minusDays(20), d.hoy).map { dia -> dia to d.andado.dias[dia]?.toDouble() }
+            if (dias.all { it.second == null }) Secundario("Todavía no ha llegado ninguno.", Modifier.padding(horizontal = MARGEN))
+            else Column(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(8.dp)) {
+                Text(Pasos.semana(d.andado.dias, d.hoy)?.let { "Esta semana andas ${miles(it)} al día" } ?: "Con cinco días saldrá tu media", style = MaterialTheme.typography.titleMedium)
+                val tope = (maxOf(dias.maxOf { it.second ?: 0.0 }, d.andado.objetivo?.toDouble() ?: 0.0, 5_000.0) / 5_000).let { kotlin.math.ceil(it) * 5_000 }
+                GraficaDias(dias, tope, listOf(0.0, tope / 2, tope).map { it to miles(it.toInt()) }, d.andado.objetivo?.toDouble(), "Pasos de las últimas tres semanas.")
+                d.andado.objetivo?.let { Secundario("Raya discontinua: tu objetivo, ${miles(it)}.") }
             }
         }
 

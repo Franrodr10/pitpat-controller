@@ -193,7 +193,7 @@ class EntrenosTest {
         runBlocking { pesos(36) { 94.0 }; pasado(4, 60, 5); app.gestor.alAbrir() }
         val plan = plan(); val semana = runBlocking { consultas.planificadas() }
         assertEquals(setOf(Regla.ESTANCADO.name, Regla.SOBRECARGA.name), propuestas().map { it.regla }.toSet())
-        abrir(); esperar("Ver las 2 propuestas"); foto("20-hoy-propuesta"); tocar("Ver las 2 propuestas"); esperar("La app propone y tú decides"); foto("21-propuestas")
+        abrir(); esperar("Ver las 2 propuestas"); foto("20-hoy-propuesta"); tocar("Ver las 2 propuestas"); esperar("el cambio se hace solo"); foto("21-propuestas")
         assertEquals(plan, plan()); assertEquals(semana, runBlocking { consultas.planificadas() }); assertEquals(0, preferencias().pasosExtra)
 
         // Rechazar la sobrecarga: la semana no cambia y la regla calla catorce días.
@@ -209,7 +209,7 @@ class EntrenosTest {
 
         // Aceptar andar más: cambian los pasos, no la comida. Y ninguna otra de dieta en catorce días.
         ponerHora(martes, 9, 0); runBlocking { pesos(36) { 94.0 }; app.gestor.alAbrir() }
-        esperar("Andar unos 1.500 pasos más"); tocar("Aceptar")
+        esperar("Andar unos 1.500 pasos más"); tocar("Andar más")
         hasta("pasos") { preferencias().pasosExtra == 1500 }; assertEquals(plan, plan())
         for ((dias, sale) in listOf(13L to false, 14L to true)) {
             ponerHora(martes.plusDays(dias), 9, 0); runBlocking { pesos(36) { 94.0 }; app.gestor.alAbrir() }
@@ -232,7 +232,7 @@ class EntrenosTest {
         empezado(95.0, 90.0)
         runBlocking { pesos(21) { 90.3 }; app.gestor.alAbrir() }
         val plan = plan()
-        abrir(); esperar("Pasar a mantenimiento"); tocar("Aceptar"); hasta("mantenimiento") { preferencias().fase == Fase.MANTENIMIENTO }
+        abrir(); esperar("Pasar a mantenimiento:"); tocar("Pasar a mantenimiento"); hasta("mantenimiento") { preferencias().fase == Fase.MANTENIMIENTO }
         assertEquals(plan.con(1, 1), plan())
         ponerHora(martes.plusWeeks(1), 9, 0); assertEquals("otra mano a la semana", plan.con(2, 2), plan()); ponerHora(martes, 9, 0)
 
@@ -311,6 +311,80 @@ class EntrenosTest {
         IntentFilter(accion).apply { addDataType("*/*"); addDataType("application/octet-stream") },
         Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uri)), true,
     ).also(instrumentacion::addMonitor)
+
+    // Lo nuevo de la 1.1
+
+    @Test fun un_boton_hace_el_cambio() {
+        empezado(); val miercoles = martes.plusDays(1)
+        runBlocking { consultas.planificadas().first { it.foco == "PIERNA" && it.fecha < martes.lunes().plusWeeks(1).toString() }.let { app.gestor.guardarSesion(it.copy(fecha = miercoles.toString())) } }
+        fun pierna() = runBlocking { consultas.planificadas() }.first { it.tipo == Tipo.GIMNASIO.name && it.fecha >= martes.toString() }
+        abrir(); tocar("Semana"); esperar("Pierna el miércoles y BJJ al día siguiente"); foto("14-pierna-botones")
+        tocar("Cambiar a torso"); esperar("Cambiado a torso."); foto("15-hecho"); assertEquals("TORSO", pierna().foco); assertFalse(hay("Pierna el miércoles"))
+        tocar("Deshacer"); esperar("Pierna el miércoles"); assertEquals("PIERNA" to miercoles.toString(), pierna().let { it.foco to it.fecha })
+        tocar("Pasarla al viernes"); esperar("Pierna, el viernes 12."); assertEquals("PIERNA" to martes.plusDays(3).toString(), pierna().let { it.foco to it.fecha })
+        cerrar()
+
+        // Tercera molestia de hombro: el botón cambia las sesiones, y deshacer las deja como estaban.
+        runBlocking {
+            listOf(0L, 2L, 5L).forEach { n -> app.gestor.hoy().minusDays(n).toString().let { f -> app.gestor.registrar(FilaHecha(0, null, f, "19:30", Tipo.BJJ.name, 90, 6, 5, 2), mapOf("hombro" to 6)) } }
+        }
+        val semana = runBlocking { consultas.planificadas() }
+        abrir(); esperar("Molestia repetida"); esperar("BJJ suave, sin boxeo y pierna en vez de torso"); foto("16-molestia-boton"); tocar("Cambiar mis sesiones"); esperar("Dos semanas cambiadas"); foto("17-molestia-hecho")
+        runBlocking { consultas.planificadas() }.filter { it.fecha < martes.plusDays(14).toString() && !it.hecha }.let { s -> assertTrue(s.isNotEmpty()); assertTrue(s.none { it.tipo == Tipo.BOXEO.name }); assertTrue(s.filter { it.tipo == Tipo.BJJ.name }.all { it.suave }) }
+        tocar("Deshacer"); hasta("todo como estaba") { consultas.planificadas() == semana && consultas.propuestas().single().respuesta == null }
+        // Si se ha tocado otra cosa, no se vuelve atrás a ciegas.
+        tocar("Cambiar mis sesiones"); esperar("Dos semanas cambiadas"); runBlocking { app.gestor.apuntarDia(martes) { it.copy(sueno = 7.0) } }
+        tocar("Deshacer"); esperar("Ya no se puede deshacer"); assertEquals(7.0, runBlocking { consultas.diario(martes.toString()) }!!.sueno!!, 0.0)
+    }
+
+    private val hoyDeVerdad: LocalDate get() = LocalDate.now()
+
+    /** Health Connect no admite pasos en el futuro, así que aquí el reloj es el del emulador. */
+    private fun ponerPasos(dias: Map<LocalDate, Int>) {
+        listOf("READ_STEPS", "WRITE_STEPS").forEach { instrumentacion.uiAutomation.grantRuntimePermission(app.packageName, "android.permission.health.$it") }
+        val zona = ZoneId.systemDefault(); val ahora = java.time.Instant.now()
+        val filas = dias.map { (d, n) ->
+            val fin = d.atTime(22, 0).atZone(zona).toInstant().coerceAtMost(ahora.minusSeconds(60)); val inicio = d.atTime(0, 1).atZone(zona).toInstant().coerceAtMost(fin.minusSeconds(60))
+            android.health.connect.datatypes.StepsRecord.Builder(android.health.connect.datatypes.Metadata.Builder().setClientRecordId("prueba-$d").setClientRecordVersion(System.nanoTime()).build(), inicio, fin, n.toLong()).build()
+        }
+        val fallo = java.util.concurrent.CompletableFuture<String>()
+        app.getSystemService(android.health.connect.HealthConnectManager::class.java).insertRecords(filas, app.mainExecutor, object : android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException> {
+            override fun onResult(r: android.health.connect.InsertRecordsResponse) { fallo.complete("") }
+            override fun onError(e: android.health.connect.HealthConnectException) { fallo.complete(e.toString()) }
+        })
+        assertEquals("", fallo.get(20, java.util.concurrent.TimeUnit.SECONDS))
+    }
+
+    @Test fun pasos_de_verdad() {
+        EntrenosApp.reloj = Clock.systemDefaultZone(); val hoy = hoyDeVerdad
+        empezado(95.0, 90.0); ponerPasos((1L..20L).associate { hoy.minusDays(it) to 7200 } + (hoy to 3000))
+        abrir(); esperar("Contar mis pasos"); bajarA("Contar mis pasos"); foto("80-pasos-oferta"); tocar("Contar mis pasos")
+        esperar("de 7.200"); assertEquals(7200, preferencias().pasosNormal); assertEquals(3000, runBlocking { consultas.pasos() }.first().pasos); bajarA("Pasos"); foto("81-pasos-hoy")
+        fun manos() = io.github.franrodr10.entrenos.motor.Pasos.manosDeMas(runBlocking { consultas.pasos() }.first().pasos, 7200, 95.0)
+        assertEquals(0, manos())
+
+        // Un día de mucho andar: se suma a la comida sin pedir nada.
+        cerrar(); ponerPasos(mapOf(hoy to 13_500)); abrir(); esperar("una mano más por lo que has andado"); assertEquals(1, manos()); foto("82-pasos-de-mas")
+        bajarA("por encima"); foto("83-pasos-detalle")
+
+        // Peso parado: propone subir el objetivo con cifras, y el botón lo sube.
+        runBlocking { pesos(36) { 94.0 }; app.gestor.alAbrir() }
+        regla.onNodeWithTag("hoy").performTouchInput { down(center); moveBy(Offset(0f, 4000f)); up() }
+        esperar("Subir tu objetivo de 7.200 a 8.700 pasos"); foto("84-pasos-propuesta"); tocar("Andar más"); esperar("Objetivo de pasos cambiado."); assertEquals(1500, preferencias().pasosExtra); esperar("de 8.700"); foto("85-pasos-aceptada")
+        tocar("Progreso"); esperar("Esta semana andas 7.200 al día"); bajarA("Esta semana andas"); foto("86-pasos-progreso")
+        tocar("Ajustes"); esperar("Semana tipo"); bajarA("Objetivo al día"); regla.onNodeWithContentDescription("Más objetivo de pasos").performScrollTo().performClick(); hasta("objetivo a mano") { app.gestor.preferencias().pasosExtra == 2000 }; foto("87-pasos-ajustes")
+
+        // Dejar de contarlos los borra.
+        tocar("Contar mis pasos"); hasta("pasos borrados") { consultas.pasos().isEmpty() && !app.gestor.preferencias().usarPasos }
+        tocar("Hoy"); esperar("Registrar otro entreno"); assertFalse("no insiste", hay("Contar mis pasos"))
+    }
+
+    @Test fun viene_de_la_1_0() {
+        val nombre = "vieja.db"; app.deleteDatabase(nombre)
+        Base.abrir(app, nombre).let { b -> runBlocking { b.consultas().guardar(FilaAjuste("meta", "90.0")); b.consultas().guardar(FilaDiario("2027-01-04", 95.0)) }; b.openHelper.writableDatabase.run { execSQL("DROP TABLE paso"); execSQL("DELETE FROM room_master_table"); version = 1 }; b.close() }
+        Base.abrir(app, nombre).let { b -> runBlocking { assertEquals("90.0", b.consultas().ajustes().single().valor); assertEquals(95.0, b.consultas().diario("2027-01-04")!!.peso!!, 0.0); assertEquals(0, b.consultas().pasos().size) }; assertEquals(2, b.openHelper.readableDatabase.version); b.close() }
+        app.deleteDatabase(nombre)
+    }
 
     /** Todas las tablas menos la fecha de la última copia, que se apunta después de guardarla. */
     private fun volcado(): Map<String, List<String>> = Base.TABLAS.associateWith { t ->

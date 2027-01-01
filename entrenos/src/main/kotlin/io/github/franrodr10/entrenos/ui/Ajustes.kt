@@ -74,6 +74,8 @@ internal fun PantallaAjustes(d: Datos, modelo: ModeloVista, verPropuestas: () ->
         Secundario("Los cambios valen desde la semana que viene. Esta se cambia en Semana.", Modifier.padding(horizontal = MARGEN))
         ListaPlantilla(d, modelo, tambienEsta = false)
 
+        AjustesPasos(d, modelo)
+
         Apartado("Avisos")
         if (!conPermiso && Build.VERSION.SDK_INT >= 33) Fila("Los avisos están apagados", "Sin ellos tienes que acordarte tú.") { TextButton({ permiso.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("Permitir") } }
         Interruptor("Al acabar cada entreno", a.avisoEntreno) { modelo.hacer { ponerAvisoEntreno(it) } }
@@ -132,7 +134,7 @@ internal fun PantallaAjustes(d: Datos, modelo: ModeloVista, verPropuestas: () ->
 }
 
 @Composable
-private fun Fila(texto: String, debajo: String?, accion: @Composable () -> Unit) {
+internal fun Fila(texto: String, debajo: String?, accion: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = MARGEN, vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(texto, style = MaterialTheme.typography.bodyLarge)
@@ -143,7 +145,7 @@ private fun Fila(texto: String, debajo: String?, accion: @Composable () -> Unit)
 }
 
 @Composable
-private fun Interruptor(texto: String, puesto: Boolean, cambiar: (Boolean) -> Unit) {
+internal fun Interruptor(texto: String, puesto: Boolean, cambiar: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().toggleable(puesto, role = Role.Switch, onValueChange = cambiar).padding(horizontal = MARGEN, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Text(texto, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(puesto, null)

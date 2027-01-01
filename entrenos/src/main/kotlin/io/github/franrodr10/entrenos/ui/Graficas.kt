@@ -150,19 +150,19 @@ internal fun GraficaCarga(barras: List<BarraCarga>, habitual: Int?, modifier: Mo
     }
 }
 
-/** Horas dormidas cada noche, con la línea de las siete horas. */
+/** Una barra por día, con una raya discontinua en [raya] si la hay. */
 @Composable
-internal fun GraficaSueno(noches: List<Pair<LocalDate, Double?>>, modifier: Modifier = Modifier) {
+internal fun GraficaDias(dias: List<Pair<LocalDate, Double?>>, maximo: Double, marcas: List<Pair<Double, String>>, raya: Double?, descripcion: String, modifier: Modifier = Modifier) {
     val medidor = rememberTextMeasurer(); val c = MaterialTheme.colorScheme
     val estilo = MaterialTheme.typography.bodySmall.merge(Cifras).copy(color = c.onSurfaceVariant)
-    Canvas(modifier.fillMaxWidth().height(130.dp).clearAndSetSemantics { contentDescription = "Horas de sueño de las últimas ${noches.size} noches." }) {
-        val izq = 34.dp.toPx(); val abajo = size.height - 22.dp.toPx(); val arriba = 6.dp.toPx(); val maximo = 10.0
+    Canvas(modifier.fillMaxWidth().height(130.dp).clearAndSetSemantics { contentDescription = descripcion }) {
+        val izq = marcas.maxOf { medidor.measure(it.second, estilo).size.width } + 8.dp.toPx(); val abajo = size.height - 22.dp.toPx(); val arriba = 6.dp.toPx()
         fun y(v: Double) = (abajo - (abajo - arriba) * v / maximo).toFloat()
-        listOf(0.0, 5.0, 10.0).forEach { drawLine(c.outlineVariant, Offset(izq, y(it)), Offset(size.width, y(it)), 1.dp.toPx()); etiqueta(medidor, "${it.toInt()} h", estilo, izq - 6.dp.toPx(), y(it), ancla = 1f) }
-        val hueco = (size.width - izq) / noches.size; val ancho = (hueco - 2.dp.toPx()).coerceAtMost(14.dp.toPx()); val r = CornerRadius(3.dp.toPx())
-        noches.forEachIndexed { i, (_, h) -> if (h != null) { val x = izq + hueco * i + (hueco - ancho) / 2; drawPath(Path().apply { addRoundRect(RoundRect(Rect(x, y(h.coerceAtMost(maximo)), x + ancho, abajo), r, r, CornerRadius.Zero, CornerRadius.Zero)) }, c.primary) } }
-        drawLine(c.onSurface, Offset(izq, y(7.0)), Offset(size.width, y(7.0)), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-        etiqueta(medidor, fechaCorta(noches.first().first), estilo, izq, size.height, vertical = 1f); etiqueta(medidor, fechaCorta(noches.last().first), estilo, size.width, size.height, ancla = 1f, vertical = 1f)
+        marcas.forEach { (v, texto) -> drawLine(c.outlineVariant, Offset(izq, y(v)), Offset(size.width, y(v)), 1.dp.toPx()); etiqueta(medidor, texto, estilo, izq - 6.dp.toPx(), y(v), ancla = 1f) }
+        val hueco = (size.width - izq) / dias.size; val ancho = (hueco - 2.dp.toPx()).coerceAtMost(14.dp.toPx()); val r = CornerRadius(3.dp.toPx())
+        dias.forEachIndexed { i, (_, h) -> if (h != null) { val x = izq + hueco * i + (hueco - ancho) / 2; drawPath(Path().apply { addRoundRect(RoundRect(Rect(x, y(h.coerceAtMost(maximo)), x + ancho, abajo), r, r, CornerRadius.Zero, CornerRadius.Zero)) }, c.primary) } }
+        raya?.let { drawLine(c.onSurface, Offset(izq, y(it)), Offset(size.width, y(it)), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))) }
+        etiqueta(medidor, fechaCorta(dias.first().first), estilo, izq, size.height, vertical = 1f); etiqueta(medidor, fechaCorta(dias.last().first), estilo, size.width, size.height, ancla = 1f, vertical = 1f)
     }
 }
 

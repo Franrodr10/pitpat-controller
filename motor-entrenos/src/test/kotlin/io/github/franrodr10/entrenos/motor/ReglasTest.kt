@@ -18,8 +18,8 @@ class ReglasTest {
     /** Un pesaje al día durante cinco semanas: [peso] hoy y [bajada] kg por semana hacia atrás. */
     private fun pesos(peso: Double, bajada: Double, dias: Int = 36) = (0 until dias).map { Diario(hoy.minusDays(it.toLong()), peso = peso + bajada * it / 7) }
     private fun estado(diarios: List<Diario> = emptyList(), fase: Fase = Fase.BAJADA, hechas: List<Hecha> = emptyList(), planificadas: List<Planificada> = emptyList(),
-        dolores: List<Dolor> = emptyList(), decisiones: List<Decision> = emptyList(), plan: PlanDieta = this.plan) =
-        Estado(hoy, meta, fase, plan, 4, diarios, hechas, planificadas, dolores, decisiones)
+        dolores: List<Dolor> = emptyList(), decisiones: List<Decision> = emptyList(), plan: PlanDieta = this.plan, andado: Andado = Andado()) =
+        Estado(hoy, meta, fase, plan, 4, diarios, hechas, planificadas, dolores, decisiones, andado = andado)
     private fun propone(e: Estado, regla: Regla) = Reglas.evaluar(e).firstOrNull { it.regla == regla }
     private fun hace(d: Long) = hoy.minusDays(d)
     private fun decidida(regla: Regla, cambio: Cambio, hace: Long, r: Respuesta) = Decision(regla, cambio, hoy.minusDays(hace), r)
@@ -169,6 +169,91 @@ class ReglasTest {
         assertNull(propone(estado(bien, hechas = cuatroSemanas, planificadas = plan, decisiones = listOf(decidida(Regla.HUECO_BJJ, Cambio.AnadirBjj(hoy), 1, Respuesta.ACEPTADA))), Regla.HUECO_BJJ))
     }
 
+    // Comida apuntada
+
+    private fun conComida(diarios: List<Diario>, fuera: Int) = diarios.map { if (it.fecha > hace(fuera.toLong())) it.copy(fueraDePlan = true) else it }
+
+    @Test fun `estancado tras muchos dias fuera del plan propone seguirlo antes de tocar nada`() {
+        assertEquals(Cambio.Seguir, propone(estado(conComida(pesos(94.0, 0.0), 5)), Regla.ESTANCADO)?.cambio)
+        assertEquals(Cambio.Pasos(1500), propone(estado(conComida(pesos(94.0, 0.0), 4)), Regla.ESTANCADO)?.cambio, "cuatro días no bastan")
+        val seguido = decidida(Regla.ESTANCADO, Cambio.Seguir, 14, Respuesta.ACEPTADA)
+        assertEquals(Cambio.Pasos(1500), propone(estado(conComida(pesos(94.0, 0.0), 9), decisiones = listOf(seguido)), Regla.ESTANCADO)?.cambio, "no se pide dos veces seguidas")
+        assertNull(propone(estado(conComida(pesos(94.0, 0.3), 9)), Regla.ESTANCADO), "si el peso baja, comer libre no importa")
+    }
+
+    // Pasos
+
+    private fun andado(alDia: Int, normal: Int? = alDia, extra: Int = 0, dias: Long = 28) = Andado((0L..dias).associate { hace(it) to alDia }, normal, extra)
+
+    @Test fun `con los pasos conectados sube el objetivo con cifras y se para en el tope`() {
+        val p = propone(estado(pesos(94.0, 0.0), andado = andado(7200)), Regla.ESTANCADO)!!
+        assertEquals(Cambio.Pasos(1500), p.cambio); assertTrue("de 7.200 a 8.700" in p.texto, p.texto); assertTrue("andas 7.200" in p.motivo, p.motivo)
+        // Ya subió una vez y lo cumple: sube otra; no hace falta tocar la comida todavía.
+        val antes = decidida(Regla.ESTANCADO, Cambio.Pasos(1500), 14, Respuesta.ACEPTADA)
+        assertEquals(Cambio.Pasos(1500), propone(estado(pesos(94.0, 0.0), decisiones = listOf(antes), andado = andado(8700, 7200, 1500)), Regla.ESTANCADO)?.cambio)
+        assertEquals(Cambio.Carbohidrato(0, -1), propone(estado(pesos(94.0, 0.0), andado = andado(10_000)), Regla.ESTANCADO)?.cambio, "por encima de 11.000 no insiste en andar")
+    }
+
+    @Test fun `si acepto andar mas y no llega, primero cumplirlo y luego la comida`() {
+        val acepto = decidida(Regla.ESTANCADO, Cambio.Pasos(1500), 14, Respuesta.ACEPTADA); val corto = andado(7100, 7200, 1500)
+        assertEquals(Cambio.Seguir, propone(estado(pesos(94.0, 0.0), decisiones = listOf(acepto), andado = corto), Regla.ESTANCADO)?.cambio)
+        val seguido = decidida(Regla.ESTANCADO, Cambio.Seguir, 14, Respuesta.ACEPTADA)
+        assertEquals(Cambio.Carbohidrato(0, -1), propone(estado(pesos(94.0, 0.0), decisiones = listOf(acepto.copy(fecha = hace(28)), seguido), andado = corto), Regla.ESTANCADO)?.cambio)
+        val no = decidida(Regla.ESTANCADO, Cambio.Pasos(1500), 14, Respuesta.RECHAZADA)
+        assertEquals(Cambio.Carbohidrato(0, -1), propone(estado(pesos(94.0, 0.0), decisiones = listOf(no), andado = andado(7200)), Regla.ESTANCADO)?.cambio, "si no quiso andar más, no se le repite")
+    }
+
+    @Test fun `bajar rapido quita primero los pasos que acepto de mas`() {
+        val p = propone(estado(pesos(94.0, 0.7), andado = andado(8700, 7200, 1500)), Regla.RAPIDO)!!
+        assertEquals(Cambio.Pasos(-1500), p.cambio); assertTrue("Bajar tu objetivo de 8.700 a 7.200" in p.texto, p.texto)
+        assertEquals(Cambio.Carbohidrato(1, 0), propone(estado(pesos(94.0, 0.7), andado = andado(7200)), Regla.RAPIDO)?.cambio, "sin pasos de más, a comer")
+    }
+
+    @Test fun `en mantenimiento tambien usa los pasos`() {
+        assertEquals(Cambio.Pasos(1500), propone(estado(pesos(91.8, -0.1), Fase.MANTENIMIENTO, andado = andado(7200)), Regla.FRANJA)?.cambio)
+        assertEquals(Cambio.Pasos(-1500), propone(estado(pesos(88.5, 0.1), Fase.MANTENIMIENTO, andado = andado(8700, 7200, 1500)), Regla.FRANJA)?.cambio)
+    }
+
+    @Test fun `lo normal sale de los dias completos con datos`() {
+        assertNull(Pasos.normal((0L..6L).associate { hace(it) to 8000 }, hoy), "hoy no cuenta: solo hay seis")
+        assertEquals(8000, Pasos.normal((0L..7L).associate { hace(it) to 8000 } + (hoy to 200), hoy))
+        assertEquals(8000, Pasos.normal((1L..8L).associate { hace(it) to if (it == 3L) 0 else 8000 }, hoy), "un día a cero es un día sin datos")
+        assertNull(Pasos.semana((1L..4L).associate { hace(it) to 8000 }, hoy))
+    }
+
+    @Test fun `andar de mas suma manos enteras, hasta dos, y andar poco no quita`() {
+        assertEquals(0, Pasos.manosDeMas(3000, 8000, 85.0)); assertEquals(0, Pasos.manosDeMas(13_000, 8000, 85.0))
+        assertEquals(1, Pasos.manosDeMas(14_000, 8000, 85.0)); assertEquals(2, Pasos.manosDeMas(20_000, 8000, 85.0)); assertEquals(2, Pasos.manosDeMas(60_000, 8000, 85.0))
+        assertEquals(31, Pasos.kcal(1000, 85.0))
+    }
+
+    // Cambios de la semana con un botón
+
+    @Test fun `cuidar el hombro cambia boxeo, torso y BJJ, y nada mas`() {
+        fun g(id: Long, f: LocalDate, foco: Foco) = p(id, f, Tipo.GIMNASIO).copy(foco = foco)
+        val semana = listOf(p(1, hoy, Tipo.BOXEO), p(2, hoy.plusDays(1), Tipo.BJJ), g(3, hoy, Foco.TORSO), g(4, hoy.plusDays(3), Foco.TORSO), g(5, hoy.plusDays(4), Foco.PIERNA), p(6, hoy.plusDays(14), Tipo.BJJ), p(7, hace(1), Tipo.BJJ), p(8, hoy, Tipo.BJJ).copy(hecha = true))
+        val c = cuidar("hombro", semana, hoy).mapKeys { it.key.id }
+        assertEquals(setOf(1L, 2L, 3L, 4L), c.keys)
+        assertNull(c[1L]); assertEquals(true, c[2L]!!.suave); assertEquals(Foco.PIERNA, c[4L]!!.foco)
+        assertEquals(Foco.TORSO to true, c[3L]!!.let { it.foco to it.suave }, "la víspera de BJJ no se pone pierna")
+        assertEquals("Dos semanas cuidándola: BJJ suave, sin boxeo y pierna en vez de torso.", resumenCuidar("hombro", semana, hoy))
+    }
+
+    @Test fun `cuidar la rodilla y la espalda`() {
+        val semana = listOf(p(1, hoy, Tipo.BOXEO), p(2, hoy.plusDays(1), Tipo.BJJ), p(3, hoy.plusDays(3), Tipo.GIMNASIO).copy(foco = Foco.PIERNA))
+        cuidar("rodilla", semana, hoy).mapKeys { it.key.id }.let { assertEquals(true, it[1L]!!.suave); assertEquals(Foco.TORSO, it[3L]!!.foco) }
+        cuidar("espalda", semana, hoy).values.forEach { assertEquals(true, it!!.suave) }
+        assertEquals("Dos semanas cuidándola: BJJ suave, boxeo suave y torso en vez de pierna.", resumenCuidar("rodilla", semana, hoy))
+        assertEquals("Dejar descansar esa zona dos semanas.", resumenCuidar("rodilla", emptyList(), hoy))
+    }
+
+    @Test fun `la pierna se mueve al descanso mas cercano que no sea vispera de BJJ`() {
+        val pierna = p(1, lunes.plusDays(2), Tipo.GIMNASIO).copy(foco = Foco.PIERNA)
+        val semana = listOf(p(2, lunes, Tipo.BOXEO), p(3, lunes.plusDays(1), Tipo.BJJ), pierna, p(4, lunes.plusDays(3), Tipo.BJJ))
+        assertEquals(lunes.plusDays(4), diaParaPierna(semana, pierna, hoy), "el viernes")
+        assertNull(diaParaPierna(semana + (4L..6L).map { p(10 + it, lunes.plusDays(it), Tipo.GIMNASIO) }, pierna, hoy))
+    }
+
     // Respuestas
 
     @Test fun `rechazar calla la regla catorce dias y posponer dos`() {
@@ -179,8 +264,9 @@ class ReglasTest {
     }
 
     @Test fun `los cambios se guardan y se leen igual`() {
-        for (c in listOf(Cambio.Pasos(1500), Cambio.Carbohidrato(1, -1), Cambio.Mantenimiento, Cambio.Suavizar(3), Cambio.Quitar(4), Cambio.Evitar("rodilla"), Cambio.Consultar("cuello"), Cambio.AnadirBjj(hoy)))
-            assertEquals(c, Cambio.leer(c.codificar()))
+        for (c in listOf(Cambio.Pasos(1500), Cambio.Carbohidrato(1, -1), Cambio.Mantenimiento, Cambio.Suavizar(3), Cambio.Quitar(4), Cambio.Evitar("rodilla"), Cambio.Consultar("cuello"), Cambio.AnadirBjj(hoy), Cambio.Seguir, Cambio.Pasos(-1500))) {
+            assertEquals(c, Cambio.leer(c.codificar())); assertTrue(c.boton.isNotBlank() && c.hecho.isNotBlank())
+        }
     }
 }
 

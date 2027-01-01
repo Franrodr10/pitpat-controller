@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.franrodr10.comun.Cifras
-import io.github.franrodr10.comun.Franja
 import io.github.franrodr10.comun.MARGEN
 import io.github.franrodr10.comun.Secundario
 import io.github.franrodr10.entrenos.DIAS
@@ -52,6 +51,7 @@ import io.github.franrodr10.entrenos.miles
 import io.github.franrodr10.entrenos.motor.Calculos
 import io.github.franrodr10.entrenos.motor.Foco
 import io.github.franrodr10.entrenos.motor.Tipo
+import io.github.franrodr10.entrenos.motor.diaParaPierna
 import io.github.franrodr10.entrenos.motor.lunes
 
 @Composable
@@ -74,7 +74,12 @@ internal fun PantallaSemana(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Un
         }
         Carga(d, salto, Modifier.padding(horizontal = MARGEN, vertical = 16.dp))
         Calculos.piernaAntesDeBjj(d.planificadas.map { it.motor() }.filter { it.fecha >= maxOf(lunes, d.hoy) && it.fecha <= domingo.plusDays(1) }).filter { it.fecha <= domingo }.forEach {
-            Franja("Pierna el ${DIAS[it.fecha.dayOfWeek.value - 1].lowercase()} y BJJ al día siguiente: mejor torso, o cámbialo de día.", LocalExtra.current.fondoAviso, LocalExtra.current.aviso, Modifier.padding(horizontal = MARGEN, vertical = 4.dp))
+            val otroDia = diaParaPierna(d.planificadas.map { p -> p.motor() }, it, d.hoy)
+            FranjaConBotones(
+                "Pierna el ${DIAS[it.fecha.dayOfWeek.value - 1].lowercase()} y BJJ al día siguiente.",
+                listOfNotNull("Cambiar a torso" to { modelo.arreglarPierna(it.id, null) }, otroDia?.let { dia -> "Pasarla al ${DIAS[dia.dayOfWeek.value - 1].lowercase()}" to { modelo.arreglarPierna(it.id, dia) } }),
+                Modifier.padding(horizontal = MARGEN, vertical = 4.dp),
+            )
         }
         (0L..6L).map(lunes::plusDays).forEach { dia ->
             val hechas = d.hechas(dia)

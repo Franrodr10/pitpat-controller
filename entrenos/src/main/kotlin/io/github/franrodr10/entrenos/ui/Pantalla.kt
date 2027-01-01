@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
@@ -19,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -104,6 +110,18 @@ fun Pantalla(modelo: ModeloVista) = Tema {
                 }
             }
         }
+
+        // Lo que acaba de cambiar un botón, con la opción de volver atrás.
+        val recien by modelo.hecho.collectAsStateWithLifecycle()
+        val franja = remember { SnackbarHostState() }
+        LaunchedEffect(recien) {
+            recien?.let { h ->
+                val r = franja.showSnackbar(h.texto, "Deshacer", duration = SnackbarDuration.Long)
+                modelo.hecho.value = null
+                if (r == SnackbarResult.ActionPerformed) modelo.deshacer()
+            }
+        }
+        Box(Modifier.fillMaxSize().systemBarsPadding().padding(bottom = if (registro == null) 80.dp else 0.dp), Alignment.BottomCenter) { SnackbarHost(franja) }
 
         // Cifrar tarda un momento a propósito: así probar contraseñas al azar sale carísimo.
         if (ocupado) AlertDialog({}, confirmButton = {}, text = { Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Text("Un momento…", style = MaterialTheme.typography.bodyLarge) } })

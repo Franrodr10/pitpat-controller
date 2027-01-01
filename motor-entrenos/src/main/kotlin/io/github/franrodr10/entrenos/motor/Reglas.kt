@@ -32,7 +32,10 @@ data class Umbrales(
 
 /** Lo que cambia si Fran acepta. */
 sealed interface Cambio {
+    /** Pasos de más al día sobre los de ahora; negativo es andar menos. */
     data class Pasos(val mas: Int) : Cambio
+    /** No tocar nada y volver a mirarlo en dos semanas. */
+    data object Seguir : Cambio
     data class Carbohidrato(val entreno: Int, val descanso: Int) : Cambio
     /** Una mano más cada día ahora y otra dentro de una semana. */
     data object Mantenimiento : Cambio
@@ -45,6 +48,7 @@ sealed interface Cambio {
     /** Para guardarlo en la base de datos. */
     fun codificar(): String = when (this) {
         is Pasos -> "PASOS|$mas"
+        Seguir -> "SEGUIR"
         is Carbohidrato -> "CARBO|$entreno|$descanso"
         Mantenimiento -> "MANTENIMIENTO"
         is Suavizar -> "SUAVIZAR|$sesion"
@@ -58,6 +62,7 @@ sealed interface Cambio {
         fun leer(texto: String): Cambio = texto.split("|").let { p ->
             when (p[0]) {
                 "PASOS" -> Pasos(p[1].toInt())
+                "SEGUIR" -> Seguir
                 "CARBO" -> Carbohidrato(p[1].toInt(), p[2].toInt())
                 "MANTENIMIENTO" -> Mantenimiento
                 "SUAVIZAR" -> Suavizar(p[1].toLong())
@@ -88,6 +93,7 @@ data class Estado(
     val dolores: List<Dolor> = emptyList(),
     val decisiones: List<Decision> = emptyList(),
     val umbrales: Umbrales = Umbrales(),
+    val andado: Andado = Andado(),
 )
 
 /** Mira los datos y devuelve las propuestas que tocan hoy, de más a menos importante. No cambia nada por su cuenta. */
@@ -95,6 +101,8 @@ object Reglas {
     const val DIAS_CALLADA = 14L
     private const val DIAS_POSPUESTA = 2L
     private const val PESO_MINIMO_BAJO_META = 2.0
+    /** De los últimos catorce días, cuántos a medias o libres hacen mirar primero ahí. */
+    private const val DIAS_FUERA = 5
 
     fun evaluar(e: Estado): List<Propuesta> {
         val sesiones = listOfNotNull(molestia(e), descanso(e), sobrecarga(e)).distinctBy { it.cambio }
@@ -121,6 +129,40 @@ object Reglas {
     private fun menosComida(e: Estado, entreno: Int, descanso: Int): Cambio? =
         Cambio.Carbohidrato(entreno, descanso).takeIf { e.plan.con(entreno, descanso).let { it.media(e.diasEntreno) >= it.mediaMinima && it.carboDescanso >= 2 } }
 
+    /** Sin pasos que mirar, solo se propone una vez y a ciegas, al estancarse. */
+    private fun puedeAndarMas(e: Estado, regla: Regla) = e.andado.objetivo?.let { it + Pasos.TRAMO <= Pasos.TOPE }
+        ?: (regla == Regla.ESTANCADO && e.decisiones.none { it.cambio is Cambio.Pasos && it.respuesta != Respuesta.POSPUESTA })
+
+    private fun textoPasos(e: Estado, mas: Int): String {
+        val objetivo = e.andado.objetivo
+        return if (objetivo == null) "Andar unos ${m(kotlin.math.abs(mas))} pasos ${if (mas > 0) "más" else "menos"} al día, sin tocar la comida."
+        else "${if (mas > 0) "Subir" else "Bajar"} tu objetivo de ${m(objetivo)} a ${m(objetivo + mas)} pasos al día, sin tocar la comida."
+    }
+
+    /** Lo que de verdad ha andado la última semana, si se aleja de su objetivo. */
+    private fun notaPasos(e: Estado): String {
+        val real = Pasos.semana(e.andado.dias, e.hoy) ?: return ""
+        return " Esta semana andas ${m(real)} pasos al día de media."
+    }
+
+    /** Hay que gastar más o comer menos: primero andar; si no se puede o ya se intentó, la comida. */
+    private fun apretar(e: Estado, regla: Regla, motivo: String): Propuesta? {
+        val objetivo = e.andado.objetivo; val real = Pasos.semana(e.andado.dias, e.hoy)
+        val ultima = e.decisiones.filter { it.regla == regla && it.respuesta != Respuesta.POSPUESTA }.maxByOrNull { it.fecha }
+        val noLlega = objetivo != null && real != null && e.andado.extra > 0 && real < objetivo - 1000
+        // Subió el objetivo pero no lo anda: no tiene sentido subirlo más, ni quitar comida sin haberlo probado.
+        if (noLlega && ultima?.cambio is Cambio.Pasos && ultima.respuesta == Respuesta.ACEPTADA)
+            return Propuesta(regla, "Dos semanas más, llegando esta vez a ${m(objetivo!!)} pasos al día.", "$motivo Andas ${m(real!!)}, por debajo de tu objetivo.", Cambio.Seguir)
+        val noQuiere = ultima?.cambio is Cambio.Pasos && ultima.respuesta == Respuesta.RECHAZADA
+        if (!noLlega && !noQuiere && puedeAndarMas(e, regla)) return Propuesta(regla, textoPasos(e, Pasos.TRAMO), motivo + notaPasos(e), Cambio.Pasos(Pasos.TRAMO))
+        return menosComida(e, 0, -1)?.let { Propuesta(regla, "Una mano menos de carbohidrato los días de descanso.", motivo + notaPasos(e), it) }
+    }
+
+    /** Al revés: si anda de más porque lo aceptó, se afloja por ahí; si no, se come más. */
+    private fun aflojar(e: Estado, regla: Regla, motivo: String): Propuesta =
+        if (e.andado.objetivo != null && e.andado.extra >= Pasos.TRAMO) Propuesta(regla, textoPasos(e, -Pasos.TRAMO), motivo + notaPasos(e), Cambio.Pasos(-Pasos.TRAMO))
+        else Propuesta(regla, "Una mano más de carbohidrato los días de entreno.", motivo + notaPasos(e), Cambio.Carbohidrato(1, 0))
+
     private fun bajoPeso(e: Estado): Propuesta? {
         val media = Calculos.mediaPeso(e.diarios, e.hoy) ?: return null
         if (media >= e.meta - PESO_MINIMO_BAJO_META) return null
@@ -130,7 +172,7 @@ object Reglas {
     private fun rapido(e: Estado): Propuesta? {
         val bajada = Calculos.bajadaSemanal(e.diarios, e.hoy, 2) ?: return null
         if (bajada <= e.umbrales.rapido) return null
-        return Propuesta(Regla.RAPIDO, "Una mano más de carbohidrato los días de entreno.", "En las dos últimas semanas has bajado ${n(bajada, 2)} kg por semana; el tope es ${n(e.umbrales.rapido, 2)}.", Cambio.Carbohidrato(1, 0))
+        return aflojar(e, Regla.RAPIDO, "En las dos últimas semanas has bajado ${n(bajada, 2)} kg por semana; el tope es ${n(e.umbrales.rapido, 2)}.")
     }
 
     private fun meta(e: Estado): Propuesta? {
@@ -145,8 +187,8 @@ object Reglas {
         val medias = listOf(0L, 7L).map { Calculos.mediaPeso(e.diarios, e.hoy.minusDays(it)) ?: return null }
         val motivo = "Tus dos últimas medias semanales son ${kg(medias[1])} y ${kg(medias[0])}; tu franja va de ${n(e.meta - e.umbrales.margen, 0)} a ${n(e.meta + e.umbrales.margen, 0)} kg."
         return when {
-            medias.all { it > e.meta + e.umbrales.margen } -> menosComida(e, 0, -1)?.let { Propuesta(Regla.FRANJA, "Una mano menos de carbohidrato los días de descanso.", motivo, it) }
-            medias.all { it < e.meta - e.umbrales.margen } -> Propuesta(Regla.FRANJA, "Una mano más de carbohidrato los días de entreno.", motivo, Cambio.Carbohidrato(1, 0))
+            medias.all { it > e.meta + e.umbrales.margen } -> apretar(e, Regla.FRANJA, motivo)
+            medias.all { it < e.meta - e.umbrales.margen } -> aflojar(e, Regla.FRANJA, motivo)
             else -> null
         }
     }
@@ -159,10 +201,11 @@ object Reglas {
         val motivo = if (bajada < -0.05) "En tres semanas has subido ${n(-bajada, 2)} kg por semana. Tu media es ${kg(media)}."
             else if (bajada < 0.005) "En tres semanas no has bajado. Tu media es ${kg(media)}."
             else "En tres semanas has bajado ${n(maxOf(bajada, 0.0), 2)} kg por semana. Tu media es ${kg(media)}."
-        // Primero andar más. Solo si eso ya se intentó o no encajó, comer algo menos.
-        val yaPasos = e.decisiones.any { it.regla == Regla.ESTANCADO && it.cambio is Cambio.Pasos && it.respuesta != Respuesta.POSPUESTA }
-        if (!yaPasos) return Propuesta(Regla.ESTANCADO, "Andar unos 1.500 pasos más al día, sin tocar la comida.", motivo, Cambio.Pasos(1500))
-        return menosComida(e, 0, -1)?.let { Propuesta(Regla.ESTANCADO, "Una mano menos de carbohidrato los días de descanso.", motivo, it) }
+        // Si se ha salido del plan a menudo, lo primero es eso: no tiene sentido cambiar un plan que no se ha probado.
+        val fuera = e.diarios.count { it.fueraDePlan && it.fecha > e.hoy.minusDays(14) && it.fecha <= e.hoy }
+        val yaSeguido = e.decisiones.any { it.cambio == Cambio.Seguir && it.respuesta != Respuesta.POSPUESTA && it.fecha > e.hoy.minusDays(28) }
+        if (fuera >= DIAS_FUERA && !yaSeguido) return Propuesta(Regla.ESTANCADO, "Seguir el plan dos semanas más, tal cual, antes de tocar nada.", "$motivo En las dos últimas has apuntado $fuera días a medias o libres: puede venir de ahí.", Cambio.Seguir)
+        return apretar(e, Regla.ESTANCADO, motivo)
     }
 
     private fun sobrecarga(e: Estado): Propuesta? {
@@ -203,9 +246,9 @@ object Reglas {
             val decidido = aceptadas(e, Regla.MOLESTIA).filter { it.fecha > e.hoy.minusDays(28) }
             val motivo = "${zona.replaceFirstChar { it.uppercase() }}: ${lista.size} registros de ${e.umbrales.molestia} o más desde el ${fecha(lista.first().fecha)}."
             if (largo) {
-                if (decidido.none { it.cambio == Cambio.Consultar(zona) }) return Propuesta(Regla.MOLESTIA, "Lleva más de dos semanas: pide cita con un fisio o un médico, y deja descansar la zona mientras tanto.", motivo, Cambio.Consultar(zona))
+                if (decidido.none { it.cambio == Cambio.Consultar(zona) }) return Propuesta(Regla.MOLESTIA, "Lleva más de dos semanas: pide cita con un fisio o un médico. Mientras tanto, ${resumenCuidar(zona, e.planificadas, e.hoy).replaceFirstChar { it.lowercase() }}", motivo, Cambio.Consultar(zona))
             } else if (lista.filter { it.fecha > e.hoy.minusDays(14) }.size >= 3 && decidido.none { it.cambio == Cambio.Evitar(zona) && it.fecha > e.hoy.minusDays(14) }) {
-                return Propuesta(Regla.MOLESTIA, "Evitar durante dos semanas lo que cargue esa zona.", motivo, Cambio.Evitar(zona))
+                return Propuesta(Regla.MOLESTIA, resumenCuidar(zona, e.planificadas, e.hoy), motivo, Cambio.Evitar(zona))
             }
         }
         return null
