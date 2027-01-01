@@ -82,7 +82,7 @@ internal fun Platos(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit) {
     var filtro by rememberSaveable { mutableStateOf<String?>(null) }
     val lista = remember(d.catalogo, d.favoritos, buscar, filtro) {
         d.catalogo.platos.filter { p -> (when (filtro) { null -> true; FAVORITOS -> p.id in d.favoritos; MIOS -> p.propio; else -> p.momentos.any { it.texto == filtro } }) && busca(buscar, p.nombre + " " + p.ingredientes.joinToString(" ") { it.alimento.nombre }) }
-            .sortedWith(compareBy({ it.id !in d.favoritos }, { !it.propio }))
+            .sortedWith(compareBy({ it.id !in d.favoritos }, { !it.propio }, { filtro == null && Momento.COMIDA !in it.momentos }))
     }
     LazyColumn(Modifier.fillMaxSize().imePadding().testTag("platos"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "arriba") {

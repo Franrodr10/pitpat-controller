@@ -70,10 +70,12 @@ private fun MenuDelDia(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit) {
     var eligiendo by rememberSaveable { mutableStateOf(false) }
     val dia = d.hoy.plusDays(salto.toLong()); val plan = d.plan(dia) ?: return
     val entreno = d.esEntreno(dia); val menu = d.menu(dia); val pasos = if (salto == 0) d.manosPorPasos else 0
+    Column(Modifier.fillMaxSize()) {
+    // Los días se quedan arriba aunque se baje por el menú.
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = MARGEN, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
+        (0..6).forEach { n -> val f = d.hoy.plusDays(n.toLong()); FilterChip(salto == n, { salto = n }, { Text(if (n == 0) "Hoy" else "${DIAS_CORTOS[f.dayOfWeek.value - 1]} ${f.dayOfMonth}") }) }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("dieta").padding(bottom = 32.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = MARGEN, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
-            (0..6).forEach { n -> val f = d.hoy.plusDays(n.toLong()); FilterChip(salto == n, { salto = n }, { Text(if (n == 0) "Hoy" else "${DIAS_CORTOS[f.dayOfWeek.value - 1]} ${f.dayOfMonth}") }) }
-        }
         Apartado(if (entreno) "Día de entreno" else "Día de descanso")
         FilaManos(manosDelDia(d, plan, dia), Modifier.padding(horizontal = MARGEN))
         Secundario("Unas ${miles(kcalDelDia(d, plan, dia))} kcal.${porQueCambia(d, dia)}", Modifier.padding(horizontal = MARGEN, vertical = 8.dp))
@@ -115,6 +117,7 @@ private fun MenuDelDia(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit) {
             OutlinedButton({ eligiendo = true }) { Text("Tengo una cena") }
         }
         Secundario("Cifras orientativas, no una pauta médica. Con una enfermedad o medicación de por medio, consulta a un médico o dietista.", Modifier.padding(horizontal = MARGEN, vertical = 20.dp))
+    }
     }
     if (eligiendo) ElegirDia(d.hoy, { eligiendo = false }) { eligiendo = false; modelo.cena(it) }
 }

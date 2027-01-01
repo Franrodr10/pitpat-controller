@@ -250,7 +250,7 @@ class EntrenosTest {
         bajarA("Cifras orientativas"); foto("33-dieta-abajo")
         // Ese día el menú deja la cena libre y el resto sigue igual; los que compensan, con una mano menos.
         val viernes = martes.plusDays(3); assertEquals(setOf("DESAYUNO", "COMIDA", "MERIENDA"), menu(viernes).map { it.momento }.toSet())
-        regla.onNodeWithText("Vie 12").performScrollTo().performClick(); esperar("Cenas fuera: disfrútala"); foto("35-menu-cena")
+        tocar("Vie 12"); esperar("Cenas fuera: disfrútala"); bajarA("Cenas fuera: disfrútala"); foto("35-menu-cena")
         ponerHora(martes.plusDays(1), 9, 0); cerrar(); abrir(); esperar("Una mano menos por la cena"); foto("34-hoy-descanso")
     }
 
@@ -445,10 +445,10 @@ class EntrenosTest {
         tocar("Mié 10"); esperar("Día de descanso"); foto("103-menu-descanso"); tocar("Hoy")
 
         // Cambiar la comida: sale con sus cantidades, las demás no se mueven y se puede deshacer.
-        val antes = menu(martes); regla.onAllNodesWithText("Cambiar")[1].performScrollTo().performClick(); esperar("Cambiar la comida"); esperar("en seco"); foto("104-cambiar")
-        escribir("Busca un plato o un ingrediente", "Arroz con pollo al curry"); regla.waitUntil(5_000) { regla.onAllNodesWithText("g pechuga de pollo", true).fetchSemanticsNodes().size == 1 }
+        val antes = menu(martes); regla.onAllNodesWithText("Cambiar")[1].performScrollTo().performClick(); esperar("Cambiar la comida"); esperar("g cocido"); foto("104-cambiar")
+        escribir("Busca un plato o un ingrediente", "Arroz con pollo al curry"); regla.waitUntil(5_000) { regla.onAllNodesWithText("Pechuga de pollo", true).fetchSemanticsNodes().size == 1 }
         regla.onAllNodesWithText("Arroz con pollo al curry").onLast().performClick()
-        esperar("Puesto en la comida de hoy."); foto("105-cambiada")
+        esperar("Puesto en la comida de hoy."); bajarA("Arroz con pollo al curry"); foto("105-cambiada")
         val ahora = menu(martes); assertEquals("arroz-con-pollo-al-curry", ahora.single { it.momento == "COMIDA" }.plato); assertTrue(ahora.single { it.momento == "COMIDA" }.elegido); assertEquals(antes.filter { it.momento != "COMIDA" }.toSet(), ahora.filter { it.momento != "COMIDA" }.toSet())
         tocar("Deshacer"); hasta("como estaba") { menu(martes).toSet() == antes.toSet() }
         // Otro menú entero, sin ninguno de los de antes.
@@ -465,7 +465,7 @@ class EntrenosTest {
     @Test fun platos_favoritos_y_propios() {
         empezado(); abrir(); tocar("Dieta"); esperar("En total"); tocar("Platos"); esperar("638 platos"); foto("110-platos")
         // La estrella lo pone el primero.
-        escribir("Busca un plato o un ingrediente", "lentejas atun"); esperar("1 plato"); foto("111-buscar"); marcar("Hacer favorito Lentejas con atún"); hasta("favorito") { consultas.favoritos().single().plato == "lentejas-con-atun" }
+        escribir("Busca un plato o un ingrediente", "lentejas atun"); esperar("1 plato"); foto("111-buscar"); marcar("Hacer favorito Lentejas con atún"); hasta("favorito") { consultas.favoritos().singleOrNull()?.plato == "lentejas-con-atun" }
         marcar("Borrar lo escrito"); esperar("638 platos"); assertTrue("el primero", regla.onAllNodesWithContentDescription("Quitar Lentejas con atún de favoritos").fetchSemanticsNodes().isNotEmpty()); foto("112-favorito-primero")
         // Un plato con los dos pesos de cada cosa.
         escribir("Busca un plato o un ingrediente", "Arroz con pollo y brócoli"); esperar("1 plato"); regla.onAllNodesWithText("Arroz con pollo y brócoli").onLast().performClick()
@@ -477,7 +477,7 @@ class EntrenosTest {
         escribir("Busca un alimento", "arroz blanco"); regla.waitUntil(5_000) { regla.onAllNodesWithText("Arroz integral").fetchSemanticsNodes().isEmpty() }; tocarUltimo("Arroz blanco"); esperar("Poner gramos")
         tocar("Poner gramos"); regla.onNodeWithText("Gramos").performTextInput("100"); esperar("280 g cocido"); foto("115-gramos"); tocarUltimo("Guardar"); esperar("100 g en seco")
         tocar("Añadir alimento"); escribir("Busca un alimento", "huevos"); regla.waitUntil(5_000) { regla.onAllNodesWithText("Arroz integral").fetchSemanticsNodes().isEmpty() }; tocarUltimo("Huevos"); esperar("5 huevos"); marcar("Menos Huevos"); marcar("Menos Huevos"); esperar("3 huevos"); foto("116-mi-plato")
-        regla.onAllNodesWithText("Guardar").onLast().performScrollTo().performClick(); hasta("guardado") { consultas.platos().singleOrNull()?.nombre == "Mi arroz con huevos" }; esperar("639 platos"); tocar("Míos"); esperar("1 plato"); assertTrue(hay("Mi arroz con huevos")); foto("117-mios")
+        regla.onAllNodesWithText("Guardar").onLast().performScrollTo().performClick(); hasta("guardado") { consultas.platos().singleOrNull()?.nombre == "Mi arroz con huevos" }; esperar("639 platos"); regla.onNodeWithText("Míos").performScrollTo().performClick(); esperar("1 plato"); assertTrue(hay("Mi arroz con huevos")); foto("117-mios")
         val mio = runBlocking { consultas.platos() }.single(); runBlocking { app.gestor.cambiarComida(martes, Momento.CENA, mio.clave) }; assertEquals(mio.clave, menu(martes).single { it.momento == "CENA" }.plato)
 
         // Un alimento mío desde su etiqueta, que sale en porciones y no se borra si lo lleva un plato.

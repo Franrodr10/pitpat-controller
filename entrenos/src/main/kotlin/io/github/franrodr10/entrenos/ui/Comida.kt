@@ -30,8 +30,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -66,6 +69,9 @@ internal fun Alimento.pesos(porciones: Double): String {
 
 internal fun Ingrediente.texto(): String = listOfNotNull(alimento.enPiezas(porciones), alimento.pesos(porciones)).joinToString(" · ")
 
+/** Para las listas: «arroz blanco 110 g (310 g cocido)». */
+internal fun Ingrediente.corto(): String = "${alimento.nombre.lowercase()} ${alimento.pesoCrudo(porciones)} g" + (alimento.pesoHecho(porciones)?.let { " ($it g ${alimento.comoHecho})" } ?: "")
+
 private val TILDES = Regex("\\p{Mn}+")
 internal fun sinTildes(t: String): String = TILDES.replace(Normalizer.normalize(t.lowercase(), Normalizer.Form.NFD), "")
 
@@ -88,7 +94,11 @@ internal fun Dibujo(a: Alimento, modifier: Modifier = Modifier, /** 1 entero, 2 
     val imagen by produceState(guardados[clave], clave) {
         if (value == null) value = withContext(Dispatchers.IO) { BitmapFactory.decodeResource(recursos, recurso, BitmapFactory.Options().apply { inSampleSize = reduce; inScaled = false })?.asImageBitmap()?.also { guardados.put(clave, it) } }
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant)) { imagen?.let { Image(it, descripcion, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } }
+    Box(modifier.clipToBounds().background(MaterialTheme.colorScheme.surfaceVariant)) { imagen?.let {
+            // En pequeño se acerca a la comida, que está algo a la izquierda del centro.
+            val cerca = if (reduce == 4) Modifier.graphicsLayer { scaleX = 1.45f; scaleY = 1.45f; transformOrigin = TransformOrigin(0.36f, 0.54f) } else Modifier
+            Image(it, descripcion, Modifier.fillMaxSize().then(cerca), contentScale = ContentScale.Crop)
+        } }
 }
 
 /** Los ingredientes de un plato en pequeño. */
@@ -125,7 +135,7 @@ internal fun FilaPlatoCatalogo(p: Plato, favorito: Boolean, alFavorito: (Boolean
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(p.nombre, style = MaterialTheme.typography.titleMedium)
             Secundario(p.cuenta.texto())
-            Text(p.ingredientes.joinToString(", ") { "${it.alimento.pesoCrudo(it.porciones)} g ${it.alimento.nombre.lowercase()}" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(p.ingredientes.joinToString(", ") { it.corto() }.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
         }
         Estrella(p.nombre, favorito, alFavorito)
     }
