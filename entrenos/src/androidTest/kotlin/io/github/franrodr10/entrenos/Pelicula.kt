@@ -122,6 +122,12 @@ class Pelicula {
         apuntar("rueda", "dy" to (valor().first - antes), "y0" to c.top, "y1" to c.bottom); foto()
     }
 
+    private fun arriba(pantalla: String) {
+        val marco = regla.onNodeWithTag(pantalla); val c = caja(marco); val antes = marco.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        if (antes > 1) { marco.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -antes) }; regla.waitForIdle(); apuntar("rueda", "dy" to -antes, "y0" to c.top, "y1" to c.bottom) }
+        foto()
+    }
+
     // ---- Lo mismo que en las pruebas
 
     private fun ordenar(orden: String) = ins.uiAutomation.executeShellCommand(orden).use { ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
@@ -211,7 +217,7 @@ class Pelicula {
         laApp("Al acabar el entreno te avisa para que lo apuntes.")
         cortina("¿Qué tal el boxeo?"); esperar("Cansancio al acabar"); Thread.sleep(800); foto()
         tu("Boxeo: intensidad 7, cansancio 6 y me he sentido bien.")
-        toca(marca("Intensidad 7")); toca(marca("Cansancio 6")); toca(texto("Bien")); toca(texto("Guardar"), false); esperar("Boxeo, hecho"); baja("hoy", texto("Hoy"), 0f)
+        toca(marca("Intensidad 7")); toca(marca("Cansancio 6")); toca(texto("Bien")); toca(texto("Guardar"), false); esperar("Boxeo, hecho"); foto()
         laApp("Cuatro toques y queda hecho.")
         mira(texto("Boxeo, hecho"))
         tu("El gimnasio también. Y hoy he comido bien.")
@@ -346,7 +352,7 @@ class Pelicula {
         dia(27, 8, 0, apuntarSueno = false); foto(); fechaDelMovil(8, 0)
         laApp("El aviso de la mañana."); cortina("Registro de hoy"); foto()
         tu("Siete horas y media, y con ganas."); baja("hoy", texto("Cómo estás hoy"), 0.12f); toca(texto("Apuntar 7 h 30 min")); toca(marca("Energía 5")); toca(marca("Agujetas 2"))
-        runBlocking { hora(12, 30); hecho(Tipo.GIMNASIO, 7, 6, 3); app.gestor.apuntarDia(hoy) { it.copy(comida = "Bien") } }; esperar("Gimnasio, hecho"); baja("hoy", texto("Hoy"), 0f); rapido("Pierna, por fin en sábado.")
+        runBlocking { hora(12, 30); hecho(Tipo.GIMNASIO, 7, 6, 3); app.gestor.apuntarDia(hoy) { it.copy(comida = "Bien") } }; esperar("Gimnasio, hecho"); arriba("hoy"); rapido("Pierna, por fin en sábado.")
 
         // Domingo 31: uno fuera de plan, y el mes
         dia(28, 13, 0); foto()
