@@ -84,7 +84,10 @@ class EntrenosTest {
     }
 
     private fun ordenar(orden: String) = instrumentacion.uiAutomation.executeShellCommand(orden).use { ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
-    private fun esperar(texto: String, segundos: Long = 15) = regla.waitUntil(segundos * 1000) { regla.onAllNodesWithText(texto, true).fetchSemanticsNodes().isNotEmpty() }
+    private fun esperar(texto: String, segundos: Long = 15) = try { regla.waitUntil(segundos * 1000) { regla.onAllNodesWithText(texto, true).fetchSemanticsNodes().isNotEmpty() } } catch (e: Throwable) {
+        foto("fallo-" + texto.filter(Char::isLetter)); val hilos = Thread.getAllStackTraces().filter { (t, _) -> "Dispatcher" in t.name || "room" in t.name.lowercase() || "arch" in t.name }.map { (t, p) -> t.name + ": " + p.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}" } }
+        throw AssertionError("No aparece «$texto». Hilos: ${hilos.joinToString("; ")}", e)
+    }
     private fun hasta(que: String, condicion: suspend () -> Boolean) = try { regla.waitUntil(10_000) { runBlocking { condicion() } } } catch (e: Throwable) { throw AssertionError("No ha pasado: $que", e) }
     private fun tocar(texto: String, parte: Boolean = false) = regla.onAllNodesWithText(texto, parte).onFirst().performClick()
     private fun tocarUltimo(texto: String) = regla.onAllNodesWithText(texto).onLast().performClick()
