@@ -1,0 +1,45 @@
+name: Porciones
+on:
+  push:
+    branches: [apps-fran-porciones]
+permissions:
+  contents: write
+concurrency:
+  group: porciones
+  cancel-in-progress: true
+jobs:
+  reparto:
+    runs-on: ubuntu-latest
+    outputs: { grupos: "${{ steps.r.outputs.grupos }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: r
+        run: echo "grupos=$(python3 -c "import json;t=open('pedido.txt').read().split()[2:];n=min(20,len(t));print(json.dumps([' '.join(t[i::n]) for i in range(n)]))")" >> $GITHUB_OUTPUT
+  dibujar:
+    needs: reparto
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { grupo: "${{ fromJSON(needs.reparto.outputs.grupos) }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq libxkbcommon0 libsm6 libxi6 libgl1 libegl1 libxxf86vm1 libxfixes3 libxrender1 >/dev/null
+          pip install -q bpy==5.3.1 numpy
+          cd porciones; read RES MU _ < ../pedido.txt; python mas.py $RES $MU ${{ matrix.grupo }} > "registro-${{ strategy.job-index }}.txt" 2>&1 || true; grep -E "LISTO|FALLO" registro-*.txt
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: "g-${{ strategy.job-index }}", path: "porciones/f_*.png\nporciones/registro-*.txt" }
+  juntar:
+    needs: dibujar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with: { path: todo, merge-multiple: true }
+      - run: |
+          cd todo && git init -q -b apps-fran-salida-porciones && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Dibujos de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apps-fran-salida-porciones
