@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guarda los avisos de Sabadell y de Google Wallet para que los lea Gastos. Sin permiso de internet: no puede mandarlos a ningún sitio. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Solo una app firmada con la misma clave puede leer lo guardado. -->
+    <permission android:name="io.github.franrodr10.permiso.LEER_AVISOS" android:protectionLevel="signature" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/sin_copia"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/Tema">
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".Oido"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <!-- Los avisos fijos, como el de la música, ni siquiera llegan. -->
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="ongoing" />
+        </service>
+
+        <provider
+            android:name=".Ventanilla"
+            android:authorities="io.github.franrodr10.lector"
+            android:exported="true"
+            android:permission="io.github.franrodr10.permiso.LEER_AVISOS" />
+    </application>
+</manifest>

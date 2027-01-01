@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sin permiso de internet: los movimientos no pueden salir del móvil por su cuenta. Tampoco lee notificaciones: eso lo hace la app Lector. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Las dos apps declaran el mismo permiso, para que dé igual cuál se instale primero. Solo vale entre apps con la misma firma. -->
+    <permission android:name="io.github.franrodr10.permiso.LEER_AVISOS" android:protectionLevel="signature" />
+    <uses-permission android:name="io.github.franrodr10.permiso.LEER_AVISOS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <queries><package android:name="io.github.franrodr10.lector" /></queries>
 
     <application
         android:name=".GastosApp"
@@ -15,8 +18,7 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/idiomas"
         android:supportsRtl="false"
-        android:theme="@style/Tema"
-        android:usesCleartextTraffic="false">
+        android:theme="@style/Tema">
 
         <activity
             android:name=".MainActivity"
@@ -27,12 +29,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- La vuelta del banco: la página pública reenvía aquí el código de un solo uso. -->
-            <intent-filter>
+            <!-- El listado que se comparte desde la app del banco o desde Archivos. -->
+            <intent-filter android:label="Traer el listado">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+            </intent-filter>
+            <intent-filter android:label="Traer el listado">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="gastosfran" android:host="vuelta" />
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
             </intent-filter>
         </activity>
     </application>

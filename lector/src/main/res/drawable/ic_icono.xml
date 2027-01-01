@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una campana con una línea de texto debajo: avisos que se anotan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M54,31a15,15 0 0 1 15,15v9l5,8H34l5,-8v-9a15,15 0 0 1 15,-15z" />
+    <path android:fillColor="#7FCFCB" android:pathData="M38,69h32v4h-32z M38,77h20v4h-20z" />
+</vector>

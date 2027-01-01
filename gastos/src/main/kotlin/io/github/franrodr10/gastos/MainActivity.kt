@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.IntentCompat
 import io.github.franrodr10.gastos.ui.Pantalla
 
 class MainActivity : ComponentActivity() {
@@ -29,24 +30,31 @@ class MainActivity : ComponentActivity() {
         // Los movimientos no se ven en la lista de apps recientes.
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false) else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         abierta.value = ultimaApertura.let { it > 0 && SystemClock.elapsedRealtime() - it < MARGEN } || !hayQuePedirHuella()
-        if (savedInstanceState == null) modelo.volver(intent)
-        setContent { Pantalla(modelo, abierta.value, ::pedirHuella, ::abrirWeb) }
+        if (savedInstanceState == null) leer(intent)
+        setContent { Pantalla(modelo, abierta.value, ::pedirHuella) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        modelo.volver(intent)
+        leer(intent)
+    }
+
+    /** Un listado que Fran comparte o abre con Gastos desde la app del banco o desde Archivos. */
+    private fun leer(intento: Intent) {
+        if (intento.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val uri = when (intento.action) { Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intento, Intent.EXTRA_STREAM, Uri::class.java); Intent.ACTION_VIEW -> intento.data; else -> null }
+        // Solo documentos que otra app ofrece a propósito, nunca rutas de archivos.
+        if (uri?.scheme == "content") modelo.elegir(uri)
     }
 
     override fun onStart() {
         super.onStart()
-        // Ir al banco y volver no debería pedir la huella otra vez; dejar la app un rato, sí.
+        // Ir a otra app a por el listado y volver no debería pedir la huella otra vez; dejar la app un rato, sí.
         val fuera = if (salida == 0L) 0 else SystemClock.elapsedRealtime() - salida
-        val enElBanco = (application as GastosApp).ajustes.enCurso != null
-        if (fuera > (if (enElBanco) MARGEN_BANCO else MARGEN) && hayQuePedirHuella()) abierta.value = false
+        if (fuera > MARGEN && hayQuePedirHuella()) abierta.value = false
         if (!abierta.value) pedirHuella()
-        modelo.alAbrir()
+        modelo.ponerAlDia()
     }
 
     override fun onStop() {
@@ -71,16 +79,8 @@ class MainActivity : ComponentActivity() {
         })
     }
 
-    /** Abre la web en una pestaña del navegador de Fran, donde él ve la dirección. La app no puede leer lo que escribe ahí. */
-    private fun abrirWeb(direccion: String) {
-        val intento = Intent(Intent.ACTION_VIEW, Uri.parse(direccion))
-        intento.putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
-        runCatching { startActivity(intento) }
-    }
-
     private companion object {
-        const val MARGEN = 60_000L
-        const val MARGEN_BANCO = 10 * 60_000L
+        const val MARGEN = 2 * 60_000L
         /** Sobrevive a que Android rehaga la pantalla, pero no a que cierre la app. */
         var ultimaApertura = 0L
     }

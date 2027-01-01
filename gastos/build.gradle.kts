@@ -13,8 +13,8 @@ android {
         minSdk = 29
         // Android 16, el del móvil de Fran: se prueba en la misma versión en la que se usa.
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -41,6 +41,9 @@ android {
         checkDependencies = true
     }
 
+    // Los mismos listados inventados con los que se prueba el motor.
+    sourceSets["androidTest"].assets.srcDir("../motor-gastos/src/test/resources")
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
@@ -52,6 +55,7 @@ ksp {
 
 dependencies {
     implementation(project(":motor-gastos"))
+    implementation(project(":comun"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -61,7 +65,6 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
-    implementation(libs.work.runtime)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -73,6 +76,5 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.junit)
-    androidTestImplementation(libs.work.testing)
     debugImplementation(libs.compose.ui.test.manifest)
 }

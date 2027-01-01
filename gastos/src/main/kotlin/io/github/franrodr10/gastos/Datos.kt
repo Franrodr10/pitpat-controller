@@ -6,145 +6,92 @@ import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.Update
 import androidx.room.Upsert
-import io.github.franrodr10.gastos.motor.Estado
-import io.github.franrodr10.gastos.motor.MovimientoBanco
+import io.github.franrodr10.gastos.motor.Aviso
+import io.github.franrodr10.gastos.motor.Linea
+import io.github.franrodr10.gastos.motor.Movimiento
+import io.github.franrodr10.gastos.motor.Origen
+import io.github.franrodr10.gastos.motor.Tipo
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalDate
 
-/** Un permiso de lectura concedido en la web del banco. */
-@Entity(tableName = "conexion")
-data class Conexion(
-    @PrimaryKey val id: String,
-    val banco: String,
-    val pais: String,
-    val creada: Long,
-    val caduca: Long,
-    val esperaHasta: Long? = null,
-    /** El banco ya no acepta el permiso, aunque no haya llegado su fecha. */
-    val rechazada: Boolean = false,
-)
-
-@Entity(tableName = "cuenta")
-data class Cuenta(
-    /** Estable entre permisos; [uid] cambia en cada uno. */
-    @PrimaryKey val huella: String,
-    val uid: String,
-    val conexion: String,
-    val banco: String,
-    val terminacion: String?,
-    val nombre: String?,
-    val saldo: Long? = null,
-    val moneda: String? = null,
-    val saldoLeido: Long? = null,
-    /** Ya se bajó el historial completo; desde ahí basta con lo reciente. */
-    val leidaEntera: Boolean = false,
-)
-
-@Entity(tableName = "movimiento", indices = [Index("cuenta", "fecha")])
-data class Movimiento(
-    @PrimaryKey val id: String,
-    val cuenta: String,
-    val centimos: Long,
-    val moneda: String,
-    val estado: String,
-    val concepto: String,
-    val fecha: String,
-    val fechaOperacion: String?,
-    val fechaContable: String?,
-    val fechaValor: String?,
-    val contraparte: String?,
-    val codigoComercio: String?,
-    val codigoBanco: String?,
-    val referencia: String?,
-    val saldoDespues: Long?,
-    val original: String,
-    val primeraVez: Long,
-    val ultimaVez: Long,
-    val retirado: Boolean = false,
+@Entity(tableName = "movimiento", indices = [Index("fecha")])
+data class FilaMovimiento(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val centimos: Long, val moneda: String, val fecha: String, val concepto: String, val tipo: String,
+    /** Cuándo llegó el primer aviso; nulo si solo está en el listado del banco. */
+    val momento: Long? = null, val origenes: String = "",
+    /** La línea del listado que lo confirma. */
+    val bancoFecha: String? = null, val bancoConcepto: String? = null, val bancoCentimos: Long? = null, val bancoValor: String? = null,
+    val bancoSaldo: Long? = null, val bancoReferencias: String = "", val bancoOrden: Long = 0,
+    /** El listado cubre ese día y el banco no lo tiene. Se ve, pero no cuenta. */
+    val sinBanco: Boolean = false,
 ) {
-    val cuentaEnTotales: Boolean get() = !retirado && Estado.de(estado).cuenta
+    val confirmado get() = bancoFecha != null
+    val cuenta get() = !sinBanco && moneda == "EUR"
+    val linea get() = bancoFecha?.let { Linea(LocalDate.parse(it), bancoConcepto.orEmpty(), bancoCentimos ?: centimos, bancoValor?.let(LocalDate::parse), bancoSaldo, bancoReferencias) }
 
-    fun comoBanco() = MovimientoBanco(
-        centimos, moneda, Estado.de(estado), concepto, fechaOperacion?.let(LocalDate::parse), fechaContable?.let(LocalDate::parse),
-        fechaValor?.let(LocalDate::parse), contraparte, codigoComercio, codigoBanco, referencia, saldoDespues, original,
+    fun motor() = Movimiento(id, centimos, moneda, LocalDate.parse(fecha), concepto, Tipo.valueOf(tipo), momento?.let(Instant::ofEpochMilli), origenes.split(",").filter { it.isNotEmpty() }.map(Origen::valueOf).toSet(), linea)
+
+    /** El importe final es el del banco. El nombre del aviso suele leerse mejor que el del listado, así que se conserva. */
+    fun con(l: Linea, orden: Long) = copy(
+        centimos = l.centimos, moneda = "EUR", bancoFecha = l.fecha.toString(), bancoConcepto = l.concepto, bancoCentimos = l.centimos,
+        bancoValor = l.valor?.toString(), bancoSaldo = l.saldo, bancoReferencias = l.referencias, bancoOrden = orden, sinBanco = false,
     )
 }
 
-/** Cada respuesta del banco, tal cual, para poder recalcular sin volver a preguntar. */
-@Entity(tableName = "original")
-data class Original(@PrimaryKey(autoGenerate = true) val id: Long = 0, val cuenta: String, val recibido: Long, val texto: String)
+/** Cada aviso tal cual llegó, para poder entenderlo mejor en la siguiente versión. */
+@Entity(tableName = "aviso", indices = [Index("app", "momento", "titulo", "texto", unique = true), Index("movimiento")])
+data class FilaAviso(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val app: String, val momento: Long, val titulo: String, val texto: String, val tapado: Boolean = false, val movimiento: Long? = null,
+) {
+    fun motor() = Aviso(if (app == "SABADELL") Origen.BANCO else Origen.WALLET, Instant.ofEpochMilli(momento), titulo, texto)
+}
 
-@Entity(tableName = "lectura", indices = [Index("conexion", "momento")])
-data class Lectura(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val conexion: String,
-    val momento: Long,
-    val automatica: Boolean,
-    /** "BIEN" o el error, sin datos personales. */
-    val resultado: String,
-    val nuevos: Int = 0,
-    /** Falso si no se llegó a preguntar al banco, y por tanto no gasta lectura. */
-    val cuenta: Boolean = true,
+@Entity(tableName = "listado")
+data class FilaListado(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val momento: Long, val formato: String, val desde: String, val hasta: String,
+    val lineas: Int, val nuevas: Int, val confirmadas: Int, val repetidas: Int, val ilegibles: Int, val cuadra: Boolean?,
+    /** Empieza donde acababa el anterior, sin días sueltos en medio. */
+    val enlaza: Boolean,
 )
 
-/** Lo que Fran marca al comparar con la app del banco: "dia:2027-01-02" o "tipo:BIZUM_ENVIADO". */
-@Entity(tableName = "comprobacion")
-data class Comprobacion(@PrimaryKey val clave: String, val coincide: Boolean)
-
-@Entity(tableName = "falta")
-data class Falta(@PrimaryKey(autoGenerate = true) val id: Long = 0, val tipo: String, val fecha: String, val nota: String, val creada: Long)
+@Entity(tableName = "ajuste")
+data class FilaAjuste(@PrimaryKey val clave: String, val valor: String)
 
 @Dao
 interface Consultas {
-    @Query("SELECT * FROM conexion ORDER BY creada") fun verConexiones(): Flow<List<Conexion>>
-    @Query("SELECT * FROM conexion ORDER BY creada") suspend fun conexiones(): List<Conexion>
-    @Upsert suspend fun guardar(conexion: Conexion)
-    @Query("DELETE FROM conexion WHERE id = :id") suspend fun borrarConexion(id: String)
+    @Query("SELECT * FROM movimiento ORDER BY fecha DESC, COALESCE(momento, 0) DESC, bancoOrden DESC, id DESC") fun verMovimientos(): Flow<List<FilaMovimiento>>
+    @Query("SELECT * FROM movimiento ORDER BY fecha DESC, COALESCE(momento, 0) DESC, bancoOrden DESC, id DESC") suspend fun movimientos(): List<FilaMovimiento>
+    @Query("SELECT * FROM movimiento WHERE id = :id") suspend fun movimiento(id: Long): FilaMovimiento?
+    @Insert suspend fun anadir(fila: FilaMovimiento): Long
+    @Upsert suspend fun guardar(fila: FilaMovimiento)
+    @Query("UPDATE movimiento SET sinBanco = 1 WHERE id IN (:ids)") suspend fun sinBanco(ids: List<Long>)
 
-    @Query("SELECT * FROM cuenta ORDER BY banco, huella") fun verCuentas(): Flow<List<Cuenta>>
-    @Query("SELECT * FROM cuenta WHERE conexion = :conexion ORDER BY huella") suspend fun cuentas(conexion: String): List<Cuenta>
-    @Query("SELECT * FROM cuenta WHERE huella = :huella") suspend fun cuenta(huella: String): Cuenta?
-    @Upsert suspend fun guardar(cuenta: Cuenta)
+    @Query("SELECT * FROM aviso ORDER BY momento DESC, id DESC") fun verAvisos(): Flow<List<FilaAviso>>
+    @Query("SELECT * FROM aviso ORDER BY momento DESC, id DESC") suspend fun avisos(): List<FilaAviso>
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun anadir(fila: FilaAviso): Long
+    @Upsert suspend fun guardar(fila: FilaAviso)
 
-    @Query("SELECT * FROM movimiento ORDER BY fecha DESC, primeraVez DESC, id") fun verMovimientos(): Flow<List<Movimiento>>
-    @Query("SELECT * FROM movimiento ORDER BY fecha DESC, primeraVez DESC, id") suspend fun movimientos(): List<Movimiento>
-    @Query("SELECT * FROM movimiento WHERE cuenta = :cuenta AND fecha >= :desde AND NOT retirado") suspend fun movimientos(cuenta: String, desde: String): List<Movimiento>
-    @Query("SELECT MAX(fecha) FROM movimiento WHERE cuenta = :cuenta AND fecha <= :hoy") suspend fun ultimaFecha(cuenta: String, hoy: String): String?
-    @Insert suspend fun anadir(movimientos: List<Movimiento>)
-    @Update suspend fun cambiar(movimientos: List<Movimiento>)
+    @Query("SELECT * FROM listado ORDER BY momento DESC") fun verListados(): Flow<List<FilaListado>>
+    @Query("SELECT * FROM listado ORDER BY momento DESC") suspend fun listados(): List<FilaListado>
+    @Insert suspend fun anadir(fila: FilaListado)
 
-    @Insert suspend fun anadir(original: Original)
-    @Query("DELETE FROM original WHERE recibido < :antes") suspend fun limpiarOriginales(antes: Long)
-
-    @Insert suspend fun anadir(lectura: Lectura)
-    @Query("SELECT * FROM lectura ORDER BY momento DESC LIMIT 60") fun verLecturas(): Flow<List<Lectura>>
-    @Query("SELECT * FROM lectura WHERE conexion = :conexion ORDER BY momento DESC LIMIT 60") suspend fun lecturas(conexion: String): List<Lectura>
-    @Query("SELECT * FROM lectura ORDER BY momento DESC LIMIT 30") suspend fun lecturas(): List<Lectura>
-
-    @Query("SELECT * FROM comprobacion") fun verComprobaciones(): Flow<List<Comprobacion>>
-    @Query("SELECT * FROM comprobacion") suspend fun comprobaciones(): List<Comprobacion>
-    @Upsert suspend fun guardar(comprobacion: Comprobacion)
-    @Query("DELETE FROM comprobacion WHERE clave = :clave") suspend fun borrarComprobacion(clave: String)
-    @Query("SELECT * FROM falta ORDER BY creada DESC") fun verFaltas(): Flow<List<Falta>>
-    @Query("SELECT * FROM falta ORDER BY creada DESC") suspend fun faltas(): List<Falta>
-    @Insert suspend fun anadir(falta: Falta)
-    @Query("DELETE FROM falta WHERE id = :id") suspend fun borrarFalta(id: Long)
+    @Query("SELECT valor FROM ajuste WHERE clave = :clave") suspend fun ajuste(clave: String): String?
+    @Upsert suspend fun guardar(fila: FilaAjuste)
 }
 
-@Database(
-    entities = [Conexion::class, Cuenta::class, Movimiento::class, Original::class, Lectura::class, Comprobacion::class, Falta::class],
-    version = 1,
-)
+@Database(entities = [FilaMovimiento::class, FilaAviso::class, FilaListado::class, FilaAjuste::class], version = 1)
 abstract class Base : RoomDatabase() {
     abstract fun consultas(): Consultas
 
     companion object {
-        fun abrir(contexto: Context): Base = Room.databaseBuilder(contexto, Base::class.java, "gastos.db").build()
+        fun abrir(contexto: Context): Base = Room.databaseBuilder(contexto, Base::class.java, "movimientos.db").build()
     }
 }

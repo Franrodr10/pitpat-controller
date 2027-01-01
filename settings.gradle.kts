@@ -24,3 +24,6 @@ rootProject.name = "apps-fran"
 
 // Las reglas viven en módulos de Kotlin puro (motor-*), que se prueban sin Android.
 include(":motor-gastos", ":gastos", ":motor-entrenos", ":entrenos", ":comun")
+include(":lector")
+// Hace de app del banco y de Google Wallet en el emulador. No se publica.
+include(":avisos-de-prueba")

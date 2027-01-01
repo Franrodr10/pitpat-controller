@@ -1,7 +1,9 @@
 package io.github.franrodr10.entrenos.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -25,10 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.franrodr10.entrenos.ModeloVista
 import io.github.franrodr10.entrenos.R
@@ -55,6 +60,7 @@ fun Pantalla(modelo: ModeloVista) = Tema {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val datos by modelo.datos.collectAsStateWithLifecycle()
         val aviso by modelo.aviso.collectAsStateWithLifecycle()
+        val ocupado by modelo.ocupado.collectAsStateWithLifecycle()
         val pedida by modelo.registrar.collectAsStateWithLifecycle()
         val d = datos ?: return@Surface
         var seccion by rememberSaveable { mutableStateOf(Seccion.HOY) }
@@ -99,6 +105,8 @@ fun Pantalla(modelo: ModeloVista) = Tema {
             }
         }
 
+        // Cifrar tarda un momento a propósito: así probar contraseñas al azar sale carísimo.
+        if (ocupado) AlertDialog({}, confirmButton = {}, text = { Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Text("Un momento…", style = MaterialTheme.typography.bodyLarge) } })
         aviso?.let { a ->
             AlertDialog({ modelo.aviso.value = null }, title = { Text(a.titulo) }, text = { Text(a.texto) }, confirmButton = { TextButton({ modelo.aviso.value = null }) { Text("Entendido") } })
         }

@@ -1,80 +1,57 @@
 package io.github.franrodr10.gastos.motor
 
-/** Lo que el informe necesita saber de un movimiento guardado. */
-data class FichaInforme(val movimiento: MovimientoBanco, val diasHastaVerlo: Long?, val desaparecido: Boolean)
+/** Un aviso guardado y lo que se ha entendido de él. */
+data class FichaAviso(val aviso: Aviso, val lectura: Lectura, val confirmado: Boolean)
+
+/** Cuántos movimientos del banco llegaron también por aviso. Es lo que dice si los avisos bastan. */
+data class Cobertura(val tipo: Tipo, val conAviso: Int, val total: Int)
 
 /**
- * El resumen que Fran puede compartir para preparar la versión 1.0: cómo escribe el banco cada tipo de movimiento, sin
- * importes, fechas, cuentas ni nombres. Solo se conservan palabras de la lista de abajo; todo lo demás se tapa.
+ * El resumen que Fran puede compartir para preparar la versión 1.0: cómo escriben Sabadell y Google Wallet cada aviso y cada
+ * línea del listado, sin importes, fechas, cuentas ni nombres. Solo se conservan palabras de la lista de abajo; lo demás se tapa.
  */
 object Informe {
     private val VISIBLES = """
-        A ABONO ADEUDO AL ALQUILER AMAZON ANULACION APLE PAY BIZUM CAJERO CARGO CARGOS COMERCIO COMISION COMISIONES COMPRA COMPRAS CON
-        CONCEPTO CONTACTLESS CREDITO CTA CUENTA CUOTA DE DEBITO DEL DEVOLUCION DEVUELTO DISPOSICION DOMICILIACION DOMICILIADO
-        EFECTIVO EMITIDA EMITIDO EN ENVIADA ENVIADO EUR EUROS FACTURA FAVOR FECHA GASTOS GOOGLE INGRESO INMEDIATA INSTANTANEA INTERES
-        INTERESES LIQUIDACION MANTENIMIENTO MOVIL NOMINA NUM OFICINA OPERACION ORDEN PAGO PAGOS PENDIENTE PERIODICA POR RECARGA
-        RECIBIDA RECIBIDO RECIBO RECIBOS REEMBOLSO REF REFERENCIA REINTEGRO RETENCION RETROCESION SEPA SIN SU TARJ TARJETA TITULAR TPV
-        TRANSF TRANSFERENCIA TRANSFERENCIAS TRASPASO TRASPASOS WALLET WEB
+        A ABONADO ABONO ACEPTADA ACEPTADO ADEUDO AL ALQUILER ANULACION ANULADA APLE APP AUTORIZADA AVISO BANCO BIZUM CAJERO CARGADO CARGO CARGOS
+        COMERCIO COMISION COMISIONES COMPRA COMPRAS CON CONCEPTO CONTACTLESS CREDITO CTA CUENTA CUOTA DE DEBITO DEL DENEGADA DESDE DEVOLUCION
+        DEVUELTO DIA DISPONIBLE DISPOSICION DOMICILIACION DOMICILIADO EFECTIVO EL EMITIDA EMITIDO EN ENVIADA ENVIADO EUR EUROS FACTURA FAVOR FECHA
+        GASTOS GOOGLE HA HACER HAN HAS HORA IMPORTE INGRESO INMEDIATA INSTANTANEA INTERES INTERESES LA LAS LIQUIDACION MANTENIMIENTO MASTERCARD MOVIL
+        MOVIMIENTO NOMINA NUEVA NUEVO NUM OFICINA OPERACION ORDEN PAGADO PAGO PAGOS PENDIENTE PERIODICA POR PAY REALIZADA REALIZADO RECARGA RECHAZADA
+        RECHAZADO RECIBIDA RECIBIDO RECIBO RECIBOS REEMBOLSO REF REFERENCIA REINTEGRO RETENCION RETIRADA RETROCESION SABADELL SALDO SE SEPA SIN SU TARJ
+        TARJETA TE TERMINADA TITULAR TPV TRANSF TRANSFERENCIA TRANSFERENCIAS TRASPASO TRASPASOS TU UN UNA VISA WALLET WEB
     """.trim().split(Regex("\\s+")).toSet()
 
-    /** Solo en compras con tarjeta y recibos puede enseñarse el comercio, y únicamente si Fran lo pide. */
-    private val CON_COMERCIO = Regex("^(COMPRA|PAGO (CON|EN|MOVIL|TARJ)|TARJ|RECIBO|ADEUDO|CARGO (COMPRA|TARJ))")
+    fun plantilla(texto: String): String = Regex("[A-ZÑ]+|[0-9]+|[^A-ZÑ0-9]+").findAll(normalizar(texto)).joinToString("") { trozo ->
+        val t = trozo.value
+        when { t[0].isDigit() -> "0"; !t[0].isLetter() -> t; t in VISIBLES -> t; else -> "x" }
+    }.replace(Regex("x([ .,'&/-]+x)+"), "x").replace(Regex("0([.,]0)+"), "0")
 
-    private val CON_PERSONAS = Regex("BIZUM|TRANSF|TRASPASO|NOMINA|FAVOR|ORDEN")
+    fun cobertura(movimientos: List<Movimiento>, desdeQueHayAvisos: java.time.LocalDate?): List<Cobertura> = if (desdeQueHayAvisos == null) emptyList() else
+        movimientos.filter { it.linea != null && it.linea.fecha > desdeQueHayAvisos }.groupBy { it.tipo }.map { (t, l) -> Cobertura(t, l.count { it.momento != null }, l.size) }.sortedByDescending { it.total }
 
-    fun plantilla(concepto: String, conComercios: Boolean = false): String {
-        val limpio = normalizar(concepto)
-        val abierto = conComercios && CON_COMERCIO.containsMatchIn(limpio) && !CON_PERSONAS.containsMatchIn(limpio)
-        return Regex("[A-ZÑ]+|[0-9]+|[^A-ZÑ0-9]+").findAll(limpio).joinToString("") { trozo ->
-            val t = trozo.value
-            when {
-                t[0].isDigit() -> "0".repeat(t.length)
-                !t[0].isLetter() -> t
-                abierto || t in VISIBLES -> t
-                else -> "x".repeat(t.length)
-            }
+    fun escribir(version: String, movil: String, avisos: List<FichaAviso>, lineas: List<Linea>, cobertura: List<Cobertura>, listados: List<String>, lector: String): String = buildString {
+        appendLine("Gastos $version · $movil"); appendLine("Sin importes, fechas, cuentas ni nombres."); appendLine("Lector: $lector"); appendLine()
+        appendLine("CUÁNTO CUBREN LOS AVISOS")
+        if (cobertura.isEmpty()) appendLine("  Falta un listado posterior al primer aviso") else {
+            cobertura.forEach { appendLine("  ${it.tipo.texto}: ${it.conAviso} de ${it.total}") }
+            appendLine("  Total: ${cobertura.sumOf { it.conAviso }} de ${cobertura.sumOf { it.total }}")
         }
-    }
-
-    fun escribir(
-        version: String,
-        movil: String,
-        fichas: List<FichaInforme>,
-        intentos: List<String>,
-        comprobaciones: List<String>,
-        conComercios: Boolean,
-    ): String = buildString {
-        appendLine("Gastos $version · $movil")
-        appendLine("Sin importes, fechas, cuentas ni nombres.")
         appendLine()
-        appendLine("MOVIMIENTOS: ${fichas.size} (${fichas.count { it.desaparecido }} retirados por el banco)")
-        Estado.entries.forEach { e -> fichas.count { it.movimiento.estado == e }.takeIf { it > 0 }?.let { appendLine("  ${e.codigo}: $it") } }
-        val dias = fichas.mapNotNull { it.diasHastaVerlo }.sorted()
-        if (dias.isNotEmpty()) appendLine("  Tardan en aparecer (días): mediana ${dias[dias.size / 2]}, máximo ${dias.last()}")
-        appendLine()
-        appendLine("CÓMO LOS ESCRIBE EL BANCO")
-        fichas.groupBy { f ->
-            val m = f.movimiento
-            val campos = listOfNotNull(
-                m.estado.codigo,
-                if (m.centimos < 0) "sale" else "entra",
-                "fechas:" + listOfNotNull(m.fechaOperacion?.let { "op" }, m.fechaContable?.let { "cont" }, m.fechaValor?.let { "val" }).joinToString("+"),
-                m.codigoBanco?.let { "código:" + plantillaCodigo(it) },
-                m.codigoComercio?.let { "mcc:$it" },
-                m.contraparte?.let { "con contraparte" },
-                m.referencia?.let { "con referencia" },
-                m.saldoDespues?.let { "con saldo" },
-                m.moneda.takeIf { it != "EUR" },
-            ).joinToString(" ")
-            plantilla(m.concepto, conComercios).replace(Regex("0+"), "0").replace(Regex("x+"), "x").ifEmpty { "(vacío)" } + "\n      [" + campos + "]"
-        }.entries.sortedByDescending { it.value.size }.take(80).forEach { (texto, grupo) -> appendLine("  ${grupo.size}× $texto") }
-        appendLine()
-        appendLine("COMPROBACIONES")
-        if (comprobaciones.isEmpty()) appendLine("  Ninguna todavía") else comprobaciones.forEach { appendLine("  $it") }
-        appendLine()
-        appendLine("LECTURAS DEL BANCO")
-        if (intentos.isEmpty()) appendLine("  Ninguna") else intentos.forEach { appendLine("  $it") }
+        Origen.entries.forEach { o ->
+            appendLine("AVISOS DE ${o.texto.uppercase()}")
+            val suyos = avisos.filter { it.aviso.origen == o }
+            if (suyos.isEmpty()) appendLine("  Ninguno")
+            suyos.groupBy { f ->
+                val que = when (val l = f.lectura) { is Lectura.Pago -> "${if (l.centimos < 0) "sale" else "entra"}, ${l.tipo.texto}${if (l.comercio == l.tipo.texto) ", sin nombre" else ""}"; is Lectura.Nada -> l.motivo; Lectura.Duda -> "sin entender"; Lectura.Tapado -> "tapado por Android" }
+                (if (o == Origen.WALLET) "x" else plantilla(f.aviso.titulo)) + " / " + plantilla(f.aviso.texto) + "\n      [$que]"
+            }.entries.sortedByDescending { it.value.size }.take(60).forEach { (t, l) -> appendLine("  ${l.size}× $t") }
+            appendLine()
+        }
+        appendLine("CÓMO LOS ESCRIBE EL LISTADO")
+        if (lineas.isEmpty()) appendLine("  Ningún listado todavía")
+        lineas.groupBy { l -> plantilla(l.concepto).ifEmpty { "(vacío)" } + "  [${if (l.centimos < 0) "sale" else "entra"}${if (l.saldo != null) ", con saldo" else ""}${if (l.referencias.isNotEmpty()) ", con referencias" else ""}]" }
+            .entries.sortedByDescending { it.value.size }.take(80).forEach { (t, l) -> appendLine("  ${l.size}× $t") }
+        appendLine(); appendLine("LISTADOS")
+        if (listados.isEmpty()) appendLine("  Ninguno") else listados.forEach { appendLine("  $it") }
     }.trimEnd()
-
-    private fun plantillaCodigo(codigo: String) = codigo.replace(Regex("[0-9]{5,}"), "#").take(60)
 }

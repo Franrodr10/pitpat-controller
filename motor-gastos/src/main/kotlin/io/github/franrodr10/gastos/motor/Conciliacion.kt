@@ -1,99 +1,105 @@
 package io.github.franrodr10.gastos.motor
 
-import java.security.MessageDigest
-import java.text.Normalizer
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-/** Un movimiento que ya estaba en el móvil. */
-data class Guardado(val id: String, val movimiento: MovimientoBanco)
-
-data class Cambios(
-    val nuevos: List<MovimientoBanco>,
-    /** Los que ya estaban, con lo que dice ahora el banco. */
-    val actualizados: Map<String, MovimientoBanco>,
-    /** Estaban y el banco ya no los manda: una retención anulada, por ejemplo. Se marcan, no se borran. */
-    val desaparecidos: List<String>,
+/** Qué ha encontrado el listado del banco. */
+data class Cruce(
+    /** Línea del banco para cada movimiento que ya estaba. */
+    val confirmados: Map<Long, Linea>,
+    /** De los anteriores, los que ya tenían esa misma línea de otro listado. */
+    val repetidos: Set<Long>,
+    val nuevos: List<Linea>,
+    /** Avisos que el banco no tiene aunque el listado cubre sus días. No se borran: dejan de contar. */
+    val sinBanco: Set<Long>,
 )
 
 /**
- * Cruza lo que acaba de mandar el banco con lo guardado del mismo periodo. Sabadell no pone identificador a sus movimientos
- * y un pago pendiente puede cambiar de fecha y de texto al confirmarse, así que se empareja de lo más seguro a lo menos.
- * Cada movimiento se empareja una sola vez: dos cafés iguales el mismo día siguen siendo dos.
+ * Junta lo que cuentan los avisos con el listado del banco sin duplicar. El listado manda: lo trae todo y con el importe final.
+ * Cada movimiento se empareja una sola vez, así que dos cafés iguales el mismo día siguen siendo dos.
  */
 object Conciliacion {
-    const val DIAS_DE_MARGEN = 8L
+    /** El banco y Wallet avisan del mismo pago con minutos de diferencia como mucho. */
+    private val MISMO_PAGO: Duration = Duration.ofMinutes(30)
+    private val REPETIDO: Duration = Duration.ofSeconds(60)
+    /** Lo que puede tardar el banco en apuntar una compra: la de un viernes puede salir el lunes o el martes. */
+    const val DIAS_DE_MARGEN = 7L
+    /** Hasta que no pasan estos días desde el aviso no se da por perdido. */
+    const val DIAS_PARA_DUDAR = 5L
 
-    /**
-     * [guardados] debe incluir también los algo anteriores a [desde]: el banco filtra por la fecha del apunte, y una compra del
-     * viernes puede llegar apuntada el lunes. Solo se dan por desaparecidos los que caen enteros dentro del periodo leído.
-     */
-    fun cruzar(guardados: List<Guardado>, recibidos: List<MovimientoBanco>, desde: LocalDate? = null): Cambios {
-        val quedan = guardados.toMutableList()
-        val faltan = recibidos.toMutableList()
-        val actualizados = LinkedHashMap<String, MovimientoBanco>()
+    /** El movimiento que ya contaba este mismo pago, o nulo si es nuevo. */
+    fun aviso(pago: Lectura.Pago, aviso: Aviso, guardados: List<Movimiento>): Long? {
+        val iguales = guardados.filter { it.centimos == pago.centimos && it.moneda == pago.moneda }
+        val dia = aviso.momento.dia()
+        // La misma app repite el mismo aviso al momento.
+        iguales.firstOrNull { aviso.origen in it.origenes && entre(it, aviso) <= REPETIDO && normalizar(it.concepto) == normalizar(pago.comercio) }?.let { return it.id }
+        // La otra app ya lo había contado.
+        iguales.filter { it.momento != null && aviso.origen !in it.origenes && entre(it, aviso) <= MISMO_PAGO }.minByOrNull { entre(it, aviso) }?.let { return it.id }
+        // El aviso llega después de importar el listado que ya lo traía.
+        return iguales.filter { m -> m.momento == null && m.linea?.let { encaja(dia, pago.comercio, pago.tipo, it) } == true }.minByOrNull { lejania(dia, pago.comercio, it.linea!!) }?.id
+    }
 
-        fun emparejar(vale: (MovimientoBanco, MovimientoBanco) -> Boolean) {
-            val parejas = quedan.flatMap { g -> faltan.filter { vale(g.movimiento, it) }.map { g to it } }
-                .sortedBy { (g, r) -> distancia(g.movimiento, r) }
-            val usados = mutableSetOf<String>()
-            val cogidos = mutableListOf<MovimientoBanco>()
-            for ((g, r) in parejas) {
-                if (g.id in usados || cogidos.any { it === r }) continue
-                usados += g.id; cogidos += r; actualizados[g.id] = r
+    /** [cubierto]: desde cuándo está cubierto sin huecos por los listados anteriores, si este enlaza con ellos. */
+    fun listado(lineas: List<Linea>, guardados: List<Movimiento>, cubierto: LocalDate? = null): Cruce {
+        val confirmados = LinkedHashMap<Long, Linea>()
+        val repetidos = mutableSetOf<Long>()
+        val faltan = lineas.toMutableList()
+
+        // 1. Líneas que ya trajo otro listado. El saldo distingue dos movimientos iguales del mismo día.
+        val conLinea = guardados.filter { it.linea != null }.toMutableList()
+        fun repetidas(vale: (Linea, Linea) -> Boolean) {
+            val sitio = faltan.iterator()
+            while (sitio.hasNext()) {
+                val l = sitio.next()
+                val m = conLinea.firstOrNull { it.linea!!.centimos == l.centimos && vale(it.linea, l) } ?: continue
+                conLinea -= m; confirmados[m.id] = l; repetidos += m.id; sitio.remove()
             }
-            quedan.removeAll { it.id in usados }
-            faltan.removeAll { f -> cogidos.any { it === f } }
+        }
+        fun mismoTexto(a: Linea, b: Linea) = normalizar(a.concepto) == normalizar(b.concepto)
+        fun mismoSaldo(a: Linea, b: Linea) = a.saldo != null && a.saldo == b.saldo
+        repetidas { a, b -> a.fecha == b.fecha && mismoSaldo(a, b) && mismoTexto(a, b) }
+        repetidas { a, b -> a.fecha == b.fecha && mismoSaldo(a, b) }
+        // El banco puede recolocar lo de un mismo día y cambiar los saldos intermedios, o corregir la fecha.
+        repetidas { a, b -> a.fecha == b.fecha && mismoTexto(a, b) }
+        repetidas { a, b -> a.valor != null && a.valor == b.valor && mismoTexto(a, b) && abs(ChronoUnit.DAYS.between(a.fecha, b.fecha)) <= 3 }
+
+        // 2. Avisos que esperaban confirmación: primero los que además coinciden en el nombre, y siempre el más cercano.
+        val avisos = guardados.filter { it.linea == null }.toMutableList()
+        fun emparejar(parejas: List<Pair<Movimiento, Linea>>) = parejas.sortedBy { (m, l) -> lejania(m.fecha, m.concepto, l) }.forEach { (m, l) ->
+            val i = faltan.indexOfFirst { it === l }
+            if (m in avisos && i >= 0) { faltan.removeAt(i); avisos -= m; confirmados[m.id] = l }
+        }
+        emparejar(avisos.filter { it.moneda == "EUR" }.flatMap { m -> faltan.filter { it.centimos == m.centimos && encaja(m.fecha, m.concepto, m.tipo, it) }.map { m to it } })
+        // En otra moneda el importe no puede coincidir: hace falta el nombre, el sentido y que haya una sola candidata.
+        avisos.filter { it.moneda != "EUR" }.forEach { m ->
+            faltan.filter { (it.centimos < 0) == (m.centimos < 0) && encaja(m.fecha, m.concepto, m.tipo, it) && parecidos(m.concepto, it.concepto) }.singleOrNull()?.let { emparejar(listOf(m to it)) }
         }
 
-        emparejar { g, r -> mismoImporte(g, r) && g.referencia != null && g.referencia == r.referencia }
-        emparejar { g, r -> mismoImporte(g, r) && g.fecha == r.fecha && normalizar(g.concepto) == normalizar(r.concepto) }
-        emparejar { g, r -> mismoImporte(g, r) && distancia(g, r) <= DIAS_DE_MARGEN && normalizar(g.concepto) == normalizar(r.concepto) && g.estado.provisional }
-        emparejar { g, r -> mismoImporte(g, r) && distancia(g, r) <= DIAS_DE_MARGEN && g.estado.provisional && !r.estado.provisional }
-
-        return Cambios(faltan, actualizados, quedan.filter { g -> desde == null || g.movimiento.fechas.let { it.isNotEmpty() && it.all { f -> f >= desde } } }.map { it.id })
+        val desde = listOfNotNull(lineas.minOfOrNull { it.fecha }, cubierto).minOrNull(); val hasta = lineas.maxOfOrNull { it.fecha }
+        val sinBanco = if (desde == null || hasta == null) emptySet() else avisos.filter { it.fecha >= desde && it.fecha <= hasta.minusDays(DIAS_PARA_DUDAR) }.map { it.id }.toSet()
+        return Cruce(confirmados, repetidos, faltan, sinBanco)
     }
 
-    /** Desde cuándo volver a leer: la última fecha conocida menos ocho días. */
-    fun desde(ultima: LocalDate?): LocalDate? = ultima?.minusDays(DIAS_DE_MARGEN)
-
-    private fun mismoImporte(a: MovimientoBanco, b: MovimientoBanco) = a.centimos == b.centimos && a.moneda == b.moneda
-
-    private fun distancia(a: MovimientoBanco, b: MovimientoBanco): Long {
-        val x = a.fecha; val y = b.fecha
-        return if (x == null || y == null) 0 else abs(ChronoUnit.DAYS.between(x, y))
+    /** El banco apunta el mismo día o después. Antes, solo si además coincide el nombre o es un recibo, del que avisa más tarde. */
+    private fun encaja(dia: LocalDate, comercio: String, tipo: Tipo, l: Linea): Boolean {
+        val d = ChronoUnit.DAYS.between(dia, l.fecha)
+        return d in 0..DIAS_DE_MARGEN || d == -1L && parecidos(comercio, l.concepto) || d in -3..-1 && tipo in DESPUES && Avisos.tipo(normalizar(l.concepto)) == tipo
     }
-}
 
-/** Mayúsculas, sin tildes y con espacios simples. */
-fun normalizar(texto: String): String =
-    Normalizer.normalize(texto, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").uppercase().replace(Regex("\\s+"), " ").trim()
+    private val DESPUES = setOf(Tipo.RECIBO, Tipo.NOMINA, Tipo.TRANSFERENCIA, Tipo.COMISION)
 
-internal fun huella(texto: String): String =
-    MessageDigest.getInstance("SHA-256").digest(texto.toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun lejania(dia: LocalDate, comercio: String, l: Linea) = abs(ChronoUnit.DAYS.between(dia, l.fecha)) + if (parecidos(comercio, l.concepto)) 0 else 20
 
-/**
- * Cuándo se puede volver a preguntar al banco. Los bancos como Sabadell admiten unas cuatro consultas al día por permiso,
- * y si se pasa el límite conviene esperar seis horas.
- */
-object Cupo {
-    const val POR_DIA = 4
-    val ESPERA: Duration = Duration.ofHours(6)
-    /** Dos lecturas automáticas al día: por la mañana y por la noche, más o menos. */
-    val ENTRE_AUTOMATICAS: Duration = Duration.ofHours(11)
-    /** Al abrir la app solo se actualiza si el dato es viejo. */
-    val AL_ABRIR: Duration = Duration.ofHours(6)
+    private fun entre(m: Movimiento, a: Aviso): Duration = m.momento?.let { Duration.between(it, a.momento).abs() } ?: Duration.ofDays(9999)
 
-    fun quedan(lecturas: List<Instant>, ahora: Instant): Int =
-        (POR_DIA - lecturas.count { it > ahora.minus(Duration.ofDays(1)) }).coerceAtLeast(0)
-
-    /** Cuándo vuelve a haber una lectura disponible; nulo si ya la hay. */
-    fun proxima(lecturas: List<Instant>, esperaHasta: Instant?, ahora: Instant): Instant? {
-        val porCupo = if (quedan(lecturas, ahora) > 0) null else
-            lecturas.filter { it > ahora.minus(Duration.ofDays(1)) }.sorted().let { it[it.size - POR_DIA] }.plus(Duration.ofDays(1))
-        return listOfNotNull(porCupo, esperaHasta?.takeIf { it > ahora }).maxOrNull()
+    /** Comparten alguna palabra de verdad: «Decathlon» y «COMPRA TARJ. 5402XXXXXXXX1234 DECATHLON-MADRID». */
+    internal fun parecidos(a: String, b: String): Boolean {
+        val x = palabras(a); val y = palabras(b)
+        return x.any { p -> y.any { q -> p == q || p.length >= 5 && q.length >= 5 && (p.startsWith(q) || q.startsWith(p)) } }
     }
+
+    private val COMUNES = setOf("COMPRA", "TARJ", "TARJETA", "PAGO", "MOVIL", "RECIBO", "BIZUM", "TRANSFERENCIA", "ENVIADO", "RECIBIDO", "CONCEPTO", "FAVOR", "ESPANA", "MADRID", "SLU", "COM", "WWW", "DEL", "LAS", "LOS", "CON", "POR", "REF", "OTRO", "DEVOLUCION")
+    private fun palabras(t: String) = Regex("[A-Z]{3,}").findAll(normalizar(t)).map { it.value }.filter { it !in COMUNES && it.any { c -> c != 'X' } }.toSet()
 }
