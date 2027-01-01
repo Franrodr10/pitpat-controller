@@ -90,14 +90,10 @@ internal fun PantallaDieta(d: Datos, modelo: ModeloVista) {
         }
 
         Apartado("Las medidas")
-        Column(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(6.dp)) {
-            listOf(
-                "Palma: carne, pescado, huevos, lácteos proteicos o legumbre.",
-                "Mano ahuecada: arroz, pasta, patata, pan, avena o fruta, ya cocinados.",
-                "Pulgar: aceite, frutos secos, aguacate o queso. Una copa de vino cuenta como un pulgar.",
-                "Puño: verdura. Puedes pasarte.",
-            ).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            Text("Antes de entrenar, carbohidrato y proteína sin grasa, una hora y media o dos antes.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
+        Porciones()
+        Column(Modifier.padding(horizontal = MARGEN, vertical = 12.dp), Arrangement.spacedBy(6.dp)) {
+            Text("Es la comida ya en el plato. Si tu mano es más grande o más pequeña, tu ración también: fíate de ella más que de los gramos.", style = MaterialTheme.typography.bodyLarge)
+            Text("Una copa de vino cuenta como un pulgar. Antes de entrenar, carbohidrato y proteína sin grasa, una hora y media o dos antes.", style = MaterialTheme.typography.bodyLarge)
         }
 
         Apartado("Comidas que siempre valen")

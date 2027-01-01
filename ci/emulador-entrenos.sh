@@ -22,6 +22,7 @@ adb logcat -c; adb shell am start -W -n $PKG/.MainActivity; sleep 4
 adb exec-out screencap -p > $S/capturas/90-entrega.png
 adb shell pidof $PKG || { echo "La app de entrega no está viva"; FALLO=1; }
 adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -q "Empecemos por el peso" || { echo "No se ve el principio"; FALLO=1; }
+python3 ci/entrega.py $S | tee $S/entrega.txt; grep -q "^BIEN" $S/entrega.txt || FALLO=1
 adb logcat -d | grep -A25 "FATAL EXCEPTION" > $S/caidas-entrega.txt && FALLO=1
 echo "fallo=$FALLO" | tee $S/emulador-resultado.txt
 exit $FALLO

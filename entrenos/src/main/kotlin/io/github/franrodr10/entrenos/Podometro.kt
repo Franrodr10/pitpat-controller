@@ -7,6 +7,9 @@ import android.health.connect.AggregateRecordsRequest
 import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.LocalTimeRangeFilter
+import android.health.connect.ReadRecordsRequestUsingFilters
+import android.health.connect.ReadRecordsResponse
+import android.health.connect.TimeInstantRangeFilter
 import android.health.connect.datatypes.StepsRecord
 import android.os.Build
 import android.os.OutcomeReceiver
@@ -16,6 +19,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.time.LocalDate
 import java.time.Period
+import java.time.ZoneId
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -35,12 +39,14 @@ object Podometro {
     /** Nulo si no se puede leer ahora; los días sin datos no salen. */
     suspend fun leer(contexto: Context, hoy: LocalDate): Map<LocalDate, Int>? {
         if (!disponible || !permitido(contexto)) return null
-        return try { pedir(contexto, hoy.minusDays(DIAS), hoy) } catch (_: HealthConnectException) { null } catch (_: SecurityException) { null } catch (_: IllegalStateException) { null }
+        val desde = hoy.minusDays(DIAS)
+        // Los totales de Android dejan fuera a las apps que no están en su lista de prioridad; en ese caso se suman los apuntes uno a uno.
+        return try { totales(contexto, desde, hoy).ifEmpty { apuntes(contexto, desde, hoy) } } catch (_: HealthConnectException) { null } catch (_: SecurityException) { null } catch (_: IllegalStateException) { null }
     }
 
     @RequiresApi(34)
-    private suspend fun pedir(contexto: Context, desde: LocalDate, hasta: LocalDate): Map<LocalDate, Int>? {
-        val gestor = contexto.getSystemService(HealthConnectManager::class.java) ?: return null
+    internal suspend fun totales(contexto: Context, desde: LocalDate, hasta: LocalDate): Map<LocalDate, Int> {
+        val gestor = contexto.getSystemService(HealthConnectManager::class.java) ?: return emptyMap()
         val rango = LocalTimeRangeFilter.Builder().setStartTime(desde.atStartOfDay()).setEndTime(hasta.plusDays(1).atStartOfDay()).build()
         val peticion = AggregateRecordsRequest.Builder<Long>(rango).addAggregationType(StepsRecord.STEPS_COUNT_TOTAL).build()
         val dias: List<AggregateRecordsGroupedByPeriodResponse<Long>> = suspendCancellableCoroutine { c ->
@@ -50,5 +56,26 @@ object Podometro {
             })
         }
         return dias.mapNotNull { d -> d.get(StepsRecord.STEPS_COUNT_TOTAL)?.takeIf { it > 0 }?.let { d.startTime.toLocalDate() to it.toInt() } }.toMap()
+    }
+
+    /** Suma lo que apuntó cada app y se queda, cada día, con la que más contó: así el móvil y el reloj no se suman dos veces. */
+    @RequiresApi(34)
+    internal suspend fun apuntes(contexto: Context, desde: LocalDate, hasta: LocalDate): Map<LocalDate, Int> {
+        val gestor = contexto.getSystemService(HealthConnectManager::class.java) ?: return emptyMap()
+        val zona = ZoneId.systemDefault(); val suma = mutableMapOf<Pair<LocalDate, String>, Long>()
+        val rango = TimeInstantRangeFilter.Builder().setStartTime(desde.atStartOfDay(zona).toInstant()).setEndTime(hasta.plusDays(1).atStartOfDay(zona).toInstant()).build()
+        var pagina = -1L
+        do {
+            val peticion = ReadRecordsRequestUsingFilters.Builder(StepsRecord::class.java).setTimeRangeFilter(rango).setPageSize(5000).apply { if (pagina != -1L) setPageToken(pagina) }.build()
+            val r: ReadRecordsResponse<StepsRecord> = suspendCancellableCoroutine { c ->
+                gestor.readRecords(peticion, contexto.mainExecutor, object : OutcomeReceiver<ReadRecordsResponse<StepsRecord>, HealthConnectException> {
+                    override fun onResult(r: ReadRecordsResponse<StepsRecord>) { c.resume(r) }
+                    override fun onError(e: HealthConnectException) { c.resumeWithException(e) }
+                })
+            }
+            r.records.forEach { x -> suma.merge(x.startTime.atZone(zona).toLocalDate() to x.metadata.dataOrigin.packageName.orEmpty(), x.count, Long::plus) }
+            pagina = r.nextPageToken
+        } while (pagina != -1L)
+        return suma.entries.groupBy({ it.key.first }, { it.value }).mapValues { (_, n) -> n.max().toInt() }.filterValues { it > 0 }
     }
 }

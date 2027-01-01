@@ -45,9 +45,9 @@ object Calculos {
     fun pendientes(planificadas: List<Planificada>, lunes: LocalDate, hoy: LocalDate): List<Planificada> =
         planificadas.filter { !it.hecha && it.fecha >= maxOf(lunes, hoy) && it.fecha < lunes.plusWeeks(1) }
 
-    /** Pierna planificada justo antes de un día con BJJ. */
+    /** Pierna planificada justo antes de un día con BJJ. Si es suave, no estorba. */
     fun piernaAntesDeBjj(planificadas: List<Planificada>): List<Planificada> = planificadas.filter { p ->
-        p.tipo == Tipo.GIMNASIO && p.foco == Foco.PIERNA && !p.hecha && planificadas.any { it.tipo == Tipo.BJJ && it.fecha == p.fecha.plusDays(1) }
+        p.tipo == Tipo.GIMNASIO && p.foco == Foco.PIERNA && !p.hecha && !p.suave && planificadas.any { it.tipo == Tipo.BJJ && it.fecha == p.fecha.plusDays(1) }
     }
 
     val TARDE: LocalTime = LocalTime.of(20, 45)

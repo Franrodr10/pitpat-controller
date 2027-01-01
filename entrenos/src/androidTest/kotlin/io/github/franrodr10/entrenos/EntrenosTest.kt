@@ -143,6 +143,7 @@ class EntrenosTest {
 
         // Registro diario: tres toques y se guarda solo.
         bajarA("Sueño"); tocar("Apuntar 7 h"); hasta("sueño") { consultas.diario(martes.toString())?.sueno == 7.0 }
+        regla.waitUntil(10_000) { regla.onAllNodesWithContentDescription("Más sueño").fetchSemanticsNodes().isNotEmpty() }
         regla.onNodeWithContentDescription("Más sueño").performScrollTo().performClick(); hasta("media hora más") { consultas.diario(martes.toString())?.sueno == 7.5 }
         regla.onNodeWithContentDescription("Energía 4").performScrollTo().performClick(); regla.onNodeWithContentDescription("Agujetas 2").performScrollTo().performClick()
         hasta("energía y agujetas") { consultas.diario(martes.toString())?.let { it.energia == 4 && it.agujetas == 2 } == true }
@@ -237,7 +238,9 @@ class EntrenosTest {
         ponerHora(martes.plusWeeks(1), 9, 0); assertEquals("otra mano a la semana", plan.con(2, 2), plan()); ponerHora(martes, 9, 0)
 
         // Cena el viernes: se compensa el miércoles... y el domingo, que son los descansos más cercanos.
-        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
+        regla.waitUntil(15_000) { !hay("Deshacer") }
+        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("Las medidas"); esperar("Arroz"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
+        bajarA("Una palma de proteína"); foto("37-porciones-2"); bajarA("Un puño de verdura"); foto("38-porciones-3"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
         esperar("Disfruta la cena"); foto("32-cena-guardada"); tocar("Entendido")
         assertEquals(listOf(LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 14)), compensaciones())
         bajarA("Comidas que siempre valen"); foto("33-dieta-abajo")
@@ -358,6 +361,8 @@ class EntrenosTest {
     @Test fun pasos_de_verdad() {
         EntrenosApp.reloj = Clock.systemDefaultZone(); val hoy = hoyDeVerdad
         empezado(95.0, 90.0); ponerPasos((1L..20L).associate { hoy.minusDays(it) to 7200 } + (hoy to 3000))
+        runBlocking { println("PASOS totales=${Podometro.totales(app, hoy.minusDays(29), hoy)} apuntes=${Podometro.apuntes(app, hoy.minusDays(29), hoy)}") }
+        assertEquals("un apunte por día", 21, runBlocking { Podometro.apuntes(app, hoy.minusDays(29), hoy) }.size); assertEquals(3000, runBlocking { Podometro.leer(app, hoy) }!![hoy])
         abrir(); esperar("Contar mis pasos"); bajarA("Contar mis pasos"); foto("80-pasos-oferta"); tocar("Contar mis pasos")
         esperar("de 7.200"); assertEquals(7200, preferencias().pasosNormal); assertEquals(3000, runBlocking { consultas.pasos() }.first().pasos); bajarA("Pasos"); foto("81-pasos-hoy")
         fun manos() = io.github.franrodr10.entrenos.motor.Pasos.manosDeMas(runBlocking { consultas.pasos() }.first().pasos, 7200, 95.0)

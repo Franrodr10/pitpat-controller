@@ -21,8 +21,8 @@ fun cuidar(zona: String, planificadas: List<Planificada>, hoy: LocalDate): Map<P
             Tipo.BJJ -> s.copy(suave = true)
             Tipo.BOXEO -> if (zona in ARRIBA) null else s.copy(suave = true)
             Tipo.GIMNASIO -> when {
-                // Pierna en vez de torso, salvo que al día siguiente haya BJJ.
-                zona in ARRIBA -> if (s.foco == Foco.PIERNA) s else if (s.fecha in vispera) s.copy(suave = true) else s.copy(foco = Foco.PIERNA)
+                // Pierna en vez de torso; suave si al día siguiente hay BJJ.
+                zona in ARRIBA -> if (s.foco == Foco.PIERNA) s else s.copy(foco = Foco.PIERNA, suave = s.suave || s.fecha in vispera)
                 zona in ABAJO -> if (s.foco == Foco.TORSO) s else s.copy(foco = Foco.TORSO)
                 else -> s.copy(suave = true)
             }
@@ -38,7 +38,7 @@ fun resumenCuidar(zona: String, planificadas: List<Planificada>, hoy: LocalDate)
         cambios.entries.filter { it.key.tipo == Tipo.BOXEO }.takeIf { it.isNotEmpty() }?.let { e -> if (e.all { it.value == null }) "sin boxeo" else "boxeo suave" },
         cambios.values.filter { it?.tipo == Tipo.GIMNASIO }.takeIf { it.isNotEmpty() }?.let { g ->
             when {
-                g.any { it!!.foco == Foco.PIERNA && !it.suave } -> "pierna en vez de torso"
+                zona in ARRIBA -> "pierna en vez de torso"
                 zona in ABAJO -> "torso en vez de pierna"
                 else -> "gimnasio suave"
             }

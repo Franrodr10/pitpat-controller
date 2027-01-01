@@ -235,7 +235,7 @@ class ReglasTest {
         val c = cuidar("hombro", semana, hoy).mapKeys { it.key.id }
         assertEquals(setOf(1L, 2L, 3L, 4L), c.keys)
         assertNull(c[1L]); assertEquals(true, c[2L]!!.suave); assertEquals(Foco.PIERNA, c[4L]!!.foco)
-        assertEquals(Foco.TORSO to true, c[3L]!!.let { it.foco to it.suave }, "la víspera de BJJ no se pone pierna")
+        assertEquals(Foco.PIERNA to true, c[3L]!!.let { it.foco to it.suave }, "la víspera de BJJ, suave"); assertEquals(false, c[4L]!!.suave)
         assertEquals("Dos semanas cuidándola: BJJ suave, sin boxeo y pierna en vez de torso.", resumenCuidar("hombro", semana, hoy))
     }
 

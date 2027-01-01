@@ -130,8 +130,8 @@ internal fun TarjetaPropuesta(p: FilaPropuesta, modelo: ModeloVista, modifier: M
             Text(regla.titulo, style = MaterialTheme.typography.titleSmall)
             Text(p.texto, style = MaterialTheme.typography.titleMedium)
             Text(p.motivo, style = MaterialTheme.typography.bodyMedium)
+            Button({ modelo.responder(p, Respuesta.ACEPTADA) }, Modifier.fillMaxWidth().padding(top = 4.dp)) { Text(cambio.boton) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Button({ modelo.responder(p, Respuesta.ACEPTADA) }) { Text(cambio.boton) }
                 OutlinedButton(
                     { modelo.responder(p, Respuesta.RECHAZADA) }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
