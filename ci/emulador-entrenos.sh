@@ -3,7 +3,7 @@
 set -uo pipefail
 S=salida; mkdir -p $S/capturas; PKG=io.github.franrodr10.entrenos; FALLO=0
 adb root >/dev/null 2>&1; sleep 2; adb wait-for-device
-adb shell wm size 1080x2340; adb shell wm density 450
+adb shell wm size 1080x2340; adb shell wm density 450; adb shell settings put global hide_error_dialogs 1
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
 adb shell cmd locale set-device-locale es-ES >/dev/null 2>&1 || true
 

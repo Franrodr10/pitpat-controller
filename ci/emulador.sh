@@ -4,7 +4,7 @@ set -uo pipefail
 S=salida; mkdir -p $S/capturas; PKG=io.github.franrodr10.gastos; LEC=io.github.franrodr10.lector; BANCO=com.bancsabadell.prueba; WALLET=com.google.android.apps.walletnfcrel; FALLO=0
 mal() { echo "FALLO: $*" | tee -a $S/fallos.txt; FALLO=1; }
 adb root >/dev/null 2>&1; sleep 2; adb wait-for-device
-adb shell wm size 1080x2340; adb shell wm density 450
+adb shell wm size 1080x2340; adb shell wm density 450; adb shell settings put global hide_error_dialogs 1
 for e in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $e 0; done
 adb shell cmd locale set-device-locale es-ES >/dev/null 2>&1 || true
 b() { printf %s "$1" | base64 -w0; }
@@ -38,7 +38,7 @@ adb shell "su 2000 content query --uri content://$LEC/avisos" > $S/lector-ajeno.
 # 4. Sigue leyendo después de reiniciar el móvil.
 adb exec-out screencap -p > $S/capturas/52-lector-bien.png
 adb reboot; adb wait-for-device; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; adb root >/dev/null 2>&1; sleep 2; adb wait-for-device; adb shell input keyevent 82
-adb shell wm size 1080x2340; adb shell wm density 450
+adb shell wm size 1080x2340; adb shell wm density 450; adb shell settings put global hide_error_dialogs 1
 avisar $BANCO "Compra con tarjeta" "Compra de 7,00 EUR con tarjeta 1234 en TRAS REINICIAR"
 guardados | grep -q "TRAS REINICIAR" || mal "no lee tras reiniciar"
 echo "--- Tras reiniciar:" >> $S/lector.txt; guardados | tail -1 >> $S/lector.txt
