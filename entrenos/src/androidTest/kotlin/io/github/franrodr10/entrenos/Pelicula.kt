@@ -164,6 +164,8 @@ class Pelicula {
         runBlocking { Recordatorio.avisar(app) }
         regla.waitUntil(8_000) { avisos.activeNotifications.isNotEmpty() }
         ordenar("am broadcast -a com.android.systemui.demo -e command notifications -e visible true")
+        // Los avisos del propio emulador estorban.
+        String(ordenar("cmd notification list")).lines().map(String::trim).filter { it.isNotEmpty() && "entrenos" !in it }.forEach { ordenar("cmd notification snooze --for 864000000 $it") }
         ordenar("cmd statusbar expand-notifications"); Thread.sleep(2500); foto()
         val r = android.graphics.Rect(90, 600, 990, 800)
         ins.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(titulo)?.firstOrNull()?.getBoundsInScreen(r)
@@ -209,7 +211,7 @@ class Pelicula {
         laApp("Al acabar el entreno te avisa para que lo apuntes.")
         cortina("¿Qué tal el boxeo?"); esperar("Cansancio al acabar"); Thread.sleep(800); foto()
         tu("Boxeo: intensidad 7, cansancio 6 y me he sentido bien.")
-        toca(marca("Intensidad 7")); toca(marca("Cansancio 6")); toca(texto("Bien")); toca(texto("Guardar"), false); esperar("Boxeo, hecho"); baja("hoy", texto("Hoy"), 0f); foto()
+        toca(marca("Intensidad 7")); toca(marca("Cansancio 6")); toca(texto("Bien")); toca(texto("Guardar"), false); esperar("Boxeo, hecho"); baja("hoy", texto("Hoy"), 0f)
         laApp("Cuatro toques y queda hecho.")
         mira(texto("Boxeo, hecho"))
         tu("El gimnasio también. Y hoy he comido bien.")
@@ -293,9 +295,11 @@ class Pelicula {
     private fun semana3() {
         // Lunes 18: mal descanso
         dia(15, 21, 0, energia = 2, agujetas = 4, comida = "Bien") { hecho(Tipo.GIMNASIO, 6, 7, 2) }; foto()
-        tu("Dos noches durmiendo cinco horas y media, y el boxeo me ha dejado fundido.")
+        proponen("DESCANSO")
+        laApp("Dos noches durmiendo poco y ya cansado: propone cambiar el boxeo de hoy por descanso."); miraTarjeta("Mal descanso"); espera(1.0)
+        tu("Voy igual… y acabo fundido. Cansancio 9, me he sentido mal.")
         toca(texto("Registrar"), false); esperar("Cansancio al acabar"); foto(); toca(marca("Intensidad 7")); toca(marca("Cansancio 9")); toca(texto("Mal")); toca(texto("Guardar"), false); esperar("Mal descanso"); proponen("DESCANSO"); foto()
-        laApp("Poco sueño y mucho cansancio: propone hacer suave el BJJ de mañana."); miraTarjeta("Mal descanso"); espera(1.4)
+        laApp("Se adapta a lo que has hecho: ahora propone que el BJJ de mañana sea suave."); miraTarjeta("Mal descanso"); espera(1.4)
         tu("Acepto."); toca(texto("Aceptar"), false); regla.waitUntil(10_000) { !hay("Mal descanso") }; foto()
         seccion("Semana", "Carga prevista"); laApp("El BJJ del martes pasa a suave y la carga de la semana baja."); baja("semana", texto("suave", true), 0.4f); mira(texto("suave", true)); espera(0.6)
         dia(16, 21, 10, energia = 3, agujetas = 3, comida = "Bien") { hecho(Tipo.BJJ, 4, 4, 3) }
@@ -376,8 +380,8 @@ class Pelicula {
         laApp("Tres semanas casi sin bajar. Propone andar más, sin tocar la comida."); miraTarjeta("Peso estancado"); espera(1.6)
         tu("Acepto."); toca(texto("Aceptar"), false); esperar("1.500 pasos más de lo normal"); foto()
         laApp("Desde hoy te lo recuerda junto a la comida."); mira(texto("pasos más", true)); espera(0.4)
-        laApp("Y como hace un mes que empezaste, te pide guardar una copia."); baja("hoy", texto("Hace más de un mes"), 0.8f); copia()
-        laApp("Todo lo que has decidido queda apuntado."); baja("ajustes", texto("Ver propuestas y decisiones"), 0.5f); toca(texto("Ver propuestas y decisiones"), false); esperar("Lo que has decidido"); foto(); baja("propuestas", texto("Hacer suave el BJJ del martes", true), 0.5f); espera(1.0)
+        laApp("Y como hace un mes que empezaste, te pide guardar una copia."); baja("hoy", texto("Hace más de un mes", true), 0.7f); mira(texto("Hace más de un mes", true)); espera(0.3); copia()
+        laApp("Todo lo que has decidido queda apuntado."); baja("ajustes", texto("Ver propuestas y decisiones"), 0.5f); toca(texto("Ver propuestas y decisiones"), false); esperar("Lo que has decidido"); foto(); espera(0.6); baja("propuestas", texto("Evitar durante dos semanas", true), 0.6f); espera(0.8)
 
         cerrar(); ordenar("cmd uimode night yes"); Thread.sleep(2500); hora(22, 10); abrir(); foto()
         tu("Último BJJ del mes, a las 21:00. De noche, la app en oscuro.")
