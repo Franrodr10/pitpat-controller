@@ -239,7 +239,7 @@ class EntrenosTest {
 
         // Cena el viernes: se compensa el miércoles... y el domingo, que son los descansos más cercanos.
         regla.waitUntil(15_000) { !hay("Deshacer") }
-        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("Las medidas"); esperar("Arroz"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
+        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("150 g cocido"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
         bajarA("Una palma de proteína"); foto("37-porciones-2"); bajarA("Un puño de verdura"); foto("38-porciones-3"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
         esperar("Disfruta la cena"); foto("32-cena-guardada"); tocar("Entendido")
         assertEquals(listOf(LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 14)), compensaciones())
@@ -376,6 +376,7 @@ class EntrenosTest {
         runBlocking { pesos(36) { 94.0 }; app.gestor.alAbrir() }
         regla.onNodeWithTag("hoy").performTouchInput { down(center); moveBy(Offset(0f, 4000f)); up() }
         esperar("Subir tu objetivo de 7.200 a 8.700 pasos"); foto("84-pasos-propuesta"); tocar("Andar más"); esperar("Objetivo de pasos cambiado."); assertEquals(1500, preferencias().pasosExtra); esperar("de 8.700"); foto("85-pasos-aceptada")
+        regla.waitUntil(15_000) { !hay("Deshacer") }
         tocar("Progreso"); esperar("Esta semana andas 7.200 al día"); bajarA("Esta semana andas"); foto("86-pasos-progreso")
         tocar("Ajustes"); esperar("Semana tipo"); bajarA("Objetivo al día"); regla.onNodeWithContentDescription("Más objetivo de pasos").performScrollTo().performClick(); hasta("objetivo a mano") { app.gestor.preferencias().pasosExtra == 2000 }; foto("87-pasos-ajustes")
 

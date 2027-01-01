@@ -96,7 +96,7 @@ internal fun PasosDeHoy(d: Datos, modelo: ModeloVista) {
             when {
                 d.andado.dias.isEmpty() -> "Todavía no ha llegado ninguno. En Samsung Health: Ajustes, Health Connect, y permite los pasos."
                 objetivo == null -> "Con una semana de pasos sabré lo que es normal para ti."
-                d.manosPorPasos > 0 -> "Vas ${miles(hoy - objetivo)} por encima: unas ${miles(Cuenta.kcal(hoy - objetivo, peso!!))} kcal más, ya sumadas a la comida."
+                d.manosPorPasos > 0 -> "Vas ${miles(hoy - objetivo)} por encima, unas ${miles(Cuenta.kcal(hoy - objetivo, peso!!))} kcal: ${if (d.manosPorPasos == 1) "una mano, ya sumada" else "dos manos, ya sumadas"} a la comida."
                 peso != null -> "Si te pasas unos ${miles(pasosPorMano(peso))}, sumo una mano de hidratos. Quedarte corto un día no quita nada."
                 else -> ""
             },

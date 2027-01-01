@@ -30,18 +30,21 @@ import kotlin.coroutines.resumeWithException
 object Podometro {
     const val PERMISO = "android.permission.health.READ_STEPS"
     /** Android no deja ver más atrás de treinta días desde que se da el permiso. */
-    private const val DIAS = 29L
+    const val DIAS = 29L
 
     @get:ChecksSdkIntAtLeast(api = 34) val disponible get() = Build.VERSION.SDK_INT >= 34
 
     fun permitido(contexto: Context): Boolean = disponible && ContextCompat.checkSelfPermission(contexto, PERMISO) == PackageManager.PERMISSION_GRANTED
 
-    /** Nulo si no se puede leer ahora; los días sin datos no salen. */
-    suspend fun leer(contexto: Context, hoy: LocalDate): Map<LocalDate, Int>? {
+    /**
+     * Los últimos [dias]. Nulo si no se puede leer ahora; los días sin datos no salen.
+     * Los totales de Android dejan fuera a las apps que no están en su lista de prioridad, así que se comparan con lo que apuntó cada una
+     * y vale lo más alto: nunca se suman dos fuentes.
+     */
+    suspend fun leer(contexto: Context, hoy: LocalDate, dias: Long = DIAS): Map<LocalDate, Int>? {
         if (!disponible || !permitido(contexto)) return null
-        val desde = hoy.minusDays(DIAS)
-        // Los totales de Android dejan fuera a las apps que no están en su lista de prioridad; en ese caso se suman los apuntes uno a uno.
-        return try { totales(contexto, desde, hoy).ifEmpty { apuntes(contexto, desde, hoy) } } catch (_: HealthConnectException) { null } catch (_: SecurityException) { null } catch (_: IllegalStateException) { null }
+        val desde = hoy.minusDays(dias)
+        return try { totales(contexto, desde, hoy).let { t -> apuntes(contexto, desde, hoy).let { a -> (t.keys + a.keys).associateWith { maxOf(t[it] ?: 0, a[it] ?: 0) } } } } catch (_: HealthConnectException) { null } catch (_: SecurityException) { null } catch (_: IllegalStateException) { null }
     }
 
     @RequiresApi(34)

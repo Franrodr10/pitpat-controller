@@ -39,5 +39,5 @@ for i in range(6):
     if boton: x, y = centro(boton); adb('shell', 'input', 'tap', str(x), str(y))
     time.sleep(3); foto(f'94-permiso-{i}')
 time.sleep(3); foto('95-tras-el-permiso'); t = [n.get('text') for n in nodos() if n.get('text')]; print('Después:', t)
-ok = any('Todavía no ha llegado ninguno' in x or 'lo que es normal para ti' in x for x in t)
+ok = any('Todavía no ha llegado ninguno' in x or 'lo que es normal para ti' in x or 'sumo una mano' in x or 'por encima' in x for x in t)
 print('BIEN: el permiso de pasos se da desde la app' if ok else 'MAL: el permiso de pasos'); sys.exit(0 if ok else 1)

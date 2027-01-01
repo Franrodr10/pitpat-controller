@@ -86,7 +86,7 @@ class ModeloVista(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     fun alAbrir() { dia.value = gestor.hoy(); hacer { alAbrir(); leerPasos() } }
 
-    private suspend fun Gestor.leerPasos() { if (preferencias().usarPasos) Podometro.leer(app, hoy())?.let { guardarPasos(it) } }
+    private suspend fun Gestor.leerPasos() { if (preferencias().usarPasos) Podometro.leer(app, hoy(), if (preferencias().pasosNormal == null) Podometro.DIAS else 7)?.let { guardarPasos(it) } }
 
     /** Con el permiso recién dado, o para dejar de contarlos. */
     fun usarPasos(si: Boolean) = hacer { usarPasos(si); leerPasos() }
