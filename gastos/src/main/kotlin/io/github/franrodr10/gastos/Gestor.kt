@@ -94,7 +94,7 @@ class Gestor(private val base: Base, private val lector: Lector, private val rel
         if (c.repetidos.isNotEmpty()) return null
         val anterior = guardados.filter { it.confirmado && LocalDate.parse(it.bancoFecha) <= e.desde }.maxWithOrNull(compareBy({ it.bancoFecha }, { it.bancoOrden })) ?: return null
         val primera = e.lineas.first()
-        if (primera.saldo != null && anterior.bancoSaldo == primera.saldo - primera.centimos) return null
+        if (anterior.bancoSaldo != null && primera.saldo?.minus(primera.centimos) == anterior.bancoSaldo) return null
         return LocalDate.parse(anterior.bancoFecha) to e.desde
     }
 
