@@ -67,8 +67,8 @@ tofu|Tofu firme|P|1|0|1.5|0|250||||Un bloque|1.5|1|0.25|||
 tempeh|Tempeh|P|1|0|1.5|0|170|||||1.5|1|0.25|||
 seitan|Seitán|P|1|0|0|0|145|||||2|1|0.25|||
 soja_texturizada|Soja texturizada|P|1|0.5|0|0|65|195|en seco|hidratada||1.5|1|0.25|||
-skyr|Skyr o yogur griego 0 %|P|1|0|0|0|335||||2 yogures grandes|1.5|1|0.25|||
-queso_batido|Queso fresco batido 0 %|P|1|0.5|0|0|425||||Un bote casi entero|1|1|0.25|||
+skyr|Skyr o yogur griego 0 %|P|1|0|0|0|335||||2 yogures grandes|1.5|1|0.25|||
+queso_batido|Queso fresco batido 0 %|P|1|0.5|0|0|425||||Un bote casi entero|1|1|0.25|||
 requeson|Queso cottage|P|1|0|0|0|275||||Una tarrina y media|1|1|0.25|||
 proteina|Proteína en polvo|P|1|0|0|0|45|||||1|1|0.333333|1.5|cacito|cacitos
 aceite|Aceite de oliva|G|0|0|1|0|14|||||2.5|1|0.5|1|cucharada|cucharadas

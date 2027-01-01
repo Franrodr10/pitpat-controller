@@ -29,8 +29,8 @@ bol-de-skyr-con-arandanos-y-avellanas|Bol de skyr con arándanos y avellanas|DM|
 bol-de-queso-batido-avena-y-mango|Bol de queso batido, avena y mango|DM|queso_batido:0.75,avena:0.5,mango:0.5,almendras:0.5|
 bol-tropical-de-skyr-pina-y-chia|Bol tropical de skyr, piña y chía|DM|skyr:1,pina:0.5,avena:0.5,chia:0.5|
 copos-de-maiz-con-skyr-y-platano|Copos de maíz con skyr y plátano|DM|copos_maiz:0.5,skyr:1,platano:0.5,almendras:0.5|
-requeson-con-datiles-y-nueces|Requesón con dátiles y nueces|DM|requeson:1,datiles:0.667,nueces:1|
-requeson-con-melocoton-y-pistachos|Requesón con melocotón y pistachos|DM|requeson:1,melocoton:0.333,avena:0.5,pistachos:1|
+queso-cottage-con-datiles-y-nueces|Queso cottage con dátiles y nueces|DM|requeson:1,datiles:0.667,nueces:1|
+queso-cottage-con-melocoton-y-pistachos|Queso cottage con melocotón y pistachos|DM|requeson:1,melocoton:0.333,avena:0.5,pistachos:1|
 tortitas-de-avena-y-platano|Tortitas de avena y plátano|D|avena:1,claras:0.75,platano:0.5,crema_cacahuete:0.5|Batir, sartén antiadherente y dos minutos por lado.
 tortitas-de-avena-con-fresas-y-chocolate|Tortitas de avena con fresas y chocolate|D|avena:1,claras:0.75,fresas:0.25,chocolate:0.667|
 tortitas-de-avena-con-miel-y-skyr|Tortitas de avena con miel y skyr|D|avena:1,claras:0.5,skyr:0.25,miel:0.2,nueces:0.6|
@@ -219,13 +219,13 @@ batido-de-mango-y-skyr|Batido de mango y skyr|M|skyr:0.5,proteina:0.667,mango:0.
 batido-de-arandanos|Batido de arándanos|M|proteina:1,arandanos:0.25,platano:0.5|
 batido-y-tortitas-de-arroz-con-miel|Batido y tortitas de arroz con miel|M|proteina:1,tortitas_arroz:0.571,miel:0.2|
 tortitas-de-arroz-con-pavo|Tortitas de arroz con pavo|M|tortitas_arroz:1,fiambre_pavo:1|
-tortitas-de-arroz-con-requeson-y-miel|Tortitas de arroz con requesón y miel|M|tortitas_arroz:0.571,requeson:1,miel:0.2|
+tortitas-de-arroz-con-queso-cottage-y-miel|Tortitas de arroz con queso cottage y miel|M|tortitas_arroz:0.571,requeson:1,miel:0.2|
 tortitas-de-arroz-con-atun|Tortitas de arroz con atún|M|tortitas_arroz:1,atun_lata:0.8|
 bocadillo-de-pavo|Bocadillo de pavo|M|pan:1,fiambre_pavo:1,tomate:0.5|
 bocadillo-de-jamon-cocido|Bocadillo de jamón cocido|M|pan:1,jamon_cocido:1|
 bocadillo-de-lomo-embuchado|Bocadillo de lomo embuchado|M|pan:1,lomo_embuchado:1|
 bocadillo-de-atun|Bocadillo de atún|M|pan:1,atun_lata:0.8,tomate:0.5|
-sandwich-de-pavo-y-requeson|Sándwich de pavo y requesón|M|pan_integral:1,fiambre_pavo:0.667,requeson:0.25|
+sandwich-de-pavo-y-queso-cottage|Sándwich de pavo y queso cottage|M|pan_integral:1,fiambre_pavo:0.667,requeson:0.25|
 skyr-con-platano-y-miel|Skyr con plátano y miel|M|skyr:1,platano:0.5,miel:0.2|
 skyr-con-avena-y-fresas|Skyr con avena y fresas|M|skyr:1,avena:0.5,fresas:0.25|
 skyr-con-copos-de-maiz|Skyr con copos de maíz|M|skyr:1,copos_maiz:0.5,kiwi:0.25|
@@ -235,8 +235,8 @@ skyr-con-mandarinas-y-avena|Skyr con mandarinas y avena|M|skyr:1,mandarina:0.4,a
 queso-batido-con-pina|Queso batido con piña|M|queso_batido:1,pina:0.5,avena:0.25|
 queso-batido-con-platano-y-copos|Queso batido con plátano y copos|M|queso_batido:1,platano:0.5,copos_maiz:0.5|
 queso-batido-con-manzana-y-canela|Queso batido con manzana y canela|M|queso_batido:1,manzana:0.5,avena:0.25|
-requeson-con-pina|Requesón con piña|M|requeson:1,pina:0.5,tortitas_arroz:0.286|
-requeson-con-mango|Requesón con mango|M|requeson:1,mango:0.5,avena:0.25|
+queso-cottage-con-pina|Queso cottage con piña|M|requeson:1,pina:0.5,tortitas_arroz:0.286|
+queso-cottage-con-mango|Queso cottage con mango|M|requeson:1,mango:0.5,avena:0.25|
 arroz-con-leche-proteico|Arroz con leche proteico|M|arroz:0.75,proteina:1,miel:0.2|Arroz ya cocido, leche desnatada, canela y la proteína al final.
 crema-de-avena-con-proteina|Crema de avena con proteína|M|avena:1,proteina:1|
 platano-y-pavo|Plátano y pavo|M|platano:1,fiambre_pavo:1|En la mochila, sin cubiertos.
@@ -244,12 +244,12 @@ naranjas-y-queso-batido|Naranjas y queso batido|M|naranja:0.667,queso_batido:1,a
 sandia-con-jamon-cocido-y-pan|Sandía con jamón cocido y pan|M|sandia:0.25,jamon_cocido:1,pan:0.5|
 melon-con-jamon-serrano|Melón con jamón serrano|M|melon:0.5,jamon_serrano:0.667,pan:0.5|
 claras-revueltas-con-pan|Claras revueltas con pan|M|claras:1,pan:1,tomate:0.5|
-boniato-con-requeson|Boniato con requesón|M|boniato:1,requeson:1|
+boniato-con-queso-cottage|Boniato con queso cottage|M|boniato:1,requeson:1|
 skyr-con-almendras-y-pera|Skyr con almendras y pera|M|skyr:1,pera:0.5,almendras:1|Para los días de descanso.
 skyr-con-nueces-y-manzana|Skyr con nueces y manzana|M|skyr:1,manzana:0.5,nueces:1|
 skyr-con-platano-cacahuetes-y-chocolate|Skyr con plátano, cacahuetes y chocolate|M|skyr:1,platano:0.5,cacahuetes:0.5,chocolate:0.667|
-requeson-con-avellanas-y-pera|Requesón con avellanas y pera|M|requeson:1,pera:0.5,avellanas:1|
-requeson-con-pistachos-y-fresas|Requesón con pistachos y fresas|M|requeson:1,fresas:0.25,pistachos:1|
+queso-cottage-con-avellanas-y-pera|Queso cottage con avellanas y pera|M|requeson:1,pera:0.5,avellanas:1|
+queso-cottage-con-pistachos-y-fresas|Queso cottage con pistachos y fresas|M|requeson:1,fresas:0.25,pistachos:1|
 queso-batido-con-chocolate-y-platano|Queso batido con chocolate y plátano|M|queso_batido:1,platano:0.5,chocolate:1|
 tostada-de-aguacate-y-pavo|Tostada de aguacate y pavo|M|pan_integral:0.5,aguacate:1,fiambre_pavo:1|
 tostada-de-crema-de-cacahuete-y-skyr|Tostada de crema de cacahuete y skyr|M|pan_integral:0.5,crema_cacahuete:1,skyr:1|
@@ -624,15 +624,15 @@ queso-batido-con-kiwi-y-anacardos|Queso batido con kiwi y anacardos|DM|queso_bat
 queso-batido-con-arandanos-y-cacahuetes|Queso batido con arándanos y cacahuetes|DM|queso_batido:1,arandanos:0.25,cacahuetes:1|
 queso-batido-con-mango-y-pipas|Queso batido con mango y pipas|DM|queso_batido:1,mango:0.5,pipas:1|
 queso-batido-con-pina-y-almendras|Queso batido con piña y almendras|DM|queso_batido:1,pina:0.5,almendras:1|
-requeson-con-platano-y-pipas|Requesón con plátano y pipas|DM|requeson:1,platano:0.5,pipas:1|
-requeson-con-manzana-y-almendras|Requesón con manzana y almendras|DM|requeson:1,manzana:0.5,almendras:1|
-requeson-con-naranja-y-nueces|Requesón con naranja y nueces|DM|requeson:1,naranja:0.333333,nueces:1|
-requeson-con-mandarinas-y-avellanas|Requesón con mandarinas y avellanas|DM|requeson:1,mandarina:0.4,avellanas:1|
-requeson-con-pera-y-pistachos|Requesón con pera y pistachos|DM|requeson:1,pera:0.5,pistachos:1|
-requeson-con-melocoton-y-anacardos|Requesón con melocotón y anacardos|DM|requeson:1,melocoton:0.333333,anacardos:1|
-requeson-con-uvas-y-cacahuetes|Requesón con uvas y cacahuetes|DM|requeson:1,uvas:0.5,cacahuetes:1|
-requeson-con-fresas-y-pipas|Requesón con fresas y pipas|DM|requeson:1,fresas:0.25,pipas:1|
-requeson-con-kiwi-y-almendras|Requesón con kiwi y almendras|DM|requeson:1,kiwi:0.5,almendras:1|
-requeson-con-arandanos-y-nueces|Requesón con arándanos y nueces|DM|requeson:1,arandanos:0.25,nueces:1|
-requeson-con-mango-y-avellanas|Requesón con mango y avellanas|DM|requeson:1,mango:0.5,avellanas:1|
-requeson-con-pina-y-pistachos|Requesón con piña y pistachos|DM|requeson:1,pina:0.5,pistachos:1|
+queso-cottage-con-platano-y-pipas|Queso cottage con plátano y pipas|DM|requeson:1,platano:0.5,pipas:1|
+queso-cottage-con-manzana-y-almendras|Queso cottage con manzana y almendras|DM|requeson:1,manzana:0.5,almendras:1|
+queso-cottage-con-naranja-y-nueces|Queso cottage con naranja y nueces|DM|requeson:1,naranja:0.333333,nueces:1|
+queso-cottage-con-mandarinas-y-avellanas|Queso cottage con mandarinas y avellanas|DM|requeson:1,mandarina:0.4,avellanas:1|
+queso-cottage-con-pera-y-pistachos|Queso cottage con pera y pistachos|DM|requeson:1,pera:0.5,pistachos:1|
+queso-cottage-con-melocoton-y-anacardos|Queso cottage con melocotón y anacardos|DM|requeson:1,melocoton:0.333333,anacardos:1|
+queso-cottage-con-uvas-y-cacahuetes|Queso cottage con uvas y cacahuetes|DM|requeson:1,uvas:0.5,cacahuetes:1|
+queso-cottage-con-fresas-y-pipas|Queso cottage con fresas y pipas|DM|requeson:1,fresas:0.25,pipas:1|
+queso-cottage-con-kiwi-y-almendras|Queso cottage con kiwi y almendras|DM|requeson:1,kiwi:0.5,almendras:1|
+queso-cottage-con-arandanos-y-nueces|Queso cottage con arándanos y nueces|DM|requeson:1,arandanos:0.25,nueces:1|
+queso-cottage-con-mango-y-avellanas|Queso cottage con mango y avellanas|DM|requeson:1,mango:0.5,avellanas:1|
+queso-cottage-con-pina-y-pistachos|Queso cottage con piña y pistachos|DM|requeson:1,pina:0.5,pistachos:1|

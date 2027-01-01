@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -75,7 +76,9 @@ private fun MenuDelDia(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = MARGEN, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
         (0..6).forEach { n -> val f = d.hoy.plusDays(n.toLong()); FilterChip(salto == n, { salto = n }, { Text(if (n == 0) "Hoy" else "${DIAS_CORTOS[f.dayOfWeek.value - 1]} ${f.dayOfMonth}") }) }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("dieta").padding(bottom = 32.dp)) {
+    // Cada día empieza por arriba.
+    val bajada = key(salto) { rememberScrollState() }
+    Column(Modifier.fillMaxSize().verticalScroll(bajada).testTag("dieta").padding(bottom = 32.dp)) {
         Apartado(if (entreno) "Día de entreno" else "Día de descanso")
         FilaManos(manosDelDia(d, plan, dia), Modifier.padding(horizontal = MARGEN))
         Secundario("Unas ${miles(kcalDelDia(d, plan, dia))} kcal.${porQueCambia(d, dia)}", Modifier.padding(horizontal = MARGEN, vertical = 8.dp))

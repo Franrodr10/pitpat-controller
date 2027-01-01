@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,9 +92,10 @@ internal fun Dibujo(a: Alimento, modifier: Modifier = Modifier, /** 1 entero, 2 
         return
     }
     val clave = recurso * 31 + reduce
-    val imagen by produceState(guardados[clave], clave) {
+    // Con su clave: al cambiar de alimento no puede quedarse ni un momento el dibujo del anterior.
+    val imagen by key(clave) { produceState(guardados[clave], clave) {
         if (value == null) value = withContext(Dispatchers.IO) { BitmapFactory.decodeResource(recursos, recurso, BitmapFactory.Options().apply { inSampleSize = reduce; inScaled = false })?.asImageBitmap()?.also { guardados.put(clave, it) } }
-    }
+    } }
     Box(modifier.clipToBounds().background(MaterialTheme.colorScheme.surfaceVariant)) { imagen?.let {
             // En pequeño se acerca a la comida, que está algo a la izquierda del centro.
             val cerca = if (reduce == 4) Modifier.graphicsLayer { scaleX = 1.45f; scaleY = 1.45f; transformOrigin = TransformOrigin(0.36f, 0.54f) } else Modifier

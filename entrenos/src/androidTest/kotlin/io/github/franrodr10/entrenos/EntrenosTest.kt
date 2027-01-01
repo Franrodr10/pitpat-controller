@@ -94,10 +94,10 @@ class EntrenosTest {
         throw AssertionError("No aparece «$texto». Hilos: ${hilos.joinToString("; ")}", e)
     }
     private fun hasta(que: String, condicion: suspend () -> Boolean) = try { regla.waitUntil(10_000) { runBlocking { condicion() } } } catch (e: Throwable) { throw AssertionError("No ha pasado: $que", e) }
-    private fun tocar(texto: String, parte: Boolean = false) = regla.onAllNodesWithText(texto, parte).onFirst().performClick()
+    private fun tocar(texto: String, parte: Boolean = false) { regla.waitUntil(15_000) { regla.onAllNodesWithText(texto, parte).fetchSemanticsNodes().isNotEmpty() }; regla.onAllNodesWithText(texto, parte).onFirst().performClick() }
     private fun tocarUltimo(texto: String) = regla.onAllNodesWithText(texto).onLast().performClick()
     private fun marcar(descripcion: String) = regla.onAllNodesWithContentDescription(descripcion).onFirst().performClick()
-    private fun bajarA(texto: String) = regla.onAllNodesWithText(texto, true).onFirst().performScrollTo()
+    private fun bajarA(texto: String) { regla.onAllNodesWithText(texto, true).onFirst().performScrollTo(); regla.waitForIdle(); Thread.sleep(250) }
     private fun hay(texto: String) = regla.onAllNodesWithText(texto, true).fetchSemanticsNodes().isNotEmpty()
     private fun preferencias() = runBlocking { app.gestor.preferencias() }
     private fun propuestas() = runBlocking { consultas.propuestas() }
@@ -468,7 +468,7 @@ class EntrenosTest {
         escribir("Busca un plato o un ingrediente", "lentejas atun"); esperar("1 plato"); foto("111-buscar"); marcar("Hacer favorito Lentejas con atún"); hasta("favorito") { consultas.favoritos().singleOrNull()?.plato == "lentejas-con-atun" }
         marcar("Borrar lo escrito"); esperar("638 platos"); assertTrue("el primero", regla.onAllNodesWithContentDescription("Quitar Lentejas con atún de favoritos").fetchSemanticsNodes().isNotEmpty()); foto("112-favorito-primero")
         // Un plato con los dos pesos de cada cosa.
-        escribir("Busca un plato o un ingrediente", "Arroz con pollo y brócoli"); esperar("1 plato"); regla.onAllNodesWithText("Arroz con pollo y brócoli").onLast().performClick()
+        escribir("Busca un plato o un ingrediente", "Arroz con pollo y brócoli"); esperar("2 platos"); regla.onAllNodesWithText("Arroz con pollo y brócoli").onLast().performClick()
         esperar("1½ palmas · 2 manos · 1 pulgar · 1 puño"); listOf("225 g en crudo", "165 g hecha", "110 g en seco", "310 g cocido", "1 cucharada").forEach { assertTrue(it, hay(it)) }; foto("113-plato")
         tocar("Ponerlo hoy de comida"); esperar("Puesto en la comida de hoy."); assertEquals("arroz-con-pollo-y-brocoli", menu(martes).single { it.momento == "COMIDA" }.plato); regla.waitUntil(15_000) { !hay("Deshacer") }
 
