@@ -4,7 +4,7 @@ Apps personales para Android 10 o posterior. Ninguna tiene acceso a internet. El
 
 | App | Archivo | Cómo se instala |
 | --- | --- | --- |
-| Entrenos 1.0.0 | [Entrenos-1.0.0.apk](https://github.com/Franrodr10/pitpat-controller/raw/apps-fran-descarga/Entrenos-1.0.0.apk) | Desde el navegador del móvil |
+| Entrenos 1.1.0 | [Entrenos-1.1.0.apk](https://github.com/Franrodr10/pitpat-controller/raw/apps-fran-descarga/Entrenos-1.1.0.apk) | Desde el navegador del móvil |
 | Gastos 0.2.0 | [Gastos-0.2.0.apk](https://github.com/Franrodr10/pitpat-controller/raw/apps-fran-descarga/Gastos-0.2.0.apk) | Desde el navegador del móvil |
 | Lector 1.0.0 | [Lector-1.0.0.apk](https://github.com/Franrodr10/pitpat-controller/raw/apps-fran-descarga/Lector-1.0.0.apk) | Por cable, con un ordenador |
 

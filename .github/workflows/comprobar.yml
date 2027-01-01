@@ -39,6 +39,7 @@ jobs:
           done | tee salida/descarga.txt
           [ $(grep -c "mismo archivo" salida/descarga.txt) = $(ls *.apk | wc -l) ]
           curl -fsSL -o /tmp/gastos-viejo.apk "$B/9d2d424873d2712dc2194ddffb4368e2827096bf/Gastos-0.1.0.apk"
+          curl -fsSL -o /tmp/entrenos-viejo.apk "$B/13efd525d10df091f5bfd012e68e4a307b3f489d/Entrenos-1.0.0.apk"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2

@@ -21,10 +21,15 @@ rm -f Lector.apk; sleep 3; adb shell am start -W -n $L/.MainActivity >/dev/null;
 ver "Leyendo avisos" && ! adb shell cat /sdcard/v.xml | grep -q "paso del ordenador" && bien "el lector queda leyendo y con los textos completos" || mal "al lector le falta algo"
 adb shell am start -W -n $G/.MainActivity >/dev/null; sleep 5; foto gastos-con-lector
 ver "Aquí saldrá cada pago en cuanto llegue su aviso" && bien "Gastos ve el lector" || mal "Gastos no ve el lector"
-if [ -f /tmp/Entrenos.apk ]; then
-adb install /tmp/Entrenos.apk && adb shell am start -W -n $E/.MainActivity >/dev/null; sleep 5; foto entrenos
-ver "Empecemos por el peso" && bien "Entrenos abre" || mal "Entrenos no abre"
-adb install -r /tmp/Entrenos.apk && bien "Entrenos se instala encima"
-fi
+# Entrenos: la 1.0 con datos y la 1.1 encima, que no pueden perderse.
+adb install /tmp/entrenos-viejo.apk && adb shell am start -W -n $E/.MainActivity >/dev/null; sleep 5
+toca() { adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | python3 -c "
+import re,sys
+m=re.search(r'text=\"'+re.escape('$1')+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]', sys.stdin.read()); a=list(map(int,m.groups())) if m else [0,0,0,0]; print((a[0]+a[2])//2,(a[1]+a[3])//2)" | { read x y; adb shell input tap $x $y; }; sleep 2; }
+toca "Tu peso de hoy"; adb shell input text 95; toca "El peso en el que quieres estar"; adb shell input text 90; adb shell input keyevent 66; sleep 1; toca "Seguir"
+ver "Tu semana tipo" && bien "la 1.0 tiene datos" || mal "la 1.0 no avanza"
+adb shell am force-stop $E; adb install -r /tmp/Entrenos.apk && bien "Entrenos 1.1 se instala encima de la 1.0" || mal "Entrenos no se actualiza"
+adb shell am start -W -n $E/.MainActivity >/dev/null; sleep 5; foto entrenos
+ver "Tu semana tipo" && bien "y sigue donde estaba, con sus datos" || mal "Entrenos ha perdido los datos"
 adb logcat -d | grep -A20 "FATAL EXCEPTION" | tee -a $R && F=1
 echo "fallo=$F" | tee -a $R; exit $F
