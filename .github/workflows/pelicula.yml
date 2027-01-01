@@ -1,0 +1,42 @@
+name: Película
+on:
+  push:
+    branches: [apps-fran-pelicula]
+permissions:
+  contents: write
+concurrency:
+  group: pelicula
+  cancel-in-progress: true
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compilar
+        run: |
+          set -o pipefail; mkdir -p salida
+          ./gradlew :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest 2>&1 | tee salida/compilacion.txt
+      - name: Acelerar el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Grabar en un emulador con Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/pelicula.sh
+      - name: Devolver los resultados
+        if: always()
+        run: |
+          mkdir -p salida; cd salida && git init -q -b apps-fran-salida-pelicula && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Resultados de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apps-fran-salida-pelicula
