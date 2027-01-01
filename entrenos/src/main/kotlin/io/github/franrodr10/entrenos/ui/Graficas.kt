@@ -87,7 +87,7 @@ internal fun GraficaPeso(puntos: List<PuntoPeso>, franja: ClosedRange<Double>, m
             val izq = 34.dp.toPx(); val abajo = size.height - 22.dp.toPx(); val arriba = 8.dp.toPx(); val der = size.width - 6.dp.toPx()
             fun x(i: Int) = izq + (der - izq) * i / (puntos.size - 1).coerceAtLeast(1)
             fun y(v: Double) = (abajo - (abajo - arriba) * (v - bajo) / (alto - bajo)).toFloat()
-            drawRect(c.primary.copy(alpha = 0.10f), Offset(izq, y(franja.endInclusive)), Size(der - izq, y(franja.start) - y(franja.endInclusive)))
+            drawRect(c.primary.copy(alpha = 0.18f), Offset(izq, y(franja.endInclusive)), Size(der - izq, y(franja.start) - y(franja.endInclusive)))
             var v = bajo
             while (v <= alto + 0.01) { drawLine(c.outlineVariant, Offset(izq, y(v)), Offset(der, y(v)), 1.dp.toPx()); etiqueta(medidor, numero(v, 0), estilo, izq - 8.dp.toPx(), y(v), ancla = 1f); v += paso }
             etiqueta(medidor, fechaCorta(puntos.first().dia), estilo, izq, size.height, vertical = 1f)

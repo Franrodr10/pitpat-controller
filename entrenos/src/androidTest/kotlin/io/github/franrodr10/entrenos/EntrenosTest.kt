@@ -1,5 +1,6 @@
 package io.github.franrodr10.entrenos
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.NotificationManager
@@ -7,6 +8,7 @@ import android.content.ContentValues
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
@@ -272,11 +274,15 @@ class EntrenosTest {
     }
 
     private fun pulsarEnCortina(texto: String): Boolean {
+        val ui = instrumentacion.uiAutomation
+        ui.serviceInfo = ui.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         repeat(20) {
-            instrumentacion.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(texto)?.firstOrNull()?.let { n ->
+            ui.windows.mapNotNull { it.root }.flatMap { it.findAccessibilityNodeInfosByText(texto).orEmpty() }.forEach { n ->
                 var nodo: AccessibilityNodeInfo? = n
                 while (nodo != null && !nodo.isClickable) nodo = nodo.parent
                 if (nodo?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
+                val donde = Rect().also(n::getBoundsInScreen)
+                if (!donde.isEmpty) { ordenar("input tap ${donde.centerX()} ${donde.centerY()}"); return true }
             }
             Thread.sleep(500)
         }

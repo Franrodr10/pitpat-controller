@@ -1,7 +1,9 @@
 package io.github.franrodr10.entrenos.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -124,10 +127,13 @@ internal fun TarjetaPropuesta(p: FilaPropuesta, modelo: ModeloVista, modifier: M
             Text(regla.titulo, style = MaterialTheme.typography.titleSmall)
             Text(p.texto, style = MaterialTheme.typography.titleMedium)
             Text(p.motivo, style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Button({ modelo.responder(p, Respuesta.ACEPTADA) }) { Text(if (soloConsejo) "Entendido" else "Aceptar") }
-                OutlinedButton({ modelo.responder(p, Respuesta.RECHAZADA) }) { Text("Rechazar") }
-                TextButton({ modelo.responder(p, Respuesta.POSPUESTA) }) { Text("Posponer") }
+                OutlinedButton(
+                    { modelo.responder(p, Respuesta.RECHAZADA) }, border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                ) { Text("Rechazar") }
+                TextButton({ modelo.responder(p, Respuesta.POSPUESTA) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)) { Text("Posponer") }
             }
         }
     }
@@ -161,7 +167,7 @@ private fun Comida(d: Datos, plan: PlanDieta, modelo: ModeloVista) {
 @Composable
 internal fun FilaManos(m: Manos, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
-        listOf(Triple("${m.proteina}", "palmas", "proteína"), Triple("${m.carbohidrato}", "manos", "carbohidrato"), Triple("${m.grasa}", "pulgares", "grasa"), Triple("${m.verdura}+", "puños", "verdura")).forEach { (n, medida, que) ->
+        listOf(Triple("${m.proteina}", "palmas", "proteína"), Triple("${m.carbohidrato}", "manos", "hidratos"), Triple("${m.grasa}", "pulgares", "grasa"), Triple("${m.verdura}+", "puños", "verdura")).forEach { (n, medida, que) ->
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(n, style = MaterialTheme.typography.headlineMedium.merge(Cifras))
                 Text(medida, style = MaterialTheme.typography.bodyMedium)

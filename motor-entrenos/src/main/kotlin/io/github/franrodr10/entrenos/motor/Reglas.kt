@@ -157,6 +157,7 @@ object Reglas {
         val bajada = Calculos.bajadaSemanal(e.diarios, e.hoy, 3) ?: return null
         if (bajada >= e.umbrales.estancado || media <= e.meta + e.umbrales.margen) return null
         val motivo = if (bajada < -0.05) "En tres semanas has subido ${n(-bajada, 2)} kg por semana. Tu media es ${kg(media)}."
+            else if (bajada < 0.005) "En tres semanas no has bajado. Tu media es ${kg(media)}."
             else "En tres semanas has bajado ${n(maxOf(bajada, 0.0), 2)} kg por semana. Tu media es ${kg(media)}."
         // Primero andar más. Solo si eso ya se intentó o no encajó, comer algo menos.
         val yaPasos = e.decisiones.any { it.regla == Regla.ESTANCADO && it.cambio is Cambio.Pasos && it.respuesta != Respuesta.POSPUESTA }
@@ -170,7 +171,7 @@ object Reglas {
         val tope = habitual * (100 + e.umbrales.sobrecarga) / 100
         val prevista = Calculos.cargaPrevista(e.hechas, e.planificadas, lunes, e.hoy)
         if (prevista <= tope) return null
-        val motivo = "Esta semana sumaría $prevista de carga; tu media de las cuatro anteriores es $habitual (${(prevista - habitual) * 100 / habitual} % más)."
+        val motivo = "Esta semana sumaría ${m(prevista)} de carga; tu media de las cuatro anteriores es ${m(habitual)} (${(prevista - habitual) * 100 / habitual} % más)."
         val quedan = Calculos.pendientes(e.planificadas, lunes, e.hoy)
         val otras = quedan.filter { it.tipo != Tipo.BJJ }.sortedByDescending { Calculos.cargaEsperada(e.hechas, it) }
         // Primero aflojar lo que no es BJJ; si no basta, quitarlo. El BJJ, como mucho, se hace suave.
@@ -222,7 +223,7 @@ object Reglas {
         val nueva = Planificada(-1, dia, HORA_BJJ_TARDE, Tipo.BJJ, 60)
         val prevista = Calculos.cargaPrevista(e.hechas, e.planificadas + nueva, lunes, e.hoy)
         if (prevista > habitual * (100 + e.umbrales.sobrecarga) / 100) return null
-        return Propuesta(Regla.HUECO_BJJ, "Añadir BJJ el ${DIAS[dia.dayOfWeek.value - 1]} de 21:00 a 22:00.", "Duermes ${n(noches.average(), 1)} h de media y con esa clase la semana sumaría $prevista de carga, dentro de lo normal para ti ($habitual).", Cambio.AnadirBjj(dia))
+        return Propuesta(Regla.HUECO_BJJ, "Añadir BJJ el ${DIAS[dia.dayOfWeek.value - 1]} de 21:00 a 22:00.", "Duermes ${n(noches.average(), 1)} h de media y con esa clase la semana sumaría ${m(prevista)} de carga, dentro de lo normal para ti (${m(habitual)}).", Cambio.AnadirBjj(dia))
     }
 
     private val DIAS = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
@@ -230,5 +231,6 @@ object Reglas {
     private fun fecha(d: LocalDate) = "${d.dayOfMonth} de ${MESES[d.monthValue - 1]}"
     private fun nombre(s: Planificada) = "el ${s.tipo.texto.let { if (s.tipo == Tipo.BJJ) it else it.lowercase() }} del ${DIAS[s.fecha.dayOfWeek.value - 1]}"
     private fun n(v: Double, decimales: Int) = String.format(Locale.forLanguageTag("es-ES"), "%.${decimales}f", v)
+    private fun m(v: Int) = v.toString().reversed().chunked(3).joinToString(".").reversed()
     private fun kg(v: Double) = n(v, 1) + " kg"
 }

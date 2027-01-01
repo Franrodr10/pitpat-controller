@@ -71,7 +71,7 @@ internal fun PantallaDieta(d: Datos, modelo: ModeloVista) {
             Text("De media, ${miles(media)} kcal y ${plan.proteinaGramos} g de proteína al día" + if (d.ajustes.fase == Fase.BAJADA) ", para ir bajando poco a poco." else ", para mantenerte.", style = MaterialTheme.typography.bodyLarge)
             val real = Calculos.gastoReal(d.diarios.map { it.motor() }, d.hoy, media)
             Secundario(if (real == null) "Calculado para un gasto de ${miles(plan.gasto)} kcal al día. Con tres semanas de pesajes verás el tuyo de verdad." else "Según tus tres últimas semanas gastas unas ${miles(real)} kcal al día, si has comido lo previsto.")
-            d.dietas.firstOrNull { it.desde > d.hoy.toString() }?.let { Secundario("${fechaLarga(LocalDate.parse(it.desde))} sube a ${it.carboEntreno} y ${it.carboDescanso} manos de carbohidrato.") }
+            d.dietas.firstOrNull { it.desde > d.hoy.toString() }?.let { Secundario("Desde ${diaConArticulo(LocalDate.parse(it.desde))}, una mano más: ${it.carboEntreno} los días de entreno y ${it.carboDescanso} los de descanso.") }
         }
 
         Apartado("Cenas fuera")
