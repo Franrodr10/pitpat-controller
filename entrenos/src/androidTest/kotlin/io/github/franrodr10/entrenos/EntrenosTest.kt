@@ -67,7 +67,7 @@ class EntrenosTest {
     @Before fun antes() { ponerHora(martes, 9, 0); runBlocking { app.gestor.borrarTodo() }; avisos.cancelAll() }
 
     @After fun despues() {
-        cerrar(); ordenar("cmd uimode night no"); ordenar("settings put system font_scale 1.0"); EntrenosApp.reloj = Clock.systemDefaultZone()
+        ordenar("cmd statusbar collapse"); cerrar(); ordenar("cmd uimode night no"); ordenar("settings put system font_scale 1.0"); EntrenosApp.reloj = Clock.systemDefaultZone()
     }
 
     private val avisos get() = app.getSystemService(NotificationManager::class.java)
@@ -254,6 +254,9 @@ class EntrenosTest {
 
         // Tocarlo desde la cortina abre el registro de esa sesión.
         runBlocking { consultas.planificadas().first().let { consultas.guardar(it.copy(avisada = false)) }; Recordatorio.avisar(app) }
+        try { regla.waitUntil(5_000) { avisos.activeNotifications.isNotEmpty() } } catch (e: Throwable) {
+            throw AssertionError("sin aviso: ${runBlocking { consultas.planificadas().first() }}\n" + String(ordenar("dumpsys notification --noredact")).lines().filter { "entrenos" in it }.take(40).joinToString("\n"), e)
+        }
         abrir(); esperar("Registrar otro entreno")
         ordenar("cmd statusbar expand-notifications"); Thread.sleep(2000); foto("40-aviso")
         assertTrue("el aviso se puede tocar", pulsarEnCortina("¿Qué tal el BJJ?"))

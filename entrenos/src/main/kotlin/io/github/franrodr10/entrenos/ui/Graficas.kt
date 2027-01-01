@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -108,7 +109,7 @@ internal fun GraficaPeso(puntos: List<PuntoPeso>, franja: ClosedRange<Double>, m
 /** Una barra por semana, apilada por deporte. Lo que falta por hacer esta semana va más claro. */
 @Composable
 internal fun GraficaCarga(barras: List<BarraCarga>, habitual: Int?, modifier: Modifier = Modifier) {
-    var tocada by remember(barras) { mutableStateOf(barras.size - 1) }
+    var tocada by remember(barras) { mutableIntStateOf(barras.size - 1) }
     val medidor = rememberTextMeasurer()
     val c = MaterialTheme.colorScheme; val extra = LocalExtra.current
     val estilo = MaterialTheme.typography.bodySmall.merge(Cifras).copy(color = c.onSurfaceVariant)

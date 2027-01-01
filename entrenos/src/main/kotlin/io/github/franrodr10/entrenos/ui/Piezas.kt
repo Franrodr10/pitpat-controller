@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -105,7 +106,7 @@ internal fun CampoNumero(etiqueta: String, valor: Double?, limites: ClosedRange<
             if (!texto.endsWith(",") && !texto.endsWith(".")) cambiar(n?.takeIf { it in limites })
         },
         modifier.onFocusChanged { escribiendo = it.isFocused }, label = { Text(etiqueta) }, suffix = sufijo?.let { { Text(it) } }, singleLine = true, isError = malo,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
     )
 }
 
