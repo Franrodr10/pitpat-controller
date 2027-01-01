@@ -1,7 +1,8 @@
-name: Apps
+name: Gastos
 on:
   push:
     branches: [apps-fran]
+    paths: ['gastos/**', 'motor-gastos/**', 'gradle/**', '*.gradle.kts', 'ci/emulador.sh', '.github/workflows/apps.yml']
 permissions:
   contents: write
 concurrency:

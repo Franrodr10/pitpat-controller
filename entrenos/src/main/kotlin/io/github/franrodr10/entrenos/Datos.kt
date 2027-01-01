@@ -1,0 +1,162 @@
+package io.github.franrodr10.entrenos
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Upsert
+import io.github.franrodr10.entrenos.motor.Diario
+import io.github.franrodr10.entrenos.motor.Dolor
+import io.github.franrodr10.entrenos.motor.Foco
+import io.github.franrodr10.entrenos.motor.Hecha
+import io.github.franrodr10.entrenos.motor.PlanDieta
+import io.github.franrodr10.entrenos.motor.Planificada
+import io.github.franrodr10.entrenos.motor.SesionTipo
+import io.github.franrodr10.entrenos.motor.Tipo
+import kotlinx.coroutines.flow.Flow
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** La semana tipo. Cada semana nueva se crea a partir de estas filas. */
+@Entity(tableName = "plantilla")
+data class FilaPlantilla(@PrimaryKey(autoGenerate = true) val id: Long = 0, val dia: Int, val hora: String, val tipo: String, val minutos: Int, val foco: String?) {
+    fun sesion() = SesionTipo(DayOfWeek.of(dia), LocalTime.parse(hora), Tipo.valueOf(tipo), minutos, foco?.let(Foco::valueOf))
+}
+
+/** Semanas ya creadas. Las que Fran ha tocado no se rehacen al cambiar la semana tipo. */
+@Entity(tableName = "semana")
+data class FilaSemana(@PrimaryKey val lunes: String, val tocada: Boolean = false)
+
+@Entity(tableName = "planificada", indices = [Index("fecha")])
+data class FilaPlanificada(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val fecha: String, val hora: String, val tipo: String, val minutos: Int, val foco: String?,
+    val suave: Boolean = false, val hecha: Boolean = false, val avisada: Boolean = false,
+) {
+    fun motor() = Planificada(id, LocalDate.parse(fecha), LocalTime.parse(hora), Tipo.valueOf(tipo), minutos, foco?.let(Foco::valueOf), suave, hecha)
+}
+
+@Entity(tableName = "hecha", indices = [Index("fecha")])
+data class FilaHecha(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val planificada: Long?, val fecha: String, val hora: String?, val tipo: String, val minutos: Int,
+    val intensidad: Int, val cansancio: Int, /** 1 mal, 2 normal, 3 bien */ val sensacion: Int, val nota: String = "",
+) {
+    fun motor() = Hecha(LocalDate.parse(fecha), Tipo.valueOf(tipo), minutos, intensidad, cansancio, hora?.let(LocalTime::parse))
+}
+
+@Entity(tableName = "dolor", indices = [Index("hecha")])
+data class FilaDolor(@PrimaryKey(autoGenerate = true) val id: Long = 0, val hecha: Long, val fecha: String, val zona: String, val intensidad: Int) {
+    fun motor() = Dolor(LocalDate.parse(fecha), zona, intensidad)
+}
+
+@Entity(tableName = "diario")
+data class FilaDiario(@PrimaryKey val fecha: String, val peso: Double? = null, val sueno: Double? = null, val energia: Int? = null, val agujetas: Int? = null, val comida: String? = null) {
+    fun motor() = Diario(LocalDate.parse(fecha), peso, sueno, energia, agujetas)
+    val vacio get() = peso == null && sueno == null && energia == null && agujetas == null && comida == null
+}
+
+/** El plan de comida vigente desde una fecha. Cada cambio aceptado añade una fila. */
+@Entity(tableName = "dieta")
+data class FilaDieta(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val desde: String, val gasto: Int, val proteina: Int, val grasa: Int,
+    val carboEntreno: Int, val carboDescanso: Int, val kcalEntreno: Int, val kcalDescanso: Int,
+) {
+    fun motor() = PlanDieta(gasto, proteina, grasa, carboEntreno, carboDescanso, kcalEntreno, kcalDescanso)
+
+    companion object {
+        fun de(p: PlanDieta, desde: LocalDate) = FilaDieta(0, desde.toString(), p.gasto, p.proteinaGramos, p.grasa, p.carboEntreno, p.carboDescanso, p.kcalEntreno, p.kcalDescanso)
+    }
+}
+
+/** Una cena fuera y los días en que se come una mano menos para compensarla. */
+@Entity(tableName = "cena")
+data class FilaCena(@PrimaryKey val fecha: String, val compensar: String) {
+    val dias: List<LocalDate> get() = compensar.split(",").filter { it.isNotEmpty() }.map(LocalDate::parse)
+}
+
+@Entity(tableName = "propuesta")
+data class FilaPropuesta(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0, val regla: String, val texto: String, val motivo: String, val cambio: String, val creada: String,
+    /** Nula mientras está pendiente. */
+    val respuesta: String? = null, val decidida: String? = null,
+)
+
+/** Meta, fase, umbrales y avisos. Van en la base para que entren en la copia. */
+@Entity(tableName = "ajuste")
+data class FilaAjuste(@PrimaryKey val clave: String, val valor: String)
+
+@Dao
+interface Consultas {
+    @Query("SELECT * FROM plantilla ORDER BY dia, hora") fun verPlantilla(): Flow<List<FilaPlantilla>>
+    @Query("SELECT * FROM plantilla ORDER BY dia, hora") suspend fun plantilla(): List<FilaPlantilla>
+    @Upsert suspend fun guardar(fila: FilaPlantilla)
+    @Query("DELETE FROM plantilla WHERE id = :id") suspend fun borrarPlantilla(id: Long)
+
+    @Query("SELECT * FROM semana") suspend fun semanas(): List<FilaSemana>
+    @Upsert suspend fun guardar(fila: FilaSemana)
+
+    @Query("SELECT * FROM planificada ORDER BY fecha, hora") fun verPlanificadas(): Flow<List<FilaPlanificada>>
+    @Query("SELECT * FROM planificada ORDER BY fecha, hora") suspend fun planificadas(): List<FilaPlanificada>
+    @Query("SELECT * FROM planificada WHERE id = :id") suspend fun planificada(id: Long): FilaPlanificada?
+    @Upsert suspend fun guardar(fila: FilaPlanificada)
+    @Query("DELETE FROM planificada WHERE id = :id") suspend fun borrarPlanificada(id: Long)
+    @Query("DELETE FROM planificada WHERE fecha >= :desde AND fecha < :hasta AND NOT hecha") suspend fun vaciar(desde: String, hasta: String)
+
+    @Query("SELECT * FROM hecha ORDER BY fecha DESC, id DESC") fun verHechas(): Flow<List<FilaHecha>>
+    @Query("SELECT * FROM hecha ORDER BY fecha DESC, id DESC") suspend fun hechas(): List<FilaHecha>
+    @Insert suspend fun anadir(fila: FilaHecha): Long
+    @Upsert suspend fun guardar(fila: FilaHecha)
+    @Query("DELETE FROM hecha WHERE id = :id") suspend fun borrarHecha(id: Long)
+
+    @Query("SELECT * FROM dolor ORDER BY fecha DESC") fun verDolores(): Flow<List<FilaDolor>>
+    @Query("SELECT * FROM dolor ORDER BY fecha DESC") suspend fun dolores(): List<FilaDolor>
+    @Insert suspend fun anadir(filas: List<FilaDolor>)
+    @Query("DELETE FROM dolor WHERE hecha = :hecha") suspend fun borrarDolores(hecha: Long)
+
+    @Query("SELECT * FROM diario ORDER BY fecha DESC") fun verDiarios(): Flow<List<FilaDiario>>
+    @Query("SELECT * FROM diario ORDER BY fecha DESC") suspend fun diarios(): List<FilaDiario>
+    @Query("SELECT * FROM diario WHERE fecha = :fecha") suspend fun diario(fecha: String): FilaDiario?
+    @Upsert suspend fun guardar(fila: FilaDiario)
+    @Query("DELETE FROM diario WHERE fecha = :fecha") suspend fun borrarDiario(fecha: String)
+
+    @Query("SELECT * FROM dieta ORDER BY desde, id") fun verDietas(): Flow<List<FilaDieta>>
+    @Query("SELECT * FROM dieta ORDER BY desde, id") suspend fun dietas(): List<FilaDieta>
+    @Insert suspend fun anadir(fila: FilaDieta)
+    @Query("DELETE FROM dieta WHERE desde > :hoy") suspend fun borrarDietasFuturas(hoy: String)
+
+    @Query("SELECT * FROM cena ORDER BY fecha") fun verCenas(): Flow<List<FilaCena>>
+    @Upsert suspend fun guardar(fila: FilaCena)
+    @Query("DELETE FROM cena WHERE fecha = :fecha") suspend fun borrarCena(fecha: String)
+
+    @Query("SELECT * FROM propuesta ORDER BY id DESC") fun verPropuestas(): Flow<List<FilaPropuesta>>
+    @Query("SELECT * FROM propuesta ORDER BY id DESC") suspend fun propuestas(): List<FilaPropuesta>
+    @Upsert suspend fun guardar(fila: FilaPropuesta)
+    @Query("DELETE FROM propuesta WHERE id = :id") suspend fun borrarPropuesta(id: Long)
+
+    @Query("SELECT * FROM ajuste") fun verAjustes(): Flow<List<FilaAjuste>>
+    @Query("SELECT * FROM ajuste") suspend fun ajustes(): List<FilaAjuste>
+    @Upsert suspend fun guardar(fila: FilaAjuste)
+}
+
+@Database(
+    entities = [
+        FilaPlantilla::class, FilaSemana::class, FilaPlanificada::class, FilaHecha::class, FilaDolor::class, FilaDiario::class,
+        FilaDieta::class, FilaCena::class, FilaPropuesta::class, FilaAjuste::class,
+    ],
+    version = 1,
+)
+abstract class Base : RoomDatabase() {
+    abstract fun consultas(): Consultas
+
+    companion object {
+        /** Todo lo que entra en la copia de seguridad. */
+        val TABLAS = listOf("plantilla", "semana", "planificada", "hecha", "dolor", "diario", "dieta", "cena", "propuesta", "ajuste")
+        fun abrir(contexto: Context): Base = Room.databaseBuilder(contexto, Base::class.java, "entrenos.db").build()
+    }
+}

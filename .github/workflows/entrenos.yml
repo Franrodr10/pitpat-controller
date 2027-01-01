@@ -1,0 +1,55 @@
+name: Entrenos
+on:
+  push:
+    branches: [apps-fran]
+    paths: ['entrenos/**', 'motor-entrenos/**', 'comun/**', 'gradle/**', '*.gradle.kts', 'ci/emulador-entrenos.sh', '.github/workflows/entrenos.yml']
+permissions:
+  contents: write
+concurrency:
+  group: entrenos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Pruebas, revisión de código y APK
+        run: |
+          set -o pipefail; mkdir -p salida
+          ./gradlew :motor-entrenos:test :comun:testReleaseUnitTest :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest :entrenos:assembleRelease :entrenos:lintRelease --stacktrace 2>&1 | tee salida/compilacion.txt
+      - name: Permisos del APK de entrega
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/3* | sort -V | tail -1)
+          cp entrenos/build/outputs/apk/release/entrenos-release-unsigned.apk salida/
+          keytool -genkeypair -keystore /tmp/p.jks -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 30 -dname CN=prueba 2>/dev/null
+          $BT/apksigner sign --ks /tmp/p.jks --ks-pass pass:prueba1 --out salida/entrega-prueba.apk salida/entrenos-release-unsigned.apk
+          $BT/aapt2 dump badging salida/entrega-prueba.apk > salida/apk.txt
+          $BT/aapt2 dump xmltree --file AndroidManifest.xml salida/entrega-prueba.apk > salida/manifiesto.txt
+          if grep -E "permission.INTERNET|READ_SMS|RECEIVE_SMS|BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|REQUEST_INSTALL_PACKAGES|QUERY_ALL_PACKAGES" salida/manifiesto.txt; then echo "::error::Permiso prohibido"; exit 1; fi
+      - name: Acelerar el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Pruebas en un emulador con Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/emulador-entrenos.sh
+      - name: Devolver los resultados
+        if: always()
+        run: |
+          mkdir -p salida; cp motor-entrenos/build/test-results/test/*.xml comun/build/test-results/testReleaseUnitTest/*.xml salida/ 2>/dev/null || true
+          cp entrenos/build/reports/lint-results-release.txt salida/lint.txt 2>/dev/null || true
+          cp -r entrenos/schemas salida/ 2>/dev/null || true
+          rm -f salida/entrega-prueba.apk*; cd salida && git init -q -b apps-fran-salida-entrenos && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Resultados de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apps-fran-salida-entrenos

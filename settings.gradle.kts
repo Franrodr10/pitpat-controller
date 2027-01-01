@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "apps-fran"
 
 // Las reglas viven en módulos de Kotlin puro (motor-*), que se prueban sin Android.
-include(":motor-gastos", ":gastos")
+include(":motor-gastos", ":gastos", ":motor-entrenos", ":entrenos", ":comun")
