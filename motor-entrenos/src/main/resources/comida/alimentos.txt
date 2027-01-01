@@ -1,0 +1,113 @@
+arroz|Arroz blanco|C|0|1|0|0|55|155|en seco|cocido||4|1|0.25|||
+arroz_integral|Arroz integral|C|0|1|0|0|60|180|en seco|cocido||4|1|0.25|||
+pasta|Macarrones|C|0|1|0|0|60|145|en seco|cocidos||4|1|0.25|||
+espaguetis|Espaguetis|C|0|1|0|0|60|145|en seco|cocidos||4|1|0.25|||
+fideos_arroz|Fideos de arroz|C|0|1|0|0|55|185|en seco|cocidos||4|1|0.25|||
+cuscus|Cuscús|C|0|1|0|0|60|200|en seco|hecho||4|1|0.25|||
+quinoa|Quinoa|C|0|1|0|0|70|210|en seco|cocida||3|1|0.25|||
+bulgur|Bulgur|C|0|1|0|0|60|245|en seco|cocido||3|1|0.25|||
+gnocchi|Ñoquis|C|0|1|0|0|130||del paquete|||3|1|0.25|||
+patata|Patata|C|0|1|0|0|250|215|en crudo|asada|1 grande|2|1|0.25|||
+boniato|Boniato|C|0|1|0|0|225|215|en crudo|asado|1 mediano|2|1|0.25|||
+pan|Pan de barra|C|0|1|0|0|80||||Un trozo de 12 cm|2|1|0.25|||
+pan_integral|Pan integral de molde|C|0.5|1|0|0|105|||||2|1|0.25|4|rebanada|rebanadas
+tortilla_trigo|Tortillas de trigo|C|0|1|0.5|0|90|||||3|1|0.5|2|tortilla|tortillas
+tortilla_maiz|Tortillas de maíz|C|0|1|0|0|100|||||3|1|0.25|4|tortilla|tortillas
+tortitas_arroz|Tortitas de arroz|C|0|1|0|0|55|||||2|1|0.142857|7|tortita|tortitas
+avena|Copos de avena|C|0|1|0|0|60||en seco||6 cucharadas|2|1|0.25|||
+copos_maiz|Copos de maíz|C|0|1|0|0|55||||Un bol|1.5|1|0.25|||
+granola|Granola|C|0.5|1|1.5|0|80||||8 cucharadas|1|1|0.25|||
+lentejas|Lentejas|C|0.5|1|0|0|70|225|en seco|cocidas||2|1|0.25|||
+garbanzos|Garbanzos|C|0.5|1|0|0|70|165|en seco|cocidos||2|1|0.25|||
+alubias|Alubias blancas|C|0.5|1|0|0|75|180|en seco|cocidas||2|1|0.25|||
+maiz|Maíz dulce|C|0|1|0|0|300||escurrido||2 latas pequeñas|1|1|0.25|||
+guisantes|Guisantes|C|0.5|1|0|0|320|290|congelados|cocidos||1|1|0.25|||
+platano|Plátano|C|0|1|0|0|200||pelado|||1|1|0.5|2|plátano pequeño|plátanos pequeños
+manzana|Manzana|C|0|1|0|0|330|||||1|1|0.5|2|manzana|manzanas
+naranja|Naranja|C|0|1|0|0|380||pelada|||1|1|0.333333|3|naranja|naranjas
+mandarina|Mandarinas|C|0|1|0|0|340||peladas|||1|1|0.2|5|mandarina|mandarinas
+pera|Pera|C|0|1|0|0|300|||||1|1|0.5|2|pera|peras
+melocoton|Melocotón|C|0|1|0|0|470|||||1|1|0.333333|3|melocotón|melocotones
+uvas|Uvas|C|0|1|0|0|250||||Unas 50|1|1|0.25|||
+fresas|Fresas|C|0|1|0|0|580||||Unas 40|0.5|0.5|0.25|||
+kiwi|Kiwi|C|0|1|0|0|300||pelado|||1|1|0.25|4|kiwi|kiwis
+arandanos|Arándanos|C|0|1|0|0|310||||2 tarrinas grandes|0.5|0.5|0.25|||
+datiles|Dátiles|C|0|1|0|0|60||sin hueso|||1|1|0.333333|3|dátil grande|dátiles grandes
+mango|Mango|C|0|1|0|0|300||pelado||1 grande|1|1|0.25|||
+pina|Piña|C|0|1|0|0|340||pelada||4 rodajas|1|0.5|0.25|||
+sandia|Sandía|C|0|1|0|0|600||sin cáscara||2 tajadas grandes|1|0.5|0.25|||
+melon|Melón|C|0|1|0|0|540||sin cáscara||4 tajadas|1|0.5|0.25|||
+miel|Miel|C|0|1|0|0|55|||||0.5|0.5|0.2|2.5|cucharada|cucharadas
+pollo|Pechuga de pollo|P|1|0|0|0|150|110|en crudo|hecha||2.5|1|0.25|||
+pavo|Pechuga de pavo|P|1|0|0|0|145|115|en crudo|hecha||2.5|1|0.25|||
+muslo|Muslo de pollo sin piel|P|1|0|0.5|0|175|135|en crudo, sin hueso|hecho||2.5|1|0.25|||
+ternera|Filete de ternera magra|P|1|0|0|0|145|115|en crudo|hecho||2.5|1|0.25|||
+picada|Carne picada magra|P|1|0|0.5|0|160|130|en crudo|hecha||2.5|1|0.25|||
+solomillo|Solomillo de cerdo|P|1|0|0|0|160|130|en crudo|hecho||2.5|1|0.25|||
+lomo|Lomo de cerdo|P|1|0|0.5|0|160|120|en crudo|hecho||2.5|1|0.25|||
+conejo|Conejo|P|1|0|0.5|0|170|115|en crudo, sin hueso|hecho||2.5|1|0.25|||
+salmon|Salmón|P|1|0|1.5|0|165|155|en crudo|hecho||1.5|1|0.25|||
+merluza|Merluza|P|1|0|0|0|185|145|en crudo|hecha||2.5|1|0.25|||
+bacalao|Bacalao fresco|P|1|0|0|0|190|150|en crudo|hecho||2.5|1|0.25|||
+lubina|Lubina o dorada|P|1|0|0|0|185|145|en crudo, limpia|hecha||2.5|1|0.25|||
+atun_fresco|Atún fresco|P|1|0|0|0|140|115|en crudo|hecho||2.5|1|0.25|||
+atun_lata|Atún al natural|P|1|0|0|0|135||escurrido|||2|1|0.4|2.5|lata|latas
+sardinas|Sardinas en lata|P|1|0|1|0|140||escurridas|||1|1|0.333333|1.5|lata|latas
+gambas|Gambas peladas|P|1|0|0|0|170|140|en crudo|hechas|Unas 20|2|1|0.25|||
+calamar|Calamar o sepia|P|1|0|0|0|210|105|en crudo|hecho||2|1|0.25|||
+mejillones|Mejillones|P|1|0|0.5|0|145||solo la carne, cocidos||Unos 30|1.5|1|0.25|||
+pulpo|Pulpo cocido|P|1|0|0|0|115||cocido|||2|1|0.25|||
+huevos|Huevos|P|1|0|2|0|270||sin cáscara|||0.8|1|0.2|5|huevo|huevos
+claras|Claras de huevo|P|1|0|0|0|310||||Unas 10 claras|1.5|1|0.25|||
+jamon_serrano|Jamón serrano|P|1|0|1|0|115|||||1|1|0.333333|9|loncha|lonchas
+lomo_embuchado|Lomo embuchado|P|1|0|0.5|0|90|||||1|1|0.25|18|rodaja|rodajas
+fiambre_pavo|Fiambre de pavo|P|1|0|0|0|175|||||1.5|1|0.333333|9|loncha|lonchas
+jamon_cocido|Jamón cocido extra|P|1|0|0.5|0|175|||||1.5|1|0.333333|9|loncha|lonchas
+tofu|Tofu firme|P|1|0|1.5|0|250||||Un bloque|1.5|1|0.25|||
+tempeh|Tempeh|P|1|0|1.5|0|170|||||1.5|1|0.25|||
+seitan|Seitán|P|1|0|0|0|145|||||2|1|0.25|||
+soja_texturizada|Soja texturizada|P|1|0.5|0|0|65|195|en seco|hidratada||1.5|1|0.25|||
+skyr|Skyr o yogur griego 0 %|P|1|0|0|0|335||||2 yogures grandes|1.5|1|0.25|||
+queso_batido|Queso fresco batido 0 %|P|1|0.5|0|0|425||||Un bote casi entero|1|1|0.25|||
+requeson|Queso cottage|P|1|0|0|0|275||||Una tarrina y media|1|1|0.25|||
+proteina|Proteína en polvo|P|1|0|0|0|45|||||1|1|0.333333|1.5|cacito|cacitos
+aceite|Aceite de oliva|G|0|0|1|0|14|||||2.5|1|0.5|1|cucharada|cucharadas
+almendras|Almendras|G|0|0|1|0|25||||Unas 20|2|1|0.5|||
+nueces|Nueces|G|0|0|1|0|20||peladas|||2|1|0.2|5|nuez|nueces
+cacahuetes|Cacahuetes|G|0|0|1|0|25||pelados||Unos 35|2|1|0.5|||
+anacardos|Anacardos|G|0|0|1|0|25||||Unos 16|2|1|0.5|||
+pistachos|Pistachos|G|0|0|1|0|25||pelados; 50 g con cáscara||Unos 40|2|1|0.5|||
+avellanas|Avellanas|G|0|0|1|0|20||peladas||Unas 16|2|1|0.5|||
+pipas|Pipas de girasol|G|0|0|1|0|25||peladas||2 cucharadas y media|2|1|0.5|||
+aguacate|Aguacate|G|0|0|1|0|90||sin hueso ni piel|||2|1|0.5|0.5|aguacate|aguacates
+aceitunas|Aceitunas|G|0|0|1|0|90||sin hueso||Unas 20|1|1|0.5|||
+queso|Queso curado|G|0|0|1|0|40||||Una cuña de 8 cm|1.5|1|0.5|||
+queso_cabra|Queso de cabra|G|0|0|1|0|55|||||1.5|1|0.333333|3|rodaja|rodajas
+feta|Queso feta|G|0|0|1|0|55||||Un trozo de 5 cm|1.5|1|0.5|||
+mozzarella|Mozzarella fresca|G|0.5|0|1|0|65||||Media bola|2|1|0.5|||
+crema_cacahuete|Crema de cacahuete|G|0|0|1|0|25|||||1.5|1|0.5|1|cucharada|cucharadas
+mantequilla|Mantequilla|G|0|0|1|0|15||||Un trozo de 1 cm|1|1|0.5|||
+hummus|Hummus|G|0|0.5|1|0|110|||||1|1|0.5|4|cucharada|cucharadas
+tahini|Tahini|G|0|0|1|0|25|||||1|1|0.5|1|cucharada|cucharadas
+chocolate|Chocolate negro 85 %|G|0|0|1|0|25|||||1|1|0.333333|3|onza|onzas
+chia|Semillas de chía|G|0|0.5|1|0|35|||||0.5|1|0.5|3|cucharada|cucharadas
+mayonesa|Mayonesa|G|0|0|1|0|18|||||1|1|0.5|1|cucharada|cucharadas
+pesto|Pesto|G|0|0|1|0|30|||||1.5|1|0.5|2|cucharada|cucharadas
+brocoli|Brócoli|V|0|0|0|1|130|120|en crudo|cocido||3|1|0.5|||
+coliflor|Coliflor|V|0|0|0|1|140|130|en crudo|cocida||3|1|0.5|||
+espinacas|Espinacas|V|0|0|0|1|100|75|en crudo|cocidas||3|1|0.5|||
+lechuga|Lechuga y hojas|V|0|0|0|1|70||||Un bol|3|1|0.5|||
+tomate|Tomate|V|0|0|0|1|150|||||3|1|0.5|1|tomate|tomates
+cherry|Tomates cherry|V|0|0|0|1|150||||Unos 10|2|1|0.5|||
+pepino|Pepino|V|0|0|0|1|150|||||2|1|0.5|0.5|pepino|pepinos
+pimiento|Pimiento|V|0|0|0|1|150|125|en crudo|asado||2|1|0.5|1|pimiento|pimientos
+calabacin|Calabacín|V|0|0|0|1|160|135|en crudo|hecho||3|1|0.5|0.5|calabacín|calabacines
+berenjena|Berenjena|V|0|0|0|1|160|125|en crudo|asada||2|1|0.5|0.5|berenjena|berenjenas
+zanahoria|Zanahoria|V|0|0|0|1|120|110|en crudo|cocida||2|1|0.5|2|zanahoria|zanahorias
+judias_verdes|Judías verdes|V|0|0|0|1|140|130|en crudo|cocidas||3|1|0.5|||
+esparragos|Espárragos|V|0|0|0|1|130|115|en crudo|hechos|Unos 8|2|1|0.5|||
+champinones|Champiñones|V|0|0|0|1|150|95|en crudo|salteados|Unos 8|2|1|0.5|||
+cebolla|Cebolla|V|0|0|0|1|120|85|en crudo|pochada||1.5|1|0.5|1|cebolla|cebollas
+alcachofas|Alcachofas|V|0|0|0|1|150|140|limpias|cocidas||2|1|0.5|4|corazón|corazones
+calabaza|Calabaza|V|0|0|0|1|160|130|en crudo|asada||2|1|0.5|||
+repollo|Repollo o col|V|0|0|0|1|130|120|en crudo|cocido||2|1|0.5|||

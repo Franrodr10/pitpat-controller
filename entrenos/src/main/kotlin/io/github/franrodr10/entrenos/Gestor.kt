@@ -6,12 +6,18 @@ import io.github.franrodr10.comun.Volcado
 import io.github.franrodr10.entrenos.motor.Andado
 import io.github.franrodr10.entrenos.motor.Calculos
 import io.github.franrodr10.entrenos.motor.Cambio
+import io.github.franrodr10.entrenos.motor.Catalogo
+import io.github.franrodr10.entrenos.motor.Cuenta
 import io.github.franrodr10.entrenos.motor.Decision
+import io.github.franrodr10.entrenos.motor.DiaComida
 import io.github.franrodr10.entrenos.motor.Estado
 import io.github.franrodr10.entrenos.motor.Fase
 import io.github.franrodr10.entrenos.motor.Foco
+import io.github.franrodr10.entrenos.motor.Menu
+import io.github.franrodr10.entrenos.motor.Momento
 import io.github.franrodr10.entrenos.motor.Pasos
 import io.github.franrodr10.entrenos.motor.PlanDieta
+import io.github.franrodr10.entrenos.motor.Plato
 import io.github.franrodr10.entrenos.motor.Regla
 import io.github.franrodr10.entrenos.motor.Reglas
 import io.github.franrodr10.entrenos.motor.Respuesta
@@ -74,6 +80,17 @@ data class Preferencias(
     }
 }
 
+/** Lo que toca comer un día, sin lo que se suma al andar. Es lo mismo que ve la pantalla y con lo que se hace el menú. */
+fun diaComida(fecha: LocalDate, hoy: LocalDate, plan: PlanDieta, planificadas: List<FilaPlanificada>, hechas: List<FilaHecha>, cenas: List<FilaCena>): DiaComida {
+    val dia = fecha.toString()
+    val suyas = planificadas.filter { it.fecha == dia && (fecha >= hoy || it.hecha) }; val otras = hechas.filter { it.fecha == dia }
+    val entreno = suyas.isNotEmpty() || otras.isNotEmpty()
+    val base = if (entreno) plan.entreno else plan.descanso
+    val manos = if (cenas.any { fecha in it.dias }) base.copy(carbohidrato = (base.carbohidrato - 1).coerceAtLeast(2)) else base
+    val primera = (suyas.map { it.hora } + otras.mapNotNull { it.hora }).minOrNull()?.let(LocalTime::parse)
+    return DiaComida(manos, if (entreno) DiaComida.previa(primera ?: LocalTime.of(19, 0)) else null, cenas.any { it.fecha == dia })
+}
+
 /** El plan de comida que vale un día: el último que empezó ese día o antes. */
 fun List<FilaDieta>.vigente(dia: LocalDate): PlanDieta? = lastOrNull { it.desde <= dia.toString() }?.motor()
 
@@ -88,7 +105,7 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     /** Hace el cambio de una vez, revisa las propuestas y reprograma los avisos. */
     private suspend fun <T> cambiar(bloque: suspend () -> T): T = withContext(Dispatchers.IO) {
         turno.withLock {
-            val r = base.withTransaction { bloque().also { revisar() } }
+            val r = base.withTransaction { bloque().also { revisar(); ponerMenus() } }
             cuenta++
             alCambiar()
             r
@@ -213,6 +230,66 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
 
     suspend fun quitarCena(fecha: String) = cambiar { consultas.borrarCena(fecha) }
 
+    // Menú
+
+    private suspend fun catalogo() = Catalogo.con(consultas.alimentos().mapNotNull { it.motor() }) { c -> consultas.platos().map { it.motor(c) } }
+
+    private fun fila(fecha: LocalDate, m: Momento, p: Plato, elegido: Boolean, dia: DiaComida) = FilaMenu(fecha.toString(), m.name, p.id, p.nombre, Catalogo.escribirIngredientes(p.ingredientes), elegido, dia.firma)
+
+    private suspend fun diaComida(fecha: LocalDate): DiaComida? = consultas.dietas().vigente(fecha)?.let { diaComida(fecha, hoy(), it, consultas.planificadas(), consultas.hechas(), consultas.cenas()) }
+
+    /**
+     * Deja listo el menú de hoy y de los seis días que vienen. Lo que ya está puesto no se toca, salvo que haya cambiado lo que toca ese día:
+     * entonces se ajustan las cantidades de los mismos platos, y solo si no hay manera se cambia alguno de los que no ha elegido Fran.
+     */
+    private suspend fun ponerMenus() {
+        val hoy = hoy(); val dietas = consultas.dietas(); if (dietas.vigente(hoy) == null) return
+        val planificadas = consultas.planificadas(); val hechas = consultas.hechas(); val cenas = consultas.cenas()
+        val filas = consultas.menus(hoy.minusDays(REPETIR).toString()).groupBy { LocalDate.parse(it.fecha) }
+        val faltan = (0L until DIAS_MENU).map(hoy::plusDays).mapNotNull { f ->
+            val dia = diaComida(f, hoy, dietas.vigente(f) ?: return@mapNotNull null, planificadas, hechas, cenas)
+            (f to dia).takeIf { filas[f].orEmpty().let { x -> x.size != dia.momentos.size || x.any { it.firma != dia.firma } } }
+        }
+        if (faltan.isEmpty()) return
+        val c = catalogo(); val favoritos = consultas.favoritos().map { it.plato }.toSet()
+        val historia = filas.mapValues { (_, x) -> x.associate { Momento.valueOf(it.momento) to it.motor(c) } }.toMutableMap()
+        for ((f, dia) in faltan) {
+            val suyas = filas[f].orEmpty().filter { Momento.valueOf(it.momento) in dia.momentos }; val elegidos = suyas.filter { it.elegido }.map { Momento.valueOf(it.momento) }.toSet()
+            val platos = suyas.associate { x -> Momento.valueOf(x.momento) to (c.plato(x.plato) ?: x.motor(c)) }.filterValues { it.ingredientes.isNotEmpty() }
+            val mismos = platos.takeIf { it.keys == dia.momentos.toSet() }?.let { Menu.cuadrar(dia, it) }?.takeIf { Menu.desvio(it.values.fold(Cuenta()) { a, p -> a + p.cuenta }, Menu.reparto(dia).values.fold(Cuenta(), Cuenta::plus)) <= VALE }
+            val menu = mismos ?: Menu.proponer(dia, f, c, favoritos, Menu.Historia(historia - f), platos.filterKeys { it in elegidos })
+            historia[f] = menu
+            consultas.borrarMenu(f.toString()); consultas.guardarMenu(menu.map { (m, p) -> fila(f, m, p, m in elegidos, dia) })
+        }
+        consultas.borrarMenusViejos(hoy.minusDays(60).toString())
+    }
+
+    /** Cambia una comida por otro plato, con las cantidades que dejan el día cuadrado. Las demás no se mueven. */
+    suspend fun cambiarComida(fecha: LocalDate, momento: Momento, plato: String) = cambiarConVuelta {
+        val c = catalogo(); val nuevo = c.plato(plato) ?: return@cambiarConVuelta; val dia = diaComida(fecha) ?: return@cambiarConVuelta
+        val actual = consultas.menus(fecha.toString()).filter { it.fecha == fecha.toString() }.associate { Momento.valueOf(it.momento) to it.motor(c) }
+        consultas.guardarMenu(listOf(fila(fecha, momento, Menu.cambiar(dia, actual, momento, nuevo), true, dia)))
+    }
+
+    /** Otros platos para ese día, distintos de los que hay. */
+    suspend fun otroMenu(fecha: LocalDate) = cambiarConVuelta {
+        val c = catalogo(); val dia = diaComida(fecha) ?: return@cambiarConVuelta
+        val filas = consultas.menus(hoy().minusDays(REPETIR).toString()).groupBy { LocalDate.parse(it.fecha) }
+        val historia = (filas - fecha).mapValues { (_, x) -> x.associate { Momento.valueOf(it.momento) to it.motor(c) } }
+        val menu = Menu.proponer(dia, fecha, c, consultas.favoritos().map { it.plato }.toSet(), Menu.Historia(historia), vuelta = (1..100_000).random(), evitar = filas[fecha].orEmpty().map { it.plato }.toSet())
+        consultas.borrarMenu(fecha.toString()); consultas.guardarMenu(menu.map { (m, p) -> fila(fecha, m, p, false, dia) })
+    }
+
+    suspend fun favorito(plato: String, si: Boolean) = cambiar { if (si) consultas.guardar(FilaFavorito(plato)) else consultas.borrarFavorito(plato) }
+    suspend fun guardarPlato(p: FilaPlato) = cambiar { consultas.guardar(p); Unit }
+    suspend fun borrarPlato(p: FilaPlato) = cambiar { consultas.borrarPlato(p.id); consultas.borrarFavorito(p.clave) }
+    suspend fun guardarAlimento(a: FilaAlimento) = cambiar { consultas.guardar(a) }
+
+    /** Devuelve los platos de Fran que lo llevan; si hay alguno, no se borra. */
+    suspend fun borrarAlimento(a: FilaAlimento): List<String> = cambiar {
+        consultas.platos().filter { p -> p.ingredientes.split(",").any { it.substringBefore(":") == a.clave } }.map { it.nombre }.also { if (it.isEmpty()) consultas.borrarAlimento(a.id) }
+    }
+
     suspend fun cambiarMeta(meta: Double) = cambiar {
         val diarios = consultas.diarios().map { it.motor() }
         val peso = Calculos.mediaPeso(diarios, hoy()) ?: diarios.firstOrNull { it.peso != null }?.peso ?: return@cambiar
@@ -233,11 +310,11 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     private suspend fun andado(): Map<LocalDate, Int> = consultas.pasos().associate { LocalDate.parse(it.fecha) to it.pasos }
 
     /** Guarda lo que ha leído y, la primera vez que hay una semana entera, lo toma como lo normal. */
-    suspend fun guardarPasos(nuevos: Map<LocalDate, Int>) {
-        val tenia = andado(); val distintos = nuevos.filter { (d, n) -> tenia[d] != n }
+    suspend fun guardarPasos(nuevos: Map<LocalDate, Podometro.Lectura>) {
+        val tenia = consultas.pasos().associateBy { it.fecha }; val distintos = nuevos.map { (d, l) -> FilaPaso(d.toString(), l.pasos, l.fuente) }.filter { tenia[it.fecha] != it }
         if (!preferencias().usarPasos || distintos.isEmpty() && preferencias().pasosNormal != null) return
         cambiar {
-            consultas.guardarPasos(distintos.map { (d, n) -> FilaPaso(d.toString(), n) })
+            consultas.guardarPasos(distintos)
             if (preferencias().pasosNormal == null) Pasos.normal(andado(), hoy())?.let { poner("pasosNormal", it.toString()) }
         }
     }
@@ -246,6 +323,9 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
         poner("usarPasos", if (si) "si" else "no")
         if (!si) { consultas.borrarPasos(); consultas.borrarAjuste("pasosNormal") }
     }
+
+    /** El último día con pasos guardados: desde ahí se vuelve a leer, para que no quede ninguno en blanco. */
+    suspend fun ultimoDiaConPasos(): LocalDate? = consultas.pasos().firstOrNull()?.let { LocalDate.parse(it.fecha) }
 
     suspend fun ponerObjetivoPasos(n: Int) = cambiar { preferencias().pasosNormal?.let { poner("pasosExtra", (n - it).toString()) } }
 
@@ -325,5 +405,10 @@ class Gestor(private val base: Base, private val reloj: () -> Clock, private val
     private companion object {
         const val APP = "entrenos"
         const val SEMANAS = 2L
+        const val DIAS_MENU = 7L
+        /** Los días que se miran atrás para no repetir plato. */
+        const val REPETIR = 6L
+        /** Lo que puede bailar un día entero sin cambiar de platos: algo más de media porción. */
+        const val VALE = 0.7
     }
 }

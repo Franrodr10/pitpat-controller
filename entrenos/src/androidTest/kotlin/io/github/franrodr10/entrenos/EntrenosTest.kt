@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,17 +26,21 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.franrodr10.entrenos.motor.Catalogo
 import io.github.franrodr10.entrenos.motor.Fase
+import io.github.franrodr10.entrenos.motor.Momento
 import io.github.franrodr10.entrenos.motor.Regla
 import io.github.franrodr10.entrenos.motor.Respuesta
 import io.github.franrodr10.entrenos.motor.Tipo
 import io.github.franrodr10.entrenos.motor.lunes
+import io.github.franrodr10.entrenos.ui.DIBUJOS
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -239,11 +244,13 @@ class EntrenosTest {
 
         // Cena el viernes: se compensa el miércoles... y el domingo, que son los descansos más cercanos.
         regla.waitUntil(15_000) { !hay("Deshacer") }
-        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("Una palma de proteína"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
-        bajarA("Un pulgar de grasa"); foto("37-porciones-2"); bajarA("Una copa de vino cuenta"); foto("38-porciones-3"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
+        tocar("Dieta"); esperar("Día de entreno"); esperar("En total"); foto("30-dieta"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocarUltimo("Vie 12"); tocar("Guardar")
         esperar("Disfruta la cena"); foto("32-cena-guardada"); tocar("Entendido")
         assertEquals(listOf(LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 14)), compensaciones())
-        bajarA("Comidas que siempre valen"); foto("33-dieta-abajo")
+        bajarA("Cifras orientativas"); foto("33-dieta-abajo")
+        // Ese día el menú deja la cena libre y el resto sigue igual; los que compensan, con una mano menos.
+        val viernes = martes.plusDays(3); assertEquals(setOf("DESAYUNO", "COMIDA", "MERIENDA"), menu(viernes).map { it.momento }.toSet())
+        regla.onNodeWithText("Vie 12").performScrollTo().performClick(); esperar("Cenas fuera: disfrútala"); foto("35-menu-cena")
         ponerHora(martes.plusDays(1), 9, 0); cerrar(); abrir(); esperar("Una mano menos por la cena"); foto("34-hoy-descanso")
     }
 
@@ -362,9 +369,9 @@ class EntrenosTest {
         EntrenosApp.reloj = Clock.systemDefaultZone(); val hoy = hoyDeVerdad
         empezado(95.0, 90.0); ponerPasos((1L..20L).associate { hoy.minusDays(it) to 7200 } + (hoy to 3000))
         runBlocking { println("PASOS totales=${Podometro.totales(app, hoy.minusDays(29), hoy)} apuntes=${Podometro.apuntes(app, hoy.minusDays(29), hoy)}") }
-        assertEquals("un apunte por día", 21, runBlocking { Podometro.apuntes(app, hoy.minusDays(29), hoy) }.size); assertEquals(3000, runBlocking { Podometro.leer(app, hoy) }!![hoy])
+        assertEquals("un apunte por día", 21, runBlocking { Podometro.apuntes(app, hoy.minusDays(29), hoy) }.size); assertEquals(3000, runBlocking { Podometro.leer(app, hoy) }!![hoy]!!.pasos)
         abrir(); esperar("Contar mis pasos"); bajarA("Contar mis pasos"); foto("80-pasos-oferta"); tocar("Contar mis pasos")
-        esperar("de 7.200"); assertEquals(7200, preferencias().pasosNormal); assertEquals(3000, runBlocking { consultas.pasos() }.first().pasos); bajarA("Pasos"); foto("81-pasos-hoy")
+        esperar("de 7.200"); assertEquals(7200, preferencias().pasosNormal); assertEquals(3000, runBlocking { consultas.pasos() }.first().pasos); bajarA("de otra app"); foto("81-pasos-hoy")
         fun manos() = io.github.franrodr10.entrenos.motor.Pasos.manosDeMas(runBlocking { consultas.pasos() }.first().pasos, 7200, 95.0)
         assertEquals(0, manos())
 
@@ -380,16 +387,106 @@ class EntrenosTest {
         tocar("Progreso"); esperar("Esta semana andas 7.200 al día"); bajarA("Esta semana andas"); foto("86-pasos-progreso")
         tocar("Ajustes"); esperar("Semana tipo"); bajarA("Objetivo al día"); regla.onNodeWithContentDescription("Más objetivo de pasos").performScrollTo().performClick(); hasta("objetivo a mano") { app.gestor.preferencias().pasosExtra == 2000 }; foto("87-pasos-ajustes")
 
+        // Cada día de la semana lleva los suyos.
+        tocar("Semana"); esperar("Carga prevista"); esperar("13.500 pasos"); foto("88-pasos-semana"); marcar("Semana anterior"); esperar("La pasada"); assertEquals("los siete días", 7, regla.onAllNodesWithText("7.200 pasos").fetchSemanticsNodes().size); foto("89-pasos-semana-pasada")
+
+        // Doce días sin abrir la app: al volver no falta ninguno.
+        cerrar(); app.base.openHelper.writableDatabase.execSQL("DELETE FROM paso WHERE fecha >= '${hoy.minusDays(12)}'"); assertEquals(8, runBlocking { consultas.pasos() }.size)
+        abrir(); hasta("todos los días otra vez") { consultas.pasos().size == 21 }; assertEquals(7200, runBlocking { consultas.pasos() }.first { it.fecha == hoy.minusDays(12).toString() }.pasos)
+
+        // Con la app abierta, los de hoy suben solos.
+        ponerPasos(mapOf(hoy to 14_100)); instrumentacion.runOnMainSync { androidx.lifecycle.ViewModelProvider(actividad!!)[ModeloVista::class.java].refrescarPasos() }; esperar("14.100")
+        tocar("Ajustes"); esperar("Semana tipo"); bajarA("Contar mis pasos")
+
         // Dejar de contarlos los borra.
         tocar("Contar mis pasos"); hasta("pasos borrados") { consultas.pasos().isEmpty() && !app.gestor.preferencias().usarPasos }
-        tocar("Hoy"); esperar("Registrar otro entreno"); assertFalse("no insiste", hay("Contar mis pasos"))
+        tocar("Hoy"); esperar("Registrar otro entreno"); assertTrue("se puede volver a activar desde ahí", hay("Contar mis pasos"))
     }
 
-    @Test fun viene_de_la_1_0() {
-        val nombre = "vieja.db"; app.deleteDatabase(nombre)
-        Base.abrir(app, nombre).let { b -> runBlocking { b.consultas().guardar(FilaAjuste("meta", "90.0")); b.consultas().guardar(FilaDiario("2027-01-04", 95.0)) }; b.openHelper.writableDatabase.run { execSQL("DROP TABLE paso"); execSQL("DELETE FROM room_master_table"); version = 1 }; b.close() }
-        Base.abrir(app, nombre).let { b -> runBlocking { assertEquals("90.0", b.consultas().ajustes().single().valor); assertEquals(95.0, b.consultas().diario("2027-01-04")!!.peso!!, 0.0); assertEquals(0, b.consultas().pasos().size) }; assertEquals(2, b.openHelper.readableDatabase.version); b.close() }
-        app.deleteDatabase(nombre)
+    @Test fun manda_samsung_health() {
+        val s = Podometro.SAMSUNG
+        assertEquals(Podometro.Lectura(8000, s), Podometro.elegir(8300, mapOf(s to 8000, "android" to 8300)))
+        assertEquals("si se ha quedado atrás, el más alto", Podometro.Lectura(8300, "android"), Podometro.elegir(8300, mapOf(s to 2000, "android" to 8300)))
+        assertEquals(Podometro.Lectura(5000, "android"), Podometro.elegir(null, mapOf("android" to 5000))); assertEquals(Podometro.Lectura(6000, null), Podometro.elegir(6000, emptyMap()))
+    }
+
+    /** Una base como la que dejaban las versiones anteriores, con datos, abierta con esta. */
+    @Test fun viene_de_las_anteriores() {
+        for (version in listOf(1, 2)) {
+            val nombre = "vieja.db"; app.deleteDatabase(nombre)
+            Base.abrir(app, nombre).let { b ->
+                runBlocking { b.consultas().guardar(FilaAjuste("meta", "90.0")); b.consultas().guardar(FilaDiario("2027-01-04", 95.0)) }
+                b.openHelper.writableDatabase.run {
+                    listOf("paso", "alimento", "plato", "favorito", "menu").forEach { execSQL("DROP TABLE `$it`") }; execSQL("DELETE FROM room_master_table")
+                    if (version == 2) { execSQL("CREATE TABLE `paso` (`fecha` TEXT NOT NULL, `pasos` INTEGER NOT NULL, PRIMARY KEY(`fecha`))"); execSQL("INSERT INTO paso VALUES ('2027-01-04', 7300)") }
+                    this.version = version
+                }
+                b.close()
+            }
+            Base.abrir(app, nombre).let { b ->
+                runBlocking { assertEquals("90.0", b.consultas().ajustes().single().valor); assertEquals(95.0, b.consultas().diario("2027-01-04")!!.peso!!, 0.0); assertEquals(if (version == 2) listOf(FilaPaso("2027-01-04", 7300)) else emptyList<FilaPaso>(), b.consultas().pasos()); assertEquals(0, b.consultas().platos().size) }
+                assertEquals(3, b.openHelper.readableDatabase.version); b.close()
+            }
+            app.deleteDatabase(nombre)
+        }
+    }
+
+    // Lo nuevo de la 1.2
+
+    private fun menu(dia: LocalDate) = runBlocking { consultas.menus(dia.toString()) }.filter { it.fecha == dia.toString() }
+    private fun escribir(donde: String, texto: String) = regla.onNodeWithText(donde).performTextInput(texto)
+
+    @Test fun menu_de_cada_dia() {
+        empezado(); val t0 = System.nanoTime(); runBlocking { app.gestor.alAbrir() }; println("MENU ${(System.nanoTime() - t0) / 1_000_000} ms")
+        assertEquals("siete días, cuatro comidas", 28, runBlocking { consultas.menus(martes.toString()) }.size); assertTrue((0L..6L).all { n -> menu(martes.plusDays(n)).map { it.plato }.toSet().size == 4 })
+        abrir(); esperar("Ver el menú con los gramos"); bajarA("Ver el menú con los gramos"); foto("100-hoy-menu"); tocar("Ver el menú con los gramos")
+        esperar("En total: 6 palmas"); foto("101-menu"); bajarA("Merienda, antes de entrenar"); foto("102-menu-abajo")
+        // Mañana es descanso: más verdura y menos hidratos, y ya está pensado.
+        tocar("Mié 10"); esperar("Día de descanso"); foto("103-menu-descanso"); tocar("Hoy")
+
+        // Cambiar la comida: sale con sus cantidades, las demás no se mueven y se puede deshacer.
+        val antes = menu(martes); regla.onAllNodesWithText("Cambiar")[1].performScrollTo().performClick(); esperar("Cambiar la comida"); esperar("en seco"); foto("104-cambiar")
+        escribir("Busca un plato o un ingrediente", "Arroz con pollo al curry"); regla.waitUntil(5_000) { regla.onAllNodesWithText("g pechuga de pollo", true).fetchSemanticsNodes().size == 1 }
+        regla.onAllNodesWithText("Arroz con pollo al curry").onLast().performClick()
+        esperar("Puesto en la comida de hoy."); foto("105-cambiada")
+        val ahora = menu(martes); assertEquals("arroz-con-pollo-al-curry", ahora.single { it.momento == "COMIDA" }.plato); assertTrue(ahora.single { it.momento == "COMIDA" }.elegido); assertEquals(antes.filter { it.momento != "COMIDA" }.toSet(), ahora.filter { it.momento != "COMIDA" }.toSet())
+        tocar("Deshacer"); hasta("como estaba") { menu(martes).toSet() == antes.toSet() }
+        // Otro menú entero, sin ninguno de los de antes.
+        bajarA("Proponer otro menú"); tocar("Proponer otro menú"); esperar("Menú nuevo."); assertTrue(menu(martes).none { m -> antes.any { it.plato == m.plato } })
+
+        // Si cambia el plan, cambian los gramos, no los platos.
+        runBlocking { app.gestor.cambiarComida(martes.plusDays(1), Momento.CENA, "lentejas-al-curry-con-arroz"); app.gestor.cambiarComida(martes.plusDays(1), Momento.CENA, "arroz-con-pollo-y-brocoli") }
+        val cena = menu(martes.plusDays(1)).single { it.momento == "CENA" }; runBlocking { app.gestor.guardarSesion(FilaPlanificada(0, martes.plusDays(1).toString(), "19:30", Tipo.BOXEO.name, 60, null)) }
+        menu(martes.plusDays(1)).single { it.momento == "CENA" }.let { assertEquals(cena.plato, it.plato); assertTrue(it.elegido); assertFalse(cena.firma == it.firma) }
+        // Al día siguiente aparece un día más y lo que ya estaba sigue igual.
+        val jueves = menu(martes.plusDays(2)); ponerHora(martes.plusDays(1), 9, 0); runBlocking { app.gestor.alAbrir() }; assertEquals(jueves, menu(martes.plusDays(2))); assertEquals(4, menu(martes.plusDays(7)).size)
+    }
+
+    @Test fun platos_favoritos_y_propios() {
+        empezado(); abrir(); tocar("Dieta"); esperar("En total"); tocar("Platos"); esperar("638 platos"); foto("110-platos")
+        // La estrella lo pone el primero.
+        escribir("Busca un plato o un ingrediente", "lentejas atun"); esperar("1 plato"); foto("111-buscar"); marcar("Hacer favorito Lentejas con atún"); hasta("favorito") { consultas.favoritos().single().plato == "lentejas-con-atun" }
+        marcar("Borrar lo escrito"); esperar("638 platos"); assertTrue("el primero", regla.onAllNodesWithContentDescription("Quitar Lentejas con atún de favoritos").fetchSemanticsNodes().isNotEmpty()); foto("112-favorito-primero")
+        // Un plato con los dos pesos de cada cosa.
+        escribir("Busca un plato o un ingrediente", "Arroz con pollo y brócoli"); esperar("1 plato"); regla.onAllNodesWithText("Arroz con pollo y brócoli").onLast().performClick()
+        esperar("1½ palmas · 2 manos · 1 pulgar · 1 puño"); listOf("225 g en crudo", "165 g hecha", "110 g en seco", "310 g cocido", "1 cucharada").forEach { assertTrue(it, hay(it)) }; foto("113-plato")
+        tocar("Ponerlo hoy de comida"); esperar("Puesto en la comida de hoy."); assertEquals("arroz-con-pollo-y-brocoli", menu(martes).single { it.momento == "COMIDA" }.plato); regla.waitUntil(15_000) { !hay("Deshacer") }
+
+        // Uno mío, con gramos puestos a mano.
+        marcar("Borrar lo escrito"); tocar("Añadir uno mío"); esperar("Un plato mío"); escribir("Nombre", "Mi arroz con huevos"); tocar("Añadir alimento"); esperar("No está: añadirlo"); foto("114-elegir-alimento")
+        escribir("Busca un alimento", "arroz blanco"); regla.waitUntil(5_000) { regla.onAllNodesWithText("Arroz integral").fetchSemanticsNodes().isEmpty() }; tocarUltimo("Arroz blanco"); esperar("Poner gramos")
+        tocar("Poner gramos"); regla.onNodeWithText("Gramos").performTextInput("100"); esperar("280 g cocido"); foto("115-gramos"); tocarUltimo("Guardar"); esperar("100 g en seco")
+        tocar("Añadir alimento"); escribir("Busca un alimento", "huevos"); regla.waitUntil(5_000) { regla.onAllNodesWithText("Arroz integral").fetchSemanticsNodes().isEmpty() }; tocarUltimo("Huevos"); esperar("5 huevos"); marcar("Menos Huevos"); marcar("Menos Huevos"); esperar("3 huevos"); foto("116-mi-plato")
+        regla.onAllNodesWithText("Guardar").onLast().performScrollTo().performClick(); hasta("guardado") { consultas.platos().singleOrNull()?.nombre == "Mi arroz con huevos" }; esperar("639 platos"); tocar("Míos"); esperar("1 plato"); assertTrue(hay("Mi arroz con huevos")); foto("117-mios")
+        val mio = runBlocking { consultas.platos() }.single(); runBlocking { app.gestor.cambiarComida(martes, Momento.CENA, mio.clave) }; assertEquals(mio.clave, menu(martes).single { it.momento == "CENA" }.plato)
+
+        // Un alimento mío desde su etiqueta, que sale en porciones y no se borra si lo lleva un plato.
+        tocar("Porciones"); esperar("Añadir un alimento"); foto("118-porciones"); tocar("Añadir un alimento"); esperar("Un alimento nuevo"); escribir("Nombre", "Costilla")
+        regla.onAllNodesWithText("Proteína").onLast().performTextInput("17"); regla.onAllNodesWithText("Grasa").onLast().performTextInput("20"); escribir("100 g en crudo, ya cocinados pesan", "70"); esperar("200 g en crudo · 140 g cocinado"); foto("119-alimento"); regla.onAllNodesWithText("Guardar").onLast().performScrollTo().performClick()
+        esperar("Costilla"); foto("120-alimento-mio"); val a = runBlocking { consultas.alimentos() }.single(); runBlocking { app.gestor.guardarPlato(FilaPlato(0, "Costilla con patata", "C", "${a.clave}:1.0,patata:1.5")); assertEquals(listOf("Costilla con patata"), app.gestor.borrarAlimento(a)) }
+        // El repositorio, por grupos y en grande.
+        regla.onAllNodesWithText("Grasa").onFirst().performClick(); esperar("Aguacate"); foto("121-porciones-grasa"); regla.onNodeWithTag("porciones").performScrollToNode(hasText("Nueces")); tocar("Nueces"); esperar("Un pulgar de grasa:"); foto("122-en-grande")
+        assertEquals("cada alimento tiene su dibujo", emptyList<String>(), Catalogo.con().alimentos.map { it.id }.filter { it !in DIBUJOS })
     }
 
     /** Todas las tablas menos la fecha de la última copia, que se apunta después de guardarla. */
@@ -429,6 +526,6 @@ class EntrenosTest {
         bajarA("Registrar"); tocar("Registrar"); esperar("Cansancio al acabar"); marcar("Intensidad 7"); foto("72-oscuro-registrar"); marcar("Volver")
         tocar("Semana"); esperar("Carga prevista"); foto("73-oscuro-semana"); tocar("BJJ"); esperar("Cambiar sesión"); foto("74-oscuro-editar"); tocar("Cancelar")
         tocar("Progreso"); esperar("Tu media es"); foto("75-oscuro-progreso"); bajarA("Carga semanal"); foto("76-oscuro-carga")
-        tocar("Dieta"); esperar("Día de entreno"); foto("77-oscuro-dieta"); tocar("Ajustes"); esperar("Semana tipo"); bajarA("Cuándo te propongo algo"); foto("78-oscuro-ajustes")
+        tocar("Dieta"); esperar("Día de entreno"); esperar("En total"); foto("77-oscuro-dieta"); bajarA("Proponer otro menú"); foto("79-oscuro-menu"); tocar("Platos"); esperar("638 platos"); foto("79b-oscuro-platos"); tocar("Porciones"); esperar("Añadir un alimento"); Thread.sleep(800); foto("79c-oscuro-porciones"); tocar("Ajustes"); esperar("Semana tipo"); bajarA("Cuándo te propongo algo"); foto("78-oscuro-ajustes")
     }
 }

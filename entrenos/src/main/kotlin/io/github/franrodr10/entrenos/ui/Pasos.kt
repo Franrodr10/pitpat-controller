@@ -66,13 +66,11 @@ internal fun PasosDeHoy(d: Datos, modelo: ModeloVista) {
     if (!Podometro.disponible) return
     val contexto = LocalContext.current
     if (!d.ajustes.usarPasos) {
-        // Se ofrece una vez; después queda en Ajustes.
-        if (d.ajustes.pasosNo) return
         val (conectar, negado) = conectarPasos(modelo)
         Apartado("Pasos")
         Column(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(8.dp)) {
-            Text("Puedo contar con los pasos que ya registra tu móvil para ajustar la comida y las propuestas.", style = MaterialTheme.typography.bodyLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { FilledTonalButton(conectar) { Text("Contar mis pasos") }; TextButton({ modelo.usarPasos(false) }) { Text("Ahora no") } }
+            Text("Cada día, los de Samsung Health. Los enseño aquí y en tu semana, y los uso para ajustar la comida y las propuestas.", style = MaterialTheme.typography.bodyLarge)
+            FilledTonalButton(conectar) { Text("Contar mis pasos") }
         }
         if (negado) SiNoPregunta()
         return
@@ -94,14 +92,26 @@ internal fun PasosDeHoy(d: Datos, modelo: ModeloVista) {
         val peso = d.ultimoPeso
         Secundario(
             when {
-                d.andado.dias.isEmpty() -> "Todavía no ha llegado ninguno. En Samsung Health: Ajustes, Health Connect, y permite los pasos."
                 objetivo == null -> "Con una semana de pasos sabré lo que es normal para ti."
                 d.manosPorPasos > 0 -> "Vas ${miles(hoy - objetivo)} por encima, unas ${miles(Cuenta.kcal(hoy - objetivo, peso!!))} kcal: ${if (d.manosPorPasos == 1) "una mano, ya sumada" else "dos manos, ya sumadas"} a la comida."
                 peso != null -> "Si te pasas unos ${miles(pasosPorMano(peso))}, sumo una mano de hidratos. Quedarte corto un día no quita nada."
                 else -> ""
             },
         )
+        DeDondeSalen(d)
     }
+}
+
+/** De qué app son los pasos y, si Samsung Health no los está pasando, cómo arreglarlo. */
+@Composable
+private fun DeDondeSalen(d: Datos) {
+    val contexto = LocalContext.current; val reciente = d.pasos.firstOrNull { it.fecha >= d.hoy.minusDays(2).toString() && it.pasos > 0 }
+    if (reciente?.fuente == Podometro.SAMSUNG) { Secundario("De Samsung Health."); return }
+    Secundario(
+        (if (reciente == null) "Samsung Health todavía no me ha pasado ninguno." else "Ahora salen ${if (reciente.fuente == null || reciente.fuente == "android" || reciente.fuente.startsWith("com.android.healthconnect")) "del contador del móvil" else "de otra app"}, no de Samsung Health.") +
+            " Para que los pase: en Samsung Health, entra en Ajustes, Health Connect, y permite que escriba los pasos.",
+    )
+    TextButton({ runCatching { contexto.startActivity(Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")) } }) { Text("Abrir Health Connect") }
 }
 
 private fun pasosPorMano(peso: Double): Int = (1..40).first { Cuenta.kcal(it * 500, peso) >= PlanDieta.KCAL_MANO } * 500

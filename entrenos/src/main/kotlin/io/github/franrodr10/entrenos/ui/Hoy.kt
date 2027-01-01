@@ -1,6 +1,7 @@
 package io.github.franrodr10.entrenos.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -24,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -56,7 +59,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-internal fun PantallaHoy(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit, irAjustes: () -> Unit) {
+internal fun PantallaHoy(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit, irDieta: () -> Unit, irAjustes: () -> Unit) {
     val hoy = d.hoy
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).testTag("hoy").padding(bottom = 32.dp)) {
         Titulo("Hoy", fechaLarga(hoy))
@@ -97,10 +100,9 @@ internal fun PantallaHoy(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Unit,
         }
         TextButton({ abrir(Encima.Registrar()) }, Modifier.padding(horizontal = 8.dp)) { Text("Registrar otro entreno") }
 
-        // Comida
-        d.plan(hoy)?.let { Comida(d, it, modelo) }
-
         PasosDeHoy(d, modelo)
+
+        d.plan(hoy)?.let { Comida(d, it, modelo, abrir, irDieta) }
 
         // Registro del día
         RegistroDiario(d, modelo)
@@ -143,29 +145,42 @@ internal fun TarjetaPropuesta(p: FilaPropuesta, modelo: ModeloVista, modifier: M
 }
 
 internal fun manosDelDia(d: Datos, plan: PlanDieta, dia: LocalDate): Manos {
-    val base = if (d.esEntreno(dia)) plan.entreno else plan.descanso
-    val cena = if (d.cenaQueCompensa(dia) != null) base.copy(carbohidrato = (base.carbohidrato - 1).coerceAtLeast(2)) else base
-    return if (dia == d.hoy) cena.copy(carbohidrato = cena.carbohidrato + d.manosPorPasos) else cena
+    val base = d.diaComida(dia)?.manos ?: if (d.esEntreno(dia)) plan.entreno else plan.descanso
+    return if (dia == d.hoy) base.copy(carbohidrato = base.carbohidrato + d.manosPorPasos) else base
 }
 
-@Composable
-private fun Comida(d: Datos, plan: PlanDieta, modelo: ModeloVista) {
-    val entreno = d.esEntreno(d.hoy)
-    val cena = d.cenas.firstOrNull { it.fecha == d.hoy.toString() }
-    Apartado(if (entreno) "Comida de un día de entreno" else "Comida de un día de descanso")
-    FilaManos(manosDelDia(d, plan, d.hoy), Modifier.padding(horizontal = MARGEN))
-    val kcal = (if (entreno) plan.kcalEntreno else plan.kcalDescanso) + (d.manosPorPasos - if (d.cenaQueCompensa(d.hoy) != null) 1 else 0) * PlanDieta.KCAL_MANO
-    val extra = when {
-        cena != null -> " Hoy tienes cena: disfrútala."
-        d.cenaQueCompensa(d.hoy) != null -> " Una mano menos por la cena."
+internal fun kcalDelDia(d: Datos, plan: PlanDieta, dia: LocalDate): Int =
+    (if (d.esEntreno(dia)) plan.kcalEntreno else plan.kcalDescanso) + ((if (dia == d.hoy) d.manosPorPasos else 0) - if (d.cenaQueCompensa(dia) != null) 1 else 0) * PlanDieta.KCAL_MANO
+
+/** Lo que hace distinto a ese día: una cena, compensarla o haber andado de más. */
+internal fun porQueCambia(d: Datos, dia: LocalDate): String {
+    val cena = when {
+        d.cenas.any { it.fecha == dia.toString() } -> if (dia == d.hoy) " Hoy tienes cena: disfrútala." else " Ese día tienes cena."
+        d.cenaQueCompensa(dia) != null -> " Una mano menos por la cena."
         else -> ""
     }
     val pasos = when {
+        dia != d.hoy -> ""
         d.manosPorPasos > 0 -> " Con ${if (d.manosPorPasos == 1) "una mano" else "dos manos"} más por lo que has andado."
         d.andado.objetivo == null && d.ajustes.pasosExtra > 0 -> " Y unos ${miles(d.ajustes.pasosExtra)} pasos más de lo normal."
         else -> ""
     }
-    Secundario("Unas ${miles(kcal)} kcal.$extra$pasos", Modifier.padding(horizontal = MARGEN, vertical = 8.dp))
+    return cena + pasos
+}
+
+@Composable
+private fun Comida(d: Datos, plan: PlanDieta, modelo: ModeloVista, abrir: (Encima) -> Unit, irDieta: () -> Unit) {
+    Apartado(if (d.esEntreno(d.hoy)) "Comida de un día de entreno" else "Comida de un día de descanso")
+    FilaManos(manosDelDia(d, plan, d.hoy), Modifier.padding(horizontal = MARGEN))
+    Secundario("Unas ${miles(kcalDelDia(d, plan, d.hoy))} kcal.${porQueCambia(d, d.hoy)}", Modifier.padding(horizontal = MARGEN, vertical = 8.dp))
+    d.menu(d.hoy).forEach { (m, p) ->
+        Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Ver el plato") { abrir(Encima.Plato(p.id, d.hoy.toString(), m.name)) }.padding(horizontal = MARGEN, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            p.ingredientes.firstOrNull()?.let { Dibujo(it.alimento, Modifier.size(52.dp).clip(MaterialTheme.shapes.medium)) }
+            Column(Modifier.weight(1f)) { Secundario(m.texto); Text(p.nombre, style = MaterialTheme.typography.bodyLarge) }
+        }
+    }
+    TextButton(irDieta, Modifier.padding(horizontal = 8.dp)) { Text("Ver el menú con los gramos") }
+    Text("¿Qué tal has comido?", Modifier.padding(start = MARGEN, end = MARGEN, top = 8.dp), style = MaterialTheme.typography.bodyLarge)
     Row(Modifier.padding(horizontal = MARGEN), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         val puesta = d.diario(d.hoy)?.comida
         COMIDAS.forEach { c -> FilterChip(puesta == c, { modelo.dia(d.hoy) { it.copy(comida = if (it.comida == c) null else c) } }, { Text(c) }) }

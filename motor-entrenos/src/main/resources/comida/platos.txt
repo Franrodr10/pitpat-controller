@@ -1,0 +1,638 @@
+bol-de-avena-proteico|Bol de avena proteico|DM|avena:1,proteina:0.667,platano:0.5,nueces:0.4|La avena al microondas con agua, y fuera mezclas la proteína.
+avena-con-arandanos-y-almendras|Avena con arándanos y almendras|D|avena:1,skyr:0.5,arandanos:0.25,almendras:0.5|Puedes dejarla hecha por la noche en la nevera.
+avena-con-manzana-y-nueces|Avena con manzana y nueces|D|avena:1,claras:0.75,manzana:0.5,nueces:1|Las claras se cuecen con la avena y no saben a nada.
+avena-con-platano-y-crema-de-cacahuete|Avena con plátano y crema de cacahuete|D|avena:1,proteina:0.667,platano:0.5,crema_cacahuete:1|
+avena-con-chocolate-y-fresas|Avena con chocolate y fresas|D|avena:1,proteina:0.667,fresas:0.25,chocolate:0.667|El chocolate, al final y en trozos.
+avena-de-noche-con-skyr-y-kiwi|Avena de noche con skyr y kiwi|D|avena:1,skyr:0.5,kiwi:0.25,chia:0.5|Todo junto en un tarro y a la nevera.
+avena-con-pera-y-canela|Avena con pera y canela|D|avena:1,skyr:0.5,pera:0.5,nueces:0.6|
+avena-con-melocoton-y-avellanas|Avena con melocotón y avellanas|D|avena:1,queso_batido:0.5,melocoton:0.333,avellanas:1|
+tortilla-con-tostadas|Tortilla con tostadas|D|huevos:0.4,claras:0.5,pan:1,tomate:1,espinacas:0.5|Dos huevos enteros y el resto claras.
+huevos-revueltos-con-pan-y-aguacate|Huevos revueltos con pan y aguacate|D|huevos:0.4,claras:0.5,pan:1,aguacate:0.5|
+huevos-a-la-plancha-con-pavo-y-pan|Huevos a la plancha con pavo y pan|D|huevos:0.4,fiambre_pavo:0.667,pan:1,tomate:0.5|
+tostadas-de-jamon-serrano-y-tomate|Tostadas de jamón serrano y tomate|D|pan:1,jamon_serrano:0.667,tomate:0.5,aceite:0.5|Con jamón ya llevas grasa: poco aceite.
+tostadas-de-pavo-y-aguacate|Tostadas de pavo y aguacate|D|pan_integral:1,fiambre_pavo:0.667,aguacate:0.5,tomate:0.5|
+tostadas-de-lomo-embuchado|Tostadas de lomo embuchado|D|pan:1,lomo_embuchado:0.75,tomate:0.5,aceite:0.5|
+tostadas-de-atun-y-tomate|Tostadas de atún y tomate|D|pan:1,atun_lata:0.8,tomate:0.5,aceite:1|
+tostadas-de-queso-fresco-y-miel|Tostadas de queso fresco y miel|D|pan_integral:1,requeson:0.75,miel:0.2,nueces:0.6|
+tostadas-de-huevo-duro-y-tomate|Tostadas de huevo duro y tomate|D|pan_integral:1,huevos:0.6,tomate:1|Tres huevos duros del domingo valen.
+tostadas-de-salmon-y-queso-fresco|Tostadas de salmón y queso fresco|D|pan_integral:1,salmon:0.5,requeson:0.5,pepino:0.5|Con salmón a la plancha del día anterior.
+tostadas-de-crema-de-cacahuete-y-platano|Tostadas de crema de cacahuete y plátano|D|pan_integral:0.75,crema_cacahuete:1,platano:0.5,skyr:0.75|El skyr, al lado.
+tostadas-de-sardinas-y-tomate|Tostadas de sardinas y tomate|D|pan:1,sardinas:0.667,tomate:0.5|
+tostadas-de-hummus-y-pavo|Tostadas de hummus y pavo|D|pan_integral:1,hummus:0.5,fiambre_pavo:0.667,pepino:0.5|
+tostadas-de-mozzarella-y-jamon-cocido|Tostadas de mozzarella y jamón cocido|D|pan:1,jamon_cocido:0.667,mozzarella:0.5,tomate:0.5|
+tostada-catalana-con-tortilla-francesa|Tostada catalana con tortilla francesa|D|pan:1,huevos:0.4,claras:0.25,tomate:0.5,aceite:0.5|
+bocadillo-de-tortilla-francesa|Bocadillo de tortilla francesa|D|pan:1,huevos:0.6,tomate:0.5|
+bocadillo-de-jamon-cocido-y-queso|Bocadillo de jamón cocido y queso|D|pan:1,jamon_cocido:0.667,queso:0.5,tomate:0.5|
+bol-de-skyr-con-granola-y-fresas|Bol de skyr con granola y fresas|DM|skyr:0.75,granola:0.5,fresas:0.25,almendras:0.5|
+bol-de-skyr-con-platano-y-nueces|Bol de skyr con plátano y nueces|DM|skyr:1,platano:0.5,avena:0.25,nueces:1|
+bol-de-skyr-con-arandanos-y-avellanas|Bol de skyr con arándanos y avellanas|DM|skyr:1,arandanos:0.25,copos_maiz:0.5,avellanas:1|
+bol-de-queso-batido-avena-y-mango|Bol de queso batido, avena y mango|DM|queso_batido:0.75,avena:0.5,mango:0.5,almendras:0.5|
+bol-tropical-de-skyr-pina-y-chia|Bol tropical de skyr, piña y chía|DM|skyr:1,pina:0.5,avena:0.5,chia:0.5|
+copos-de-maiz-con-skyr-y-platano|Copos de maíz con skyr y plátano|DM|copos_maiz:0.5,skyr:1,platano:0.5,almendras:0.5|
+requeson-con-datiles-y-nueces|Requesón con dátiles y nueces|DM|requeson:1,datiles:0.667,nueces:1|
+requeson-con-melocoton-y-pistachos|Requesón con melocotón y pistachos|DM|requeson:1,melocoton:0.333,avena:0.5,pistachos:1|
+tortitas-de-avena-y-platano|Tortitas de avena y plátano|D|avena:1,claras:0.75,platano:0.5,crema_cacahuete:0.5|Batir, sartén antiadherente y dos minutos por lado.
+tortitas-de-avena-con-fresas-y-chocolate|Tortitas de avena con fresas y chocolate|D|avena:1,claras:0.75,fresas:0.25,chocolate:0.667|
+tortitas-de-avena-con-miel-y-skyr|Tortitas de avena con miel y skyr|D|avena:1,claras:0.5,skyr:0.25,miel:0.2,nueces:0.6|
+gachas-de-arroz-con-canela|Gachas de arroz con canela|D|arroz:1,proteina:0.667,almendras:1|Con el arroz que sobró, leche desnatada y canela.
+tortilla-de-espinacas-y-queso|Tortilla de espinacas y queso|D|huevos:0.6,claras:0.25,espinacas:1,queso:0.25,pan:0.75|
+tortilla-de-champinones-y-pavo|Tortilla de champiñones y pavo|D|huevos:0.4,fiambre_pavo:0.333,champinones:1,pan:1|
+tacos-de-huevo-revuelto|Tacos de huevo revuelto|D|tortilla_maiz:1,huevos:0.6,pimiento:0.5,tomate:0.5|
+wrap-de-huevo-pavo-y-aguacate|Wrap de huevo, pavo y aguacate|D|tortilla_trigo:1,huevos:0.4,fiambre_pavo:0.333,aguacate:0.5,espinacas:0.5|
+burrito-de-desayuno|Burrito de desayuno|D|tortilla_trigo:1,huevos:0.4,alubias:0.25,tomate:0.5,queso:0.25|
+boniato-asado-con-skyr-y-nueces|Boniato asado con skyr y nueces|D|boniato:1,skyr:0.75,nueces:1|El boniato, en el microondas ocho minutos.
+fruta-con-skyr-y-almendras|Fruta con skyr y almendras|D|skyr:1,platano:0.5,fresas:0.25,kiwi:0.25,almendras:1|
+batido-de-avena-y-platano|Batido de avena y plátano|D|avena:0.5,platano:0.5,proteina:0.667,crema_cacahuete:1|
+batido-verde|Batido verde|D|espinacas:0.5,platano:0.5,avena:0.5,proteina:0.667,almendras:0.5|
+arroz-con-pollo-y-brocoli|Arroz con pollo y brócoli|C|pollo:1.5,arroz:2,brocoli:1,aceite:1|El de siempre. El pollo del domingo sirve para tres días.
+arroz-con-pollo-al-curry|Arroz con pollo al curry|C|pollo:1.5,arroz:2,cebolla:0.5,calabacin:1,aceite:1|Curry, una cucharada de tomate y un chorro de leche.
+arroz-caldoso-de-pollo|Arroz caldoso de pollo|C|pollo:1.5,arroz:2,pimiento:0.5,judias_verdes:1,aceite:1|
+paella-de-pollo-y-conejo|Paella de pollo y conejo|C|pollo:0.75,conejo:0.75,arroz:2,judias_verdes:1,alcachofas:0.5,aceite:1|
+fajitas-de-pollo|Fajitas de pollo|CN|pollo:1.5,tortilla_trigo:1.5,pimiento:1,cebolla:0.5,aguacate:0.5|
+tacos-de-pollo-y-aguacate|Tacos de pollo y aguacate|CN|pollo:1.5,tortilla_maiz:1.5,repollo:0.5,tomate:0.5,aguacate:1|
+macarrones-con-pollo-y-tomate|Macarrones con pollo y tomate|C|pollo:1.5,pasta:2,tomate:1,champinones:0.5,aceite:1|
+espaguetis-con-pollo-al-pesto|Espaguetis con pollo al pesto|C|pollo:1.5,espaguetis:2,cherry:1,pesto:1|
+ensalada-de-pasta-con-pollo|Ensalada de pasta con pollo|C|pollo:1.5,pasta:2,cherry:1,pepino:0.5,aceitunas:0.5,aceite:0.5|Aguanta bien en táper.
+ensalada-cesar-con-pollo|Ensalada César con pollo|CN|pollo:1.5,lechuga:2,pan:0.75,queso:0.5,aceite:0.5|El pan, tostado en dados.
+pollo-asado-con-patatas|Pollo asado con patatas|CN|muslo:1.5,patata:1.5,cebolla:0.5,zanahoria:1,aceite:0.5|Horno a 200 grados, cuarenta minutos.
+pollo-al-limon-con-cuscus|Pollo al limón con cuscús|CN|pollo:1.5,cuscus:2,calabacin:1,aceite:1|
+pollo-al-ajillo-con-patata-cocida|Pollo al ajillo con patata cocida|CN|muslo:1.5,patata:1.5,judias_verdes:1,aceite:0.5|
+pollo-teriyaki-con-arroz|Pollo teriyaki con arroz|CN|muslo:1.5,arroz:2,brocoli:1,zanahoria:0.5|Salsa de soja, ajo y una cucharadita de miel.
+salteado-de-pollo-con-fideos|Salteado de pollo con fideos|CN|pollo:1.5,fideos_arroz:2,pimiento:0.5,repollo:1,cacahuetes:0.5,aceite:0.5|
+pollo-con-quinoa-y-calabaza|Pollo con quinoa y calabaza|CN|pollo:1.5,quinoa:1.5,calabaza:1,espinacas:0.5,aceite:1|
+bol-de-pollo-arroz-integral-y-guisantes|Bol de pollo, arroz integral y guisantes|C|pollo:1.25,arroz_integral:1.5,guisantes:0.25,zanahoria:0.5,aguacate:1|
+garbanzos-salteados-con-pollo|Garbanzos salteados con pollo|C|pollo:1,garbanzos:1.5,espinacas:1,aceite:1|
+pollo-al-horno-con-boniato|Pollo al horno con boniato|CN|pollo:1.5,boniato:1.5,brocoli:1,aceite:1|
+hamburguesa-de-pollo-completa|Hamburguesa de pollo completa|CN|pollo:1.5,pan:1,lechuga:0.5,tomate:0.5,queso:0.5|Pechuga picada en casa o en la carnicería.
+crema-de-calabacin-con-pollo|Crema de calabacín con pollo|N|pollo:1.5,calabacin:2,patata:0.5,pan:0.5,aceite:1|
+brochetas-de-pollo-con-verduras|Brochetas de pollo con verduras|N|pollo:1.5,pimiento:1,calabacin:0.5,cebolla:0.5,arroz:1,aceite:1|
+sopa-de-pollo-con-fideos|Sopa de pollo con fideos|N|pollo:1.5,fideos_arroz:1,zanahoria:1,repollo:0.5,aceite:0.5|
+pollo-con-verduras-al-wok|Pollo con verduras al wok|CN|pollo:1.5,brocoli:1,zanahoria:0.5,pimiento:0.5,arroz:1.5,aceite:1|
+pollo-con-lentejas|Pollo con lentejas|C|pollo:0.75,lentejas:1.5,zanahoria:0.5,cebolla:0.5,aceite:1|
+arroz-frito-con-pollo-y-huevo|Arroz frito con pollo y huevo|C|pollo:1,huevos:0.4,arroz:2,guisantes:0.25,zanahoria:0.5,aceite:0.5|Mejor con arroz del día anterior.
+wrap-de-pollo-y-hummus|Wrap de pollo y hummus|CN|pollo:1.25,tortilla_trigo:1,hummus:0.5,espinacas:0.5,pepino:0.5|
+pollo-relleno-de-espinacas-y-queso|Pollo relleno de espinacas y queso|CN|pollo:1.5,espinacas:1,queso_cabra:0.667,patata:1.5|
+pollo-a-la-mostaza-con-judias-verdes|Pollo a la mostaza con judías verdes|CN|pollo:1.5,judias_verdes:2,patata:1.5,aceite:1|
+pollo-con-noquis-y-tomate|Pollo con ñoquis y tomate|CN|pollo:1.5,gnocchi:1.5,cherry:1,pesto:1|
+pollo-con-pina-y-arroz|Pollo con piña y arroz|CN|pollo:1.5,arroz:1.5,pina:0.25,pimiento:1,aceite:1|
+wrap-de-pavo|Wrap de pavo|CN|fiambre_pavo:1,tortilla_trigo:1,requeson:0.25,lechuga:0.5,tomate:0.5|Cinco minutos y sin encender nada.
+pavo-con-arroz-y-calabacin|Pavo con arroz y calabacín|CN|pavo:1.5,arroz:2,calabacin:1,aceite:1|
+pavo-con-patata-y-pimientos-asados|Pavo con patata y pimientos asados|CN|pavo:1.5,patata:1.5,pimiento:1,aceite:1|
+pavo-guisado-con-guisantes|Pavo guisado con guisantes|C|pavo:1.25,guisantes:0.25,patata:1.5,zanahoria:1,aceite:1|
+albondigas-de-pavo-con-arroz|Albóndigas de pavo con arroz|CN|pavo:1.5,arroz:1.5,tomate:1,cebolla:0.5,aceite:1|
+espaguetis-con-bolonesa-de-pavo|Espaguetis con boloñesa de pavo|C|pavo:1.5,espaguetis:2,tomate:1,zanahoria:0.5,aceite:1|
+pavo-con-quinoa-y-esparragos|Pavo con quinoa y espárragos|CN|pavo:1.5,quinoa:1.5,esparragos:1,aceite:1|
+pavo-a-la-plancha-con-ensalada|Pavo a la plancha con ensalada|N|pavo:1.5,lechuga:1,tomate:1,pan:1,aceite:1|
+ensalada-de-bulgur-y-pavo|Ensalada de bulgur y pavo|C|pavo:1.5,bulgur:2,pepino:0.5,tomate:1,aceite:1|
+chili-de-pavo-con-alubias|Chili de pavo con alubias|C|pavo:1,alubias:1,arroz:1,tomate:1,pimiento:0.5,aceite:1|
+sandwich-caliente-de-pavo-y-queso|Sándwich caliente de pavo y queso|CN|fiambre_pavo:1,pan_integral:1,queso:0.5,tomate:0.5,lechuga:0.5|
+arroz-con-ternera-y-pimientos|Arroz con ternera y pimientos|C|ternera:1.5,arroz:2,pimiento:1,aceite:1|
+salteado-de-ternera-con-fideos|Salteado de ternera con fideos|CN|ternera:1.5,fideos_arroz:2,brocoli:1,zanahoria:0.5,aceite:1|Salsa de soja y fuego fuerte.
+filete-de-ternera-con-patata-y-ensalada|Filete de ternera con patata y ensalada|CN|ternera:1.5,patata:1.5,lechuga:1,tomate:0.5,aceite:1|
+espaguetis-con-bolonesa-de-ternera|Espaguetis con boloñesa de ternera|C|picada:1.5,espaguetis:2,tomate:1,cebolla:0.5,aceite:0.5|Haz el doble y congela la mitad.
+hamburguesa-de-ternera-completa|Hamburguesa de ternera completa|CN|picada:1.5,pan:1,lechuga:0.5,tomate:0.5,queso:0.5|
+hamburguesa-al-plato-con-boniato|Hamburguesa al plato con boniato|CN|picada:1.5,boniato:1.5,brocoli:1,aceite:0.5|
+tacos-de-ternera|Tacos de ternera|CN|picada:1.5,tortilla_maiz:1.5,tomate:0.5,cebolla:0.5,aguacate:0.5|
+chili-con-carne|Chili con carne|C|picada:1,alubias:1,arroz:1,tomate:1,pimiento:0.5,aceite:0.5|
+estofado-de-ternera-con-patatas|Estofado de ternera con patatas|C|ternera:1.5,patata:1.5,zanahoria:1,guisantes:0.25,aceite:1|Mejor de un día para otro.
+albondigas-de-ternera-con-patata|Albóndigas de ternera con patata|CN|picada:1.5,patata:1.5,tomate:1,zanahoria:0.5,aceite:0.5|
+lasana-de-calabacin-y-ternera|Lasaña de calabacín y ternera|C|picada:1.5,calabacin:2,tomate:1,pasta:1,mozzarella:0.5|
+berenjenas-rellenas-de-ternera|Berenjenas rellenas de ternera|CN|picada:1.5,berenjena:2,tomate:0.5,arroz:1.5,queso:0.25|
+pimientos-rellenos-de-ternera-y-arroz|Pimientos rellenos de ternera y arroz|CN|picada:1.5,pimiento:2,arroz:1.5,aceite:0.5|
+ternera-con-quinoa-y-esparragos|Ternera con quinoa y espárragos|C|ternera:1.5,quinoa:1.5,esparragos:1,aceite:1|
+ternera-al-wok-con-anacardos|Ternera al wok con anacardos|CN|ternera:1.5,arroz:1.5,brocoli:1,anacardos:0.5,aceite:0.5|
+fajitas-de-ternera|Fajitas de ternera|CN|ternera:1.5,tortilla_trigo:1.5,pimiento:1,cebolla:0.5,aceite:0.5|
+bol-de-ternera-coreano|Bol de ternera coreano|CN|picada:1.5,arroz:2,repollo:1,zanahoria:0.5,aceite:0.5|Soja, ajo, jengibre y una pizca de miel.
+kebab-casero|Kebab casero|CN|ternera:1.5,pan:1,lechuga:0.5,tomate:0.5,pepino:0.5,skyr:0.25,aceite:0.5|La salsa, con yogur, limón y ajo.
+filete-de-ternera-con-esparragos-y-setas|Filete de ternera con espárragos y setas|N|ternera:1.5,esparragos:1,champinones:1,pan:1,aceite:1|
+macarrones-gratinados-con-ternera|Macarrones gratinados con ternera|C|picada:1.5,pasta:2,tomate:1,mozzarella:0.5|
+cocido-ligero|Cocido ligero|C|ternera:1,garbanzos:1.5,repollo:1,zanahoria:0.5,patata:0.5,aceite:0.5|
+solomillo-de-cerdo-con-patata|Solomillo de cerdo con patata|CN|solomillo:1.5,patata:1.5,pimiento:1,aceite:1|
+solomillo-de-cerdo-a-la-mostaza-con-arroz|Solomillo de cerdo a la mostaza con arroz|CN|solomillo:1.5,arroz:2,brocoli:1,aceite:1|
+solomillo-con-manzana-asada|Solomillo con manzana asada|CN|solomillo:1.5,manzana:0.5,patata:1,repollo:1,aceite:1|
+solomillo-con-champinones-y-cuscus|Solomillo con champiñones y cuscús|CN|solomillo:1.5,cuscus:2,champinones:1,aceite:1|
+lomo-a-la-plancha-con-arroz-y-pimientos|Lomo a la plancha con arroz y pimientos|CN|lomo:1.5,arroz:2,pimiento:1,aceite:0.5|
+lomo-adobado-con-patata-y-ensalada|Lomo adobado con patata y ensalada|CN|lomo:1.5,patata:1.5,lechuga:1,tomate:0.5,aceite:0.5|
+bocadillo-de-lomo-con-tomate|Bocadillo de lomo con tomate|CN|lomo:1.25,pan:1.5,tomate:1,aceite:0.5|
+lomo-con-boniato-y-col|Lomo con boniato y col|CN|lomo:1.5,boniato:1.5,repollo:1,aceite:0.5|
+cerdo-agridulce-con-arroz|Cerdo agridulce con arroz|CN|solomillo:1.5,arroz:1.5,pina:0.25,pimiento:1,aceite:1|
+salteado-de-cerdo-con-fideos|Salteado de cerdo con fideos|CN|solomillo:1.5,fideos_arroz:2,repollo:1,zanahoria:0.5,aceite:1|
+conejo-al-ajillo-con-patata|Conejo al ajillo con patata|C|conejo:1.5,patata:1.5,judias_verdes:1,aceite:0.5|
+arroz-con-conejo-y-alcachofas|Arroz con conejo y alcachofas|C|conejo:1.5,arroz:2,alcachofas:1,aceite:0.5|
+conejo-guisado-con-champinones|Conejo guisado con champiñones|C|conejo:1.5,champinones:1,cebolla:0.5,patata:1.5,aceite:0.5|
+judias-verdes-con-jamon-y-patata|Judías verdes con jamón y patata|C|jamon_serrano:1,judias_verdes:2,patata:1.5,aceite:0.5|
+guisantes-con-jamon-y-huevo|Guisantes con jamón y huevo|C|guisantes:0.5,jamon_serrano:0.667,huevos:0.4,patata:0.5,pan:0.5|
+alcachofas-con-jamon-y-huevo|Alcachofas con jamón y huevo|N|alcachofas:2,jamon_serrano:0.667,huevos:0.4,pan:1|
+espaguetis-carbonara-ligera|Espaguetis carbonara ligera|C|espaguetis:2,huevos:0.4,claras:0.25,jamon_cocido:0.667,queso:0.25,champinones:1|Huevo y queso, sin nata, fuera del fuego.
+pizza-rapida-en-tortilla|Pizza rápida en tortilla|N|tortilla_trigo:1,jamon_cocido:0.667,mozzarella:0.5,tomate:0.5,champinones:0.5|Ocho minutos de horno.
+salmon-con-patata-y-esparragos|Salmón con patata y espárragos|CN|salmon:1,patata:1.5,esparragos:1,merluza:0.25|El salmón, cuatro minutos al microondas tapado.
+salmon-con-arroz-y-brocoli|Salmón con arroz y brócoli|CN|salmon:1.25,arroz:2,brocoli:1|El salmón ya trae la grasa: no hace falta aceite.
+salmon-al-horno-con-boniato|Salmón al horno con boniato|CN|salmon:1.25,boniato:1.5,judias_verdes:1|
+salmon-con-quinoa-y-espinacas|Salmón con quinoa y espinacas|CN|salmon:1.25,quinoa:1.5,espinacas:1|
+bol-de-salmon-tipo-poke|Bol de salmón tipo poke|C|salmon:1.25,arroz:2,pepino:0.5,zanahoria:0.5,aguacate:0.5|Si va crudo, congelado antes cinco días.
+salmon-con-pasta-y-calabacin|Salmón con pasta y calabacín|CN|salmon:1.25,pasta:1.5,calabacin:1|
+ensalada-de-salmon-y-aguacate|Ensalada de salmón y aguacate|N|salmon:1,lechuga:1,tomate:0.5,aguacate:0.5,pan:1,requeson:0.25|
+salmon-con-lentejas|Salmón con lentejas|C|salmon:1,lentejas:1.5,espinacas:1|
+merluza-con-patata-y-judias-verdes|Merluza con patata y judías verdes|CN|merluza:1.5,patata:1.5,judias_verdes:1,aceite:1|
+merluza-en-salsa-verde-con-guisantes|Merluza en salsa verde con guisantes|CN|merluza:1.5,guisantes:0.25,patata:1.5,esparragos:0.5,aceite:1|
+merluza-al-horno-con-verduras|Merluza al horno con verduras|CN|merluza:1.5,calabacin:1,cebolla:0.5,patata:1,aceite:1|
+merluza-con-arroz-y-espinacas|Merluza con arroz y espinacas|CN|merluza:1.5,arroz:2,espinacas:1,aceite:1|
+arroz-caldoso-de-merluza-y-gambas|Arroz caldoso de merluza y gambas|C|merluza:0.75,gambas:0.75,arroz:2,pimiento:0.5,aceite:1|
+merluza-con-pure-de-patata|Merluza con puré de patata|N|merluza:1.5,patata:1.5,zanahoria:1,aceite:1|
+bacalao-con-tomate|Bacalao con tomate|CN|bacalao:1.5,tomate:2,pimiento:0.5,patata:1.5,aceite:1|
+potaje-de-garbanzos-y-bacalao|Potaje de garbanzos y bacalao|C|bacalao:1,garbanzos:1.5,espinacas:1,zanahoria:0.5,aceite:1|
+bacalao-al-horno-con-patata-y-pimientos|Bacalao al horno con patata y pimientos|CN|bacalao:1.5,patata:1.5,pimiento:1,aceite:1|
+bacalao-con-quinoa-y-calabacin|Bacalao con quinoa y calabacín|CN|bacalao:1.5,quinoa:1.5,calabacin:1,aceite:1|
+arroz-con-bacalao-y-coliflor|Arroz con bacalao y coliflor|C|bacalao:1.5,arroz:2,coliflor:1,aceite:1|
+revuelto-de-bacalao-y-patata|Revuelto de bacalao y patata|N|bacalao:1,huevos:0.4,patata:1,cebolla:0.5,lechuga:1,aceite:0.5|
+lubina-al-horno-con-patatas|Lubina al horno con patatas|CN|lubina:1.5,patata:1.5,cebolla:0.5,tomate:0.5,aceite:1|
+dorada-a-la-espalda-con-ensalada|Dorada a la espalda con ensalada|CN|lubina:1.5,lechuga:1,tomate:1,pan:1.5,aceite:1|
+lubina-con-arroz-y-esparragos|Lubina con arroz y espárragos|CN|lubina:1.5,arroz:1.5,esparragos:1,aceite:1|
+atun-a-la-plancha-con-pisto|Atún a la plancha con pisto|CN|atun_fresco:1.5,calabacin:1,pimiento:0.5,tomate:0.5,pan:1,aceite:1|
+atun-fresco-con-arroz-y-aguacate|Atún fresco con arroz y aguacate|CN|atun_fresco:1.5,arroz:2,pepino:0.5,aguacate:1|
+marmitako|Marmitako|C|atun_fresco:1.5,patata:2,pimiento:1,cebolla:0.5,aceite:1|
+bol-de-atun|Bol de atún|C|atun_lata:1.2,arroz:2,maiz:0.25,tomate:0.5,lechuga:0.5,aguacate:1|Con latas y arroz hecho, tres minutos.
+macarrones-con-atun-y-tomate|Macarrones con atún y tomate|C|atun_lata:1.2,pasta:2,tomate:1,aceitunas:0.5,aceite:0.5|
+ensalada-de-pasta-con-atun|Ensalada de pasta con atún|C|atun_lata:1.2,pasta:2,maiz:0.25,cherry:0.5,pepino:0.5,aceite:1|
+lentejas-con-atun|Lentejas con atún|C|atun_lata:0.8,lentejas:1.5,cebolla:0.5,tomate:0.5,aceite:1|Lentejas de bote: dos minutos.
+ensalada-de-garbanzos-con-atun|Ensalada de garbanzos con atún|C|atun_lata:0.8,garbanzos:1.5,pimiento:0.5,pepino:0.5,aceite:1|
+ensalada-de-patata-atun-y-huevo|Ensalada de patata, atún y huevo|CN|atun_lata:0.8,huevos:0.4,patata:1.5,tomate:1,aceitunas:0.5|
+ensalada-completa-de-atun|Ensalada completa de atún|N|atun_lata:1.2,lechuga:1,tomate:1,pan:1,aceitunas:0.5,aceite:0.5|
+tortillas-rellenas-de-atun|Tortillas rellenas de atún|CN|atun_lata:1.2,tortilla_trigo:1,lechuga:0.5,tomate:0.5,mayonesa:0.5|
+bocadillo-de-atun-y-pimientos|Bocadillo de atún y pimientos|CN|atun_lata:1.2,pan:1.5,pimiento:1,aceite:1|
+sardinas-con-ensalada-de-tomate|Sardinas con ensalada de tomate|N|sardinas:1,tomate:1,lechuga:1,pan:1.5,atun_lata:0.4|
+arroz-con-sardinas-y-tomate|Arroz con sardinas y tomate|C|sardinas:1,arroz:2,tomate:1,atun_lata:0.4|
+gambas-al-ajillo-con-arroz|Gambas al ajillo con arroz|CN|gambas:1.5,arroz:2,judias_verdes:1,aceite:1|
+espaguetis-con-gambas-y-calabacin|Espaguetis con gambas y calabacín|CN|gambas:1.5,espaguetis:2,calabacin:1,aceite:1|
+fideos-de-arroz-con-gambas|Fideos de arroz con gambas|CN|gambas:1.5,fideos_arroz:2,zanahoria:0.5,repollo:1,cacahuetes:0.5,aceite:0.5|
+revuelto-de-gambas-y-esparragos|Revuelto de gambas y espárragos|N|gambas:1,huevos:0.4,esparragos:1,pan:1,aceite:0.5|
+tacos-de-gambas-y-aguacate|Tacos de gambas y aguacate|CN|gambas:1.5,tortilla_maiz:1.5,repollo:0.5,tomate:0.5,aguacate:1|
+arroz-con-sepia-y-guisantes|Arroz con sepia y guisantes|C|calamar:1.5,arroz:2,guisantes:0.25,pimiento:0.5,aceite:1|
+calamares-a-la-plancha-con-patata|Calamares a la plancha con patata|CN|calamar:1.5,patata:1.5,lechuga:1,aceite:1|
+arroz-negro-con-calamar|Arroz negro con calamar|C|calamar:1.5,arroz:2,tomate:0.5,pimiento:0.5,aceite:1|
+arroz-de-marisco|Arroz de marisco|C|gambas:0.75,mejillones:0.5,calamar:0.25,arroz:2,pimiento:0.5,judias_verdes:0.5,aceite:1|
+mejillones-con-tomate-y-pan|Mejillones con tomate y pan|CN|mejillones:1.25,tomate:1,cebolla:0.5,pan:1.5,aceite:0.5|
+espaguetis-con-mejillones|Espaguetis con mejillones|CN|mejillones:1.25,espaguetis:2,tomate:1,aceite:0.5|
+pulpo-con-patata|Pulpo con patata|CN|pulpo:1.5,patata:1.5,lechuga:1,aceite:1|Pimentón y sal gorda.
+ensalada-de-pulpo-y-garbanzos|Ensalada de pulpo y garbanzos|C|pulpo:1.25,garbanzos:1,pimiento:0.5,tomate:1,aceite:1|
+tortilla-de-patata-con-ensalada|Tortilla de patata con ensalada|N|huevos:0.8,patata:1,cebolla:0.5,lechuga:1,tomate:0.5,claras:0.25|Patata cocida al microondas en vez de frita.
+tortilla-de-espinacas-con-pan-y-tomate|Tortilla de espinacas con pan y tomate|N|huevos:0.6,claras:0.5,espinacas:1,pan:1,tomate:0.5|
+tortilla-de-calabacin-con-pavo|Tortilla de calabacín con pavo|N|huevos:0.4,claras:0.25,fiambre_pavo:0.667,calabacin:1,pan:1|
+revuelto-de-champinones-y-jamon|Revuelto de champiñones y jamón|N|huevos:0.6,jamon_serrano:0.333,champinones:1,pan:1,claras:0.25|
+huevos-al-plato-con-guisantes|Huevos al plato con guisantes|N|huevos:0.6,guisantes:0.25,jamon_cocido:0.333,tomate:1,pan:0.75|
+huevos-rotos-con-jamon-al-horno|Huevos rotos con jamón al horno|N|huevos:0.6,jamon_serrano:0.333,patata:1.5,lechuga:1,claras:0.25|La patata, al horno con una cucharada de aceite.
+shakshuka|Shakshuka|CN|huevos:0.6,tomate:2,pimiento:1,pan:1,claras:0.25|Huevos cuajados en salsa de tomate especiada.
+ensalada-con-huevo-duro-y-pavo|Ensalada con huevo duro y pavo|N|huevos:0.4,fiambre_pavo:0.667,lechuga:1,tomate:1,pan:1,aceite:0.5|
+arroz-a-la-cubana|Arroz a la cubana|CN|huevos:0.6,claras:0.5,arroz:2,tomate:1|El huevo, a la plancha.
+quiche-sin-masa-de-verduras|Quiche sin masa de verduras|N|huevos:0.6,claras:0.25,brocoli:1,requeson:0.25,pan:1|
+lentejas-con-verduras-y-huevo|Lentejas con verduras y huevo|C|lentejas:2,zanahoria:1,tomate:0.5,huevos:0.4,aceite:0.5|
+lentejas-estofadas-con-pavo|Lentejas estofadas con pavo|C|lentejas:2,pavo:0.5,zanahoria:0.5,pimiento:0.5,aceite:1|
+lentejas-al-curry-con-arroz|Lentejas al curry con arroz|C|lentejas:1,arroz:1,espinacas:1,skyr:0.5,aceite:1|
+alubias-blancas-con-merluza|Alubias blancas con merluza|C|alubias:1.5,merluza:1,cebolla:0.5,pimiento:0.5,aceite:1|
+alubias-con-verduras-y-pavo|Alubias con verduras y pavo|C|alubias:1.5,pavo:0.75,repollo:1,zanahoria:0.5,aceite:1|
+ensalada-de-alubias-y-atun|Ensalada de alubias y atún|C|alubias:1.5,atun_lata:0.8,tomate:1,cebolla:0.5,aceite:1|
+garbanzos-con-espinacas-y-huevo|Garbanzos con espinacas y huevo|C|garbanzos:2,espinacas:1,huevos:0.4,aceite:0.5|
+garbanzos-al-curry-con-pollo|Garbanzos al curry con pollo|C|garbanzos:1,pollo:1,arroz:1,tomate:1,aceite:1|
+falafel-al-horno-con-ensalada|Falafel al horno con ensalada|CN|garbanzos:1.5,lechuga:1,tomate:0.5,skyr:0.75,tahini:1|
+tofu-salteado-con-arroz|Tofu salteado con arroz|CN|tofu:1.25,arroz:2,brocoli:1,zanahoria:0.5|Tofu bien escurrido, dorado antes que la verdura.
+tofu-al-curry-con-garbanzos|Tofu al curry con garbanzos|CN|tofu:1,garbanzos:1,arroz:1,espinacas:1|
+fideos-de-arroz-con-tofu-y-cacahuete|Fideos de arroz con tofu y cacahuete|CN|tofu:1.25,fideos_arroz:2,repollo:1,zanahoria:0.5,cacahuetes:0.5|
+tempeh-con-quinoa-y-brocoli|Tempeh con quinoa y brócoli|CN|tempeh:1.25,quinoa:1.5,brocoli:1|
+seitan-a-la-plancha-con-patata|Seitán a la plancha con patata|CN|seitan:1.5,patata:1.5,pimiento:1,aceite:1|
+salteado-de-seitan-con-arroz|Salteado de seitán con arroz|CN|seitan:1.5,arroz:1.5,calabacin:1,zanahoria:0.5,aceite:1|
+bolonesa-de-soja-texturizada|Boloñesa de soja texturizada|C|soja_texturizada:1.25,espaguetis:1.5,tomate:1,cebolla:0.5,aceite:1|
+chili-de-soja-y-alubias|Chili de soja y alubias|C|soja_texturizada:1,alubias:1,arroz:0.5,tomate:1,pimiento:0.5,aceite:1|
+hamburguesa-de-lentejas-con-ensalada|Hamburguesa de lentejas con ensalada|N|lentejas:1,claras:0.5,pan:0.5,lechuga:1,tomate:0.5,queso:0.5|
+crema-de-calabaza-con-queso-fresco|Crema de calabaza con queso fresco|N|calabaza:2,patata:0.5,requeson:1,pan:0.5,pipas:0.5|
+crema-de-verduras-con-huevo-y-pan|Crema de verduras con huevo y pan|N|calabacin:1,zanahoria:0.5,patata:0.5,huevos:0.6,claras:0.5,pan:0.75|
+ensalada-de-quinoa-feta-y-garbanzos|Ensalada de quinoa, feta y garbanzos|C|quinoa:1,garbanzos:0.5,feta:0.5,pepino:0.5,cherry:1,atun_lata:0.8|
+ensalada-caprese-con-pan-y-pavo|Ensalada caprese con pan y pavo|N|mozzarella:1,tomate:1,lechuga:0.5,fiambre_pavo:1,pan:1|
+ensalada-de-queso-de-cabra-y-nueces-con-pollo|Ensalada de queso de cabra y nueces con pollo|N|queso_cabra:0.667,nueces:0.4,lechuga:2,pollo:1.25,pan:1|
+berenjena-asada-con-hummus-y-pollo|Berenjena asada con hummus y pollo|N|berenjena:1,hummus:1,pollo:1.25,pan:0.5|
+cena-rapida-de-queso-batido-y-fruta|Cena rápida de queso batido y fruta|N|queso_batido:1,platano:0.5,avena:0.5,nueces:1|Para cuando llegas tarde de entrenar.
+bol-nocturno-de-skyr-y-avena|Bol nocturno de skyr y avena|N|skyr:1,avena:0.75,manzana:0.5,crema_cacahuete:1|
+coliflor-gratinada-con-jamon-cocido|Coliflor gratinada con jamón cocido|N|coliflor:2,jamon_cocido:1,queso:0.5,patata:1|
+espinacas-con-garbanzos-y-huevo|Espinacas con garbanzos y huevo|N|espinacas:2,garbanzos:1,huevos:0.4,claras:0.5,aceite:0.5|
+batido-de-platano-y-avena|Batido de plátano y avena|M|proteina:1,platano:0.5,avena:0.5|Una hora y media o dos antes de entrenar.
+batido-de-fresas-y-avena|Batido de fresas y avena|M|proteina:1,fresas:0.25,avena:0.75|
+batido-de-mango-y-skyr|Batido de mango y skyr|M|skyr:0.5,proteina:0.667,mango:0.5,avena:0.5|
+batido-de-arandanos|Batido de arándanos|M|proteina:1,arandanos:0.25,platano:0.5|
+batido-y-tortitas-de-arroz-con-miel|Batido y tortitas de arroz con miel|M|proteina:1,tortitas_arroz:0.571,miel:0.2|
+tortitas-de-arroz-con-pavo|Tortitas de arroz con pavo|M|tortitas_arroz:1,fiambre_pavo:1|
+tortitas-de-arroz-con-requeson-y-miel|Tortitas de arroz con requesón y miel|M|tortitas_arroz:0.571,requeson:1,miel:0.2|
+tortitas-de-arroz-con-atun|Tortitas de arroz con atún|M|tortitas_arroz:1,atun_lata:0.8|
+bocadillo-de-pavo|Bocadillo de pavo|M|pan:1,fiambre_pavo:1,tomate:0.5|
+bocadillo-de-jamon-cocido|Bocadillo de jamón cocido|M|pan:1,jamon_cocido:1|
+bocadillo-de-lomo-embuchado|Bocadillo de lomo embuchado|M|pan:1,lomo_embuchado:1|
+bocadillo-de-atun|Bocadillo de atún|M|pan:1,atun_lata:0.8,tomate:0.5|
+sandwich-de-pavo-y-requeson|Sándwich de pavo y requesón|M|pan_integral:1,fiambre_pavo:0.667,requeson:0.25|
+skyr-con-platano-y-miel|Skyr con plátano y miel|M|skyr:1,platano:0.5,miel:0.2|
+skyr-con-avena-y-fresas|Skyr con avena y fresas|M|skyr:1,avena:0.5,fresas:0.25|
+skyr-con-copos-de-maiz|Skyr con copos de maíz|M|skyr:1,copos_maiz:0.5,kiwi:0.25|
+skyr-con-datiles|Skyr con dátiles|M|skyr:1,datiles:0.667|
+skyr-con-uvas|Skyr con uvas|M|skyr:1,uvas:0.5|
+skyr-con-mandarinas-y-avena|Skyr con mandarinas y avena|M|skyr:1,mandarina:0.4,avena:0.5|
+queso-batido-con-pina|Queso batido con piña|M|queso_batido:1,pina:0.5,avena:0.25|
+queso-batido-con-platano-y-copos|Queso batido con plátano y copos|M|queso_batido:1,platano:0.5,copos_maiz:0.5|
+queso-batido-con-manzana-y-canela|Queso batido con manzana y canela|M|queso_batido:1,manzana:0.5,avena:0.25|
+requeson-con-pina|Requesón con piña|M|requeson:1,pina:0.5,tortitas_arroz:0.286|
+requeson-con-mango|Requesón con mango|M|requeson:1,mango:0.5,avena:0.25|
+arroz-con-leche-proteico|Arroz con leche proteico|M|arroz:0.75,proteina:1,miel:0.2|Arroz ya cocido, leche desnatada, canela y la proteína al final.
+crema-de-avena-con-proteina|Crema de avena con proteína|M|avena:1,proteina:1|
+platano-y-pavo|Plátano y pavo|M|platano:1,fiambre_pavo:1|En la mochila, sin cubiertos.
+naranjas-y-queso-batido|Naranjas y queso batido|M|naranja:0.667,queso_batido:1,avena:0.25|
+sandia-con-jamon-cocido-y-pan|Sandía con jamón cocido y pan|M|sandia:0.25,jamon_cocido:1,pan:0.5|
+melon-con-jamon-serrano|Melón con jamón serrano|M|melon:0.5,jamon_serrano:0.667,pan:0.5|
+claras-revueltas-con-pan|Claras revueltas con pan|M|claras:1,pan:1,tomate:0.5|
+boniato-con-requeson|Boniato con requesón|M|boniato:1,requeson:1|
+skyr-con-almendras-y-pera|Skyr con almendras y pera|M|skyr:1,pera:0.5,almendras:1|Para los días de descanso.
+skyr-con-nueces-y-manzana|Skyr con nueces y manzana|M|skyr:1,manzana:0.5,nueces:1|
+skyr-con-platano-cacahuetes-y-chocolate|Skyr con plátano, cacahuetes y chocolate|M|skyr:1,platano:0.5,cacahuetes:0.5,chocolate:0.667|
+requeson-con-avellanas-y-pera|Requesón con avellanas y pera|M|requeson:1,pera:0.5,avellanas:1|
+requeson-con-pistachos-y-fresas|Requesón con pistachos y fresas|M|requeson:1,fresas:0.25,pistachos:1|
+queso-batido-con-chocolate-y-platano|Queso batido con chocolate y plátano|M|queso_batido:1,platano:0.5,chocolate:1|
+tostada-de-aguacate-y-pavo|Tostada de aguacate y pavo|M|pan_integral:0.5,aguacate:1,fiambre_pavo:1|
+tostada-de-crema-de-cacahuete-y-skyr|Tostada de crema de cacahuete y skyr|M|pan_integral:0.5,crema_cacahuete:1,skyr:1|
+frutos-secos-fruta-y-batido|Frutos secos, fruta y batido|M|almendras:1,manzana:0.5,proteina:1|
+queso-curado-uvas-y-pavo|Queso curado, uvas y pavo|M|queso:0.5,uvas:0.5,fiambre_pavo:1|
+hummus-con-zanahoria-y-pavo|Hummus con zanahoria y pavo|M|hummus:1,zanahoria:1,fiambre_pavo:1|
+huevos-duros-y-fruta|Huevos duros y fruta|M|huevos:0.6,claras:0.25,naranja:0.333|
+batido-con-crema-de-cacahuete|Batido con crema de cacahuete|M|proteina:1,platano:0.5,crema_cacahuete:1|
+pollo-a-la-plancha-con-arroz-y-calabacin|Pollo a la plancha con arroz y calabacín|CN|pollo:1.5,arroz:2,calabacin:1,aceite:1|
+pollo-a-la-plancha-con-arroz-y-zanahoria|Pollo a la plancha con arroz y zanahoria|CN|pollo:1.5,arroz:2,zanahoria:1,aceite:1|
+pollo-a-la-plancha-con-arroz-integral-y-judias-verdes|Pollo a la plancha con arroz integral y judías verdes|CN|pollo:1.5,arroz_integral:2,judias_verdes:1,aceite:1|
+pollo-a-la-plancha-con-arroz-integral-y-tomates-cherry|Pollo a la plancha con arroz integral y tomates cherry|CN|pollo:1.5,arroz_integral:2,cherry:1,aceite:1|
+pollo-a-la-plancha-con-macarrones-y-espinacas|Pollo a la plancha con macarrones y espinacas|CN|pollo:1.5,pasta:2,espinacas:1,aceite:1|
+pollo-a-la-plancha-con-macarrones-y-col|Pollo a la plancha con macarrones y col|CN|pollo:1.5,pasta:2,repollo:1,aceite:1|
+pollo-a-la-plancha-con-patata-y-coliflor|Pollo a la plancha con patata y coliflor|CN|pollo:1.5,patata:1.5,coliflor:1,aceite:1|
+pollo-a-la-plancha-con-patata-y-pimientos|Pollo a la plancha con patata y pimientos|CN|pollo:1.5,patata:1.5,pimiento:1,aceite:1|
+pollo-a-la-plancha-con-boniato-y-calabaza|Pollo a la plancha con boniato y calabaza|CN|pollo:1.5,boniato:1.5,calabaza:1,aceite:1|
+pollo-a-la-plancha-con-boniato-y-champinones|Pollo a la plancha con boniato y champiñones|CN|pollo:1.5,boniato:1.5,champinones:1,aceite:1|
+pollo-a-la-plancha-con-cuscus-y-pimientos|Pollo a la plancha con cuscús y pimientos|CN|pollo:1.5,cuscus:2,pimiento:1,aceite:1|
+pollo-a-la-plancha-con-cuscus-y-berenjena|Pollo a la plancha con cuscús y berenjena|CN|pollo:1.5,cuscus:2,berenjena:1,aceite:1|
+pollo-a-la-plancha-con-quinoa-y-esparragos|Pollo a la plancha con quinoa y espárragos|CN|pollo:1.5,quinoa:1.5,esparragos:1,aceite:1|
+pollo-a-la-plancha-con-quinoa-y-alcachofas|Pollo a la plancha con quinoa y alcachofas|CN|pollo:1.5,quinoa:1.5,alcachofas:1,aceite:1|
+pollo-a-la-plancha-con-bulgur-y-zanahoria|Pollo a la plancha con bulgur y zanahoria|CN|pollo:1.5,bulgur:1.5,zanahoria:1,aceite:1|
+pollo-a-la-plancha-con-bulgur-y-brocoli|Pollo a la plancha con bulgur y brócoli|CN|pollo:1.5,bulgur:1.5,brocoli:1,aceite:1|
+pollo-a-la-plancha-con-fideos-de-arroz-y-tomates-cherry|Pollo a la plancha con fideos de arroz y tomates cherry|CN|pollo:1.5,fideos_arroz:2,cherry:1,aceite:1|
+pollo-a-la-plancha-con-fideos-de-arroz-y-judias-verdes|Pollo a la plancha con fideos de arroz y judías verdes|CN|pollo:1.5,fideos_arroz:2,judias_verdes:1,aceite:1|
+pavo-a-la-plancha-con-arroz-y-champinones|Pavo a la plancha con arroz y champiñones|CN|pavo:1.5,arroz:2,champinones:1,aceite:1|
+pavo-a-la-plancha-con-arroz-y-calabaza|Pavo a la plancha con arroz y calabaza|CN|pavo:1.5,arroz:2,calabaza:1,aceite:1|
+pavo-a-la-plancha-con-arroz-integral-y-berenjena|Pavo a la plancha con arroz integral y berenjena|CN|pavo:1.5,arroz_integral:2,berenjena:1,aceite:1|
+pavo-a-la-plancha-con-arroz-integral-y-calabacin|Pavo a la plancha con arroz integral y calabacín|CN|pavo:1.5,arroz_integral:2,calabacin:1,aceite:1|
+pavo-a-la-plancha-con-macarrones-y-alcachofas|Pavo a la plancha con macarrones y alcachofas|CN|pavo:1.5,pasta:2,alcachofas:1,aceite:1|
+pavo-a-la-plancha-con-macarrones-y-esparragos|Pavo a la plancha con macarrones y espárragos|CN|pavo:1.5,pasta:2,esparragos:1,aceite:1|
+pavo-a-la-plancha-con-patata-y-brocoli|Pavo a la plancha con patata y brócoli|CN|pavo:1.5,patata:1.5,brocoli:1,aceite:1|
+pavo-a-la-plancha-con-patata-y-zanahoria|Pavo a la plancha con patata y zanahoria|CN|pavo:1.5,patata:1.5,zanahoria:1,aceite:1|
+pavo-a-la-plancha-con-boniato-y-judias-verdes|Pavo a la plancha con boniato y judías verdes|CN|pavo:1.5,boniato:1.5,judias_verdes:1,aceite:1|
+pavo-a-la-plancha-con-boniato-y-tomates-cherry|Pavo a la plancha con boniato y tomates cherry|CN|pavo:1.5,boniato:1.5,cherry:1,aceite:1|
+pavo-a-la-plancha-con-cuscus-y-espinacas|Pavo a la plancha con cuscús y espinacas|CN|pavo:1.5,cuscus:2,espinacas:1,aceite:1|
+pavo-a-la-plancha-con-cuscus-y-col|Pavo a la plancha con cuscús y col|CN|pavo:1.5,cuscus:2,repollo:1,aceite:1|
+pavo-a-la-plancha-con-quinoa-y-coliflor|Pavo a la plancha con quinoa y coliflor|CN|pavo:1.5,quinoa:1.5,coliflor:1,aceite:1|
+pavo-a-la-plancha-con-quinoa-y-pimientos|Pavo a la plancha con quinoa y pimientos|CN|pavo:1.5,quinoa:1.5,pimiento:1,aceite:1|
+pavo-a-la-plancha-con-bulgur-y-calabaza|Pavo a la plancha con bulgur y calabaza|CN|pavo:1.5,bulgur:1.5,calabaza:1,aceite:1|
+pavo-a-la-plancha-con-bulgur-y-champinones|Pavo a la plancha con bulgur y champiñones|CN|pavo:1.5,bulgur:1.5,champinones:1,aceite:1|
+pavo-a-la-plancha-con-fideos-de-arroz-y-calabacin|Pavo a la plancha con fideos de arroz y calabacín|CN|pavo:1.5,fideos_arroz:2,calabacin:1,aceite:1|
+pavo-a-la-plancha-con-fideos-de-arroz-y-berenjena|Pavo a la plancha con fideos de arroz y berenjena|CN|pavo:1.5,fideos_arroz:2,berenjena:1,aceite:1|
+muslo-de-pollo-asado-con-arroz-y-tomates-cherry|Muslo de pollo asado con arroz y tomates cherry|CN|muslo:1.5,arroz:2,cherry:1,aceite:0.5|
+muslo-de-pollo-asado-con-arroz-y-judias-verdes|Muslo de pollo asado con arroz y judías verdes|CN|muslo:1.5,arroz:2,judias_verdes:1,aceite:0.5|
+muslo-de-pollo-asado-con-arroz-integral-y-col|Muslo de pollo asado con arroz integral y col|CN|muslo:1.5,arroz_integral:2,repollo:1,aceite:0.5|
+muslo-de-pollo-asado-con-arroz-integral-y-espinacas|Muslo de pollo asado con arroz integral y espinacas|CN|muslo:1.5,arroz_integral:2,espinacas:1,aceite:0.5|
+muslo-de-pollo-asado-con-macarrones-y-pimientos|Muslo de pollo asado con macarrones y pimientos|CN|muslo:1.5,pasta:2,pimiento:1,aceite:0.5|
+muslo-de-pollo-asado-con-macarrones-y-coliflor|Muslo de pollo asado con macarrones y coliflor|CN|muslo:1.5,pasta:2,coliflor:1,aceite:0.5|
+muslo-de-pollo-asado-con-patata-y-champinones|Muslo de pollo asado con patata y champiñones|CN|muslo:1.5,patata:1.5,champinones:1,aceite:0.5|
+muslo-de-pollo-asado-con-patata-y-calabaza|Muslo de pollo asado con patata y calabaza|CN|muslo:1.5,patata:1.5,calabaza:1,aceite:0.5|
+muslo-de-pollo-asado-con-boniato-y-berenjena|Muslo de pollo asado con boniato y berenjena|CN|muslo:1.5,boniato:1.5,berenjena:1,aceite:0.5|
+muslo-de-pollo-asado-con-boniato-y-calabacin|Muslo de pollo asado con boniato y calabacín|CN|muslo:1.5,boniato:1.5,calabacin:1,aceite:0.5|
+muslo-de-pollo-asado-con-cuscus-y-alcachofas|Muslo de pollo asado con cuscús y alcachofas|CN|muslo:1.5,cuscus:2,alcachofas:1,aceite:0.5|
+muslo-de-pollo-asado-con-cuscus-y-esparragos|Muslo de pollo asado con cuscús y espárragos|CN|muslo:1.5,cuscus:2,esparragos:1,aceite:0.5|
+muslo-de-pollo-asado-con-quinoa-y-brocoli|Muslo de pollo asado con quinoa y brócoli|CN|muslo:1.5,quinoa:1.5,brocoli:1,aceite:0.5|
+muslo-de-pollo-asado-con-quinoa-y-zanahoria|Muslo de pollo asado con quinoa y zanahoria|CN|muslo:1.5,quinoa:1.5,zanahoria:1,aceite:0.5|
+muslo-de-pollo-asado-con-bulgur-y-judias-verdes|Muslo de pollo asado con bulgur y judías verdes|CN|muslo:1.5,bulgur:1.5,judias_verdes:1,aceite:0.5|
+muslo-de-pollo-asado-con-bulgur-y-tomates-cherry|Muslo de pollo asado con bulgur y tomates cherry|CN|muslo:1.5,bulgur:1.5,cherry:1,aceite:0.5|
+muslo-de-pollo-asado-con-fideos-de-arroz-y-espinacas|Muslo de pollo asado con fideos de arroz y espinacas|CN|muslo:1.5,fideos_arroz:2,espinacas:1,aceite:0.5|
+muslo-de-pollo-asado-con-fideos-de-arroz-y-col|Muslo de pollo asado con fideos de arroz y col|CN|muslo:1.5,fideos_arroz:2,repollo:1,aceite:0.5|
+ternera-a-la-plancha-con-arroz-y-calabacin|Ternera a la plancha con arroz y calabacín|CN|ternera:1.5,arroz:2,calabacin:1,aceite:1|
+ternera-a-la-plancha-con-arroz-y-berenjena|Ternera a la plancha con arroz y berenjena|CN|ternera:1.5,arroz:2,berenjena:1,aceite:1|
+ternera-a-la-plancha-con-arroz-integral-y-esparragos|Ternera a la plancha con arroz integral y espárragos|CN|ternera:1.5,arroz_integral:2,esparragos:1,aceite:1|
+ternera-a-la-plancha-con-arroz-integral-y-alcachofas|Ternera a la plancha con arroz integral y alcachofas|CN|ternera:1.5,arroz_integral:2,alcachofas:1,aceite:1|
+ternera-a-la-plancha-con-macarrones-y-zanahoria|Ternera a la plancha con macarrones y zanahoria|CN|ternera:1.5,pasta:2,zanahoria:1,aceite:1|
+ternera-a-la-plancha-con-macarrones-y-brocoli|Ternera a la plancha con macarrones y brócoli|CN|ternera:1.5,pasta:2,brocoli:1,aceite:1|
+ternera-a-la-plancha-con-patata-y-tomates-cherry|Ternera a la plancha con patata y tomates cherry|CN|ternera:1.5,patata:1.5,cherry:1,aceite:1|
+ternera-a-la-plancha-con-patata-y-judias-verdes|Ternera a la plancha con patata y judías verdes|CN|ternera:1.5,patata:1.5,judias_verdes:1,aceite:1|
+ternera-a-la-plancha-con-boniato-y-col|Ternera a la plancha con boniato y col|CN|ternera:1.5,boniato:1.5,repollo:1,aceite:1|
+ternera-a-la-plancha-con-boniato-y-espinacas|Ternera a la plancha con boniato y espinacas|CN|ternera:1.5,boniato:1.5,espinacas:1,aceite:1|
+ternera-a-la-plancha-con-cuscus-y-pimientos|Ternera a la plancha con cuscús y pimientos|CN|ternera:1.5,cuscus:2,pimiento:1,aceite:1|
+ternera-a-la-plancha-con-cuscus-y-coliflor|Ternera a la plancha con cuscús y coliflor|CN|ternera:1.5,cuscus:2,coliflor:1,aceite:1|
+ternera-a-la-plancha-con-quinoa-y-champinones|Ternera a la plancha con quinoa y champiñones|CN|ternera:1.5,quinoa:1.5,champinones:1,aceite:1|
+ternera-a-la-plancha-con-quinoa-y-calabaza|Ternera a la plancha con quinoa y calabaza|CN|ternera:1.5,quinoa:1.5,calabaza:1,aceite:1|
+ternera-a-la-plancha-con-bulgur-y-berenjena|Ternera a la plancha con bulgur y berenjena|CN|ternera:1.5,bulgur:1.5,berenjena:1,aceite:1|
+ternera-a-la-plancha-con-bulgur-y-calabacin|Ternera a la plancha con bulgur y calabacín|CN|ternera:1.5,bulgur:1.5,calabacin:1,aceite:1|
+ternera-a-la-plancha-con-fideos-de-arroz-y-alcachofas|Ternera a la plancha con fideos de arroz y alcachofas|CN|ternera:1.5,fideos_arroz:2,alcachofas:1,aceite:1|
+ternera-a-la-plancha-con-fideos-de-arroz-y-esparragos|Ternera a la plancha con fideos de arroz y espárragos|CN|ternera:1.5,fideos_arroz:2,esparragos:1,aceite:1|
+ternera-picada-con-arroz-y-espinacas|Ternera picada con arroz y espinacas|CN|picada:1.5,arroz:2,espinacas:1,aceite:0.5|
+ternera-picada-con-arroz-y-col|Ternera picada con arroz y col|CN|picada:1.5,arroz:2,repollo:1,aceite:0.5|
+ternera-picada-con-arroz-integral-y-coliflor|Ternera picada con arroz integral y coliflor|CN|picada:1.5,arroz_integral:2,coliflor:1,aceite:0.5|
+ternera-picada-con-arroz-integral-y-pimientos|Ternera picada con arroz integral y pimientos|CN|picada:1.5,arroz_integral:2,pimiento:1,aceite:0.5|
+ternera-picada-con-macarrones-y-calabaza|Ternera picada con macarrones y calabaza|CN|picada:1.5,pasta:2,calabaza:1,aceite:0.5|
+ternera-picada-con-macarrones-y-champinones|Ternera picada con macarrones y champiñones|CN|picada:1.5,pasta:2,champinones:1,aceite:0.5|
+ternera-picada-con-patata-y-calabacin|Ternera picada con patata y calabacín|CN|picada:1.5,patata:1.5,calabacin:1,aceite:0.5|
+ternera-picada-con-patata-y-berenjena|Ternera picada con patata y berenjena|CN|picada:1.5,patata:1.5,berenjena:1,aceite:0.5|
+ternera-picada-con-boniato-y-esparragos|Ternera picada con boniato y espárragos|CN|picada:1.5,boniato:1.5,esparragos:1,aceite:0.5|
+ternera-picada-con-boniato-y-alcachofas|Ternera picada con boniato y alcachofas|CN|picada:1.5,boniato:1.5,alcachofas:1,aceite:0.5|
+ternera-picada-con-cuscus-y-zanahoria|Ternera picada con cuscús y zanahoria|CN|picada:1.5,cuscus:2,zanahoria:1,aceite:0.5|
+ternera-picada-con-cuscus-y-brocoli|Ternera picada con cuscús y brócoli|CN|picada:1.5,cuscus:2,brocoli:1,aceite:0.5|
+ternera-picada-con-quinoa-y-tomates-cherry|Ternera picada con quinoa y tomates cherry|CN|picada:1.5,quinoa:1.5,cherry:1,aceite:0.5|
+ternera-picada-con-quinoa-y-judias-verdes|Ternera picada con quinoa y judías verdes|CN|picada:1.5,quinoa:1.5,judias_verdes:1,aceite:0.5|
+ternera-picada-con-bulgur-y-col|Ternera picada con bulgur y col|CN|picada:1.5,bulgur:1.5,repollo:1,aceite:0.5|
+ternera-picada-con-bulgur-y-espinacas|Ternera picada con bulgur y espinacas|CN|picada:1.5,bulgur:1.5,espinacas:1,aceite:0.5|
+ternera-picada-con-fideos-de-arroz-y-pimientos|Ternera picada con fideos de arroz y pimientos|CN|picada:1.5,fideos_arroz:2,pimiento:1,aceite:0.5|
+ternera-picada-con-fideos-de-arroz-y-coliflor|Ternera picada con fideos de arroz y coliflor|CN|picada:1.5,fideos_arroz:2,coliflor:1,aceite:0.5|
+solomillo-de-cerdo-con-arroz-y-alcachofas|Solomillo de cerdo con arroz y alcachofas|CN|solomillo:1.5,arroz:2,alcachofas:1,aceite:1|
+solomillo-de-cerdo-con-arroz-y-esparragos|Solomillo de cerdo con arroz y espárragos|CN|solomillo:1.5,arroz:2,esparragos:1,aceite:1|
+solomillo-de-cerdo-con-arroz-integral-y-brocoli|Solomillo de cerdo con arroz integral y brócoli|CN|solomillo:1.5,arroz_integral:2,brocoli:1,aceite:1|
+solomillo-de-cerdo-con-arroz-integral-y-zanahoria|Solomillo de cerdo con arroz integral y zanahoria|CN|solomillo:1.5,arroz_integral:2,zanahoria:1,aceite:1|
+solomillo-de-cerdo-con-macarrones-y-judias-verdes|Solomillo de cerdo con macarrones y judías verdes|CN|solomillo:1.5,pasta:2,judias_verdes:1,aceite:1|
+solomillo-de-cerdo-con-macarrones-y-tomates-cherry|Solomillo de cerdo con macarrones y tomates cherry|CN|solomillo:1.5,pasta:2,cherry:1,aceite:1|
+solomillo-de-cerdo-con-patata-y-espinacas|Solomillo de cerdo con patata y espinacas|CN|solomillo:1.5,patata:1.5,espinacas:1,aceite:1|
+solomillo-de-cerdo-con-patata-y-col|Solomillo de cerdo con patata y col|CN|solomillo:1.5,patata:1.5,repollo:1,aceite:1|
+solomillo-de-cerdo-con-boniato-y-coliflor|Solomillo de cerdo con boniato y coliflor|CN|solomillo:1.5,boniato:1.5,coliflor:1,aceite:1|
+solomillo-de-cerdo-con-boniato-y-pimientos|Solomillo de cerdo con boniato y pimientos|CN|solomillo:1.5,boniato:1.5,pimiento:1,aceite:1|
+solomillo-de-cerdo-con-cuscus-y-calabaza|Solomillo de cerdo con cuscús y calabaza|CN|solomillo:1.5,cuscus:2,calabaza:1,aceite:1|
+solomillo-de-cerdo-con-cuscus-y-espinacas|Solomillo de cerdo con cuscús y espinacas|CN|solomillo:1.5,cuscus:2,espinacas:1,aceite:1|
+solomillo-de-cerdo-con-quinoa-y-calabacin|Solomillo de cerdo con quinoa y calabacín|CN|solomillo:1.5,quinoa:1.5,calabacin:1,aceite:1|
+solomillo-de-cerdo-con-quinoa-y-berenjena|Solomillo de cerdo con quinoa y berenjena|CN|solomillo:1.5,quinoa:1.5,berenjena:1,aceite:1|
+solomillo-de-cerdo-con-bulgur-y-esparragos|Solomillo de cerdo con bulgur y espárragos|CN|solomillo:1.5,bulgur:1.5,esparragos:1,aceite:1|
+solomillo-de-cerdo-con-bulgur-y-alcachofas|Solomillo de cerdo con bulgur y alcachofas|CN|solomillo:1.5,bulgur:1.5,alcachofas:1,aceite:1|
+solomillo-de-cerdo-con-fideos-de-arroz-y-zanahoria|Solomillo de cerdo con fideos de arroz y zanahoria|CN|solomillo:1.5,fideos_arroz:2,zanahoria:1,aceite:1|
+solomillo-de-cerdo-con-fideos-de-arroz-y-brocoli|Solomillo de cerdo con fideos de arroz y brócoli|CN|solomillo:1.5,fideos_arroz:2,brocoli:1,aceite:1|
+lomo-de-cerdo-con-arroz-y-judias-verdes|Lomo de cerdo con arroz y judías verdes|CN|lomo:1.5,arroz:2,judias_verdes:1,aceite:0.5|
+lomo-de-cerdo-con-arroz-y-coliflor|Lomo de cerdo con arroz y coliflor|CN|lomo:1.5,arroz:2,coliflor:1,aceite:0.5|
+lomo-de-cerdo-con-arroz-integral-y-champinones|Lomo de cerdo con arroz integral y champiñones|CN|lomo:1.5,arroz_integral:2,champinones:1,aceite:0.5|
+lomo-de-cerdo-con-arroz-integral-y-calabaza|Lomo de cerdo con arroz integral y calabaza|CN|lomo:1.5,arroz_integral:2,calabaza:1,aceite:0.5|
+lomo-de-cerdo-con-macarrones-y-berenjena|Lomo de cerdo con macarrones y berenjena|CN|lomo:1.5,pasta:2,berenjena:1,aceite:0.5|
+lomo-de-cerdo-con-macarrones-y-calabacin|Lomo de cerdo con macarrones y calabacín|CN|lomo:1.5,pasta:2,calabacin:1,aceite:0.5|
+lomo-de-cerdo-con-patata-y-alcachofas|Lomo de cerdo con patata y alcachofas|CN|lomo:1.5,patata:1.5,alcachofas:1,aceite:0.5|
+lomo-de-cerdo-con-patata-y-esparragos|Lomo de cerdo con patata y espárragos|CN|lomo:1.5,patata:1.5,esparragos:1,aceite:0.5|
+lomo-de-cerdo-con-boniato-y-brocoli|Lomo de cerdo con boniato y brócoli|CN|lomo:1.5,boniato:1.5,brocoli:1,aceite:0.5|
+lomo-de-cerdo-con-boniato-y-zanahoria|Lomo de cerdo con boniato y zanahoria|CN|lomo:1.5,boniato:1.5,zanahoria:1,aceite:0.5|
+lomo-de-cerdo-con-cuscus-y-judias-verdes|Lomo de cerdo con cuscús y judías verdes|CN|lomo:1.5,cuscus:2,judias_verdes:1,aceite:0.5|
+lomo-de-cerdo-con-cuscus-y-tomates-cherry|Lomo de cerdo con cuscús y tomates cherry|CN|lomo:1.5,cuscus:2,cherry:1,aceite:0.5|
+lomo-de-cerdo-con-quinoa-y-espinacas|Lomo de cerdo con quinoa y espinacas|CN|lomo:1.5,quinoa:1.5,espinacas:1,aceite:0.5|
+lomo-de-cerdo-con-quinoa-y-col|Lomo de cerdo con quinoa y col|CN|lomo:1.5,quinoa:1.5,repollo:1,aceite:0.5|
+lomo-de-cerdo-con-bulgur-y-coliflor|Lomo de cerdo con bulgur y coliflor|CN|lomo:1.5,bulgur:1.5,coliflor:1,aceite:0.5|
+lomo-de-cerdo-con-bulgur-y-pimientos|Lomo de cerdo con bulgur y pimientos|CN|lomo:1.5,bulgur:1.5,pimiento:1,aceite:0.5|
+lomo-de-cerdo-con-fideos-de-arroz-y-calabaza|Lomo de cerdo con fideos de arroz y calabaza|CN|lomo:1.5,fideos_arroz:2,calabaza:1,aceite:0.5|
+lomo-de-cerdo-con-fideos-de-arroz-y-champinones|Lomo de cerdo con fideos de arroz y champiñones|CN|lomo:1.5,fideos_arroz:2,champinones:1,aceite:0.5|
+conejo-asado-con-arroz-y-zanahoria|Conejo asado con arroz y zanahoria|CN|conejo:1.5,arroz:2,zanahoria:1,aceite:0.5|
+conejo-asado-con-arroz-y-brocoli|Conejo asado con arroz y brócoli|CN|conejo:1.5,arroz:2,brocoli:1,aceite:0.5|
+conejo-asado-con-arroz-integral-y-tomates-cherry|Conejo asado con arroz integral y tomates cherry|CN|conejo:1.5,arroz_integral:2,cherry:1,aceite:0.5|
+conejo-asado-con-arroz-integral-y-judias-verdes|Conejo asado con arroz integral y judías verdes|CN|conejo:1.5,arroz_integral:2,judias_verdes:1,aceite:0.5|
+conejo-asado-con-macarrones-y-col|Conejo asado con macarrones y col|CN|conejo:1.5,pasta:2,repollo:1,aceite:0.5|
+conejo-asado-con-macarrones-y-espinacas|Conejo asado con macarrones y espinacas|CN|conejo:1.5,pasta:2,espinacas:1,aceite:0.5|
+conejo-asado-con-patata-y-pimientos|Conejo asado con patata y pimientos|CN|conejo:1.5,patata:1.5,pimiento:1,aceite:0.5|
+conejo-asado-con-patata-y-coliflor|Conejo asado con patata y coliflor|CN|conejo:1.5,patata:1.5,coliflor:1,aceite:0.5|
+conejo-asado-con-boniato-y-champinones|Conejo asado con boniato y champiñones|CN|conejo:1.5,boniato:1.5,champinones:1,aceite:0.5|
+conejo-asado-con-boniato-y-calabaza|Conejo asado con boniato y calabaza|CN|conejo:1.5,boniato:1.5,calabaza:1,aceite:0.5|
+conejo-asado-con-cuscus-y-berenjena|Conejo asado con cuscús y berenjena|CN|conejo:1.5,cuscus:2,berenjena:1,aceite:0.5|
+conejo-asado-con-cuscus-y-calabacin|Conejo asado con cuscús y calabacín|CN|conejo:1.5,cuscus:2,calabacin:1,aceite:0.5|
+conejo-asado-con-quinoa-y-alcachofas|Conejo asado con quinoa y alcachofas|CN|conejo:1.5,quinoa:1.5,alcachofas:1,aceite:0.5|
+conejo-asado-con-quinoa-y-esparragos|Conejo asado con quinoa y espárragos|CN|conejo:1.5,quinoa:1.5,esparragos:1,aceite:0.5|
+conejo-asado-con-bulgur-y-brocoli|Conejo asado con bulgur y brócoli|CN|conejo:1.5,bulgur:1.5,brocoli:1,aceite:0.5|
+conejo-asado-con-bulgur-y-zanahoria|Conejo asado con bulgur y zanahoria|CN|conejo:1.5,bulgur:1.5,zanahoria:1,aceite:0.5|
+conejo-asado-con-fideos-de-arroz-y-judias-verdes|Conejo asado con fideos de arroz y judías verdes|CN|conejo:1.5,fideos_arroz:2,judias_verdes:1,aceite:0.5|
+conejo-asado-con-fideos-de-arroz-y-tomates-cherry|Conejo asado con fideos de arroz y tomates cherry|CN|conejo:1.5,fideos_arroz:2,cherry:1,aceite:0.5|
+salmon-a-la-plancha-con-arroz-y-calabaza|Salmón a la plancha con arroz y calabaza|CN|salmon:1.25,arroz:2,calabaza:1|
+salmon-a-la-plancha-con-arroz-y-champinones|Salmón a la plancha con arroz y champiñones|CN|salmon:1.25,arroz:2,champinones:1|
+salmon-a-la-plancha-con-arroz-integral-y-calabacin|Salmón a la plancha con arroz integral y calabacín|CN|salmon:1.25,arroz_integral:2,calabacin:1|
+salmon-a-la-plancha-con-arroz-integral-y-berenjena|Salmón a la plancha con arroz integral y berenjena|CN|salmon:1.25,arroz_integral:2,berenjena:1|
+salmon-a-la-plancha-con-macarrones-y-esparragos|Salmón a la plancha con macarrones y espárragos|CN|salmon:1.25,pasta:2,esparragos:1|
+salmon-a-la-plancha-con-macarrones-y-alcachofas|Salmón a la plancha con macarrones y alcachofas|CN|salmon:1.25,pasta:2,alcachofas:1|
+salmon-a-la-plancha-con-patata-y-zanahoria|Salmón a la plancha con patata y zanahoria|CN|salmon:1.25,patata:1.5,zanahoria:1|
+salmon-a-la-plancha-con-patata-y-brocoli|Salmón a la plancha con patata y brócoli|CN|salmon:1.25,patata:1.5,brocoli:1|
+salmon-a-la-plancha-con-boniato-y-tomates-cherry|Salmón a la plancha con boniato y tomates cherry|CN|salmon:1.25,boniato:1.5,cherry:1|
+salmon-a-la-plancha-con-boniato-y-esparragos|Salmón a la plancha con boniato y espárragos|CN|salmon:1.25,boniato:1.5,esparragos:1|
+salmon-a-la-plancha-con-cuscus-y-col|Salmón a la plancha con cuscús y col|CN|salmon:1.25,cuscus:2,repollo:1|
+salmon-a-la-plancha-con-cuscus-y-espinacas|Salmón a la plancha con cuscús y espinacas|CN|salmon:1.25,cuscus:2,espinacas:1|
+salmon-a-la-plancha-con-quinoa-y-pimientos|Salmón a la plancha con quinoa y pimientos|CN|salmon:1.25,quinoa:1.5,pimiento:1|
+salmon-a-la-plancha-con-quinoa-y-coliflor|Salmón a la plancha con quinoa y coliflor|CN|salmon:1.25,quinoa:1.5,coliflor:1|
+salmon-a-la-plancha-con-bulgur-y-champinones|Salmón a la plancha con bulgur y champiñones|CN|salmon:1.25,bulgur:1.5,champinones:1|
+salmon-a-la-plancha-con-bulgur-y-calabaza|Salmón a la plancha con bulgur y calabaza|CN|salmon:1.25,bulgur:1.5,calabaza:1|
+salmon-a-la-plancha-con-fideos-de-arroz-y-berenjena|Salmón a la plancha con fideos de arroz y berenjena|CN|salmon:1.25,fideos_arroz:2,berenjena:1|
+salmon-a-la-plancha-con-fideos-de-arroz-y-calabacin|Salmón a la plancha con fideos de arroz y calabacín|CN|salmon:1.25,fideos_arroz:2,calabacin:1|
+merluza-al-horno-con-arroz-y-judias-verdes|Merluza al horno con arroz y judías verdes|CN|merluza:1.5,arroz:2,judias_verdes:1,aceite:1|
+merluza-al-horno-con-arroz-y-tomates-cherry|Merluza al horno con arroz y tomates cherry|CN|merluza:1.5,arroz:2,cherry:1,aceite:1|
+merluza-al-horno-con-arroz-integral-y-espinacas|Merluza al horno con arroz integral y espinacas|CN|merluza:1.5,arroz_integral:2,espinacas:1,aceite:1|
+merluza-al-horno-con-arroz-integral-y-col|Merluza al horno con arroz integral y col|CN|merluza:1.5,arroz_integral:2,repollo:1,aceite:1|
+merluza-al-horno-con-macarrones-y-coliflor|Merluza al horno con macarrones y coliflor|CN|merluza:1.5,pasta:2,coliflor:1,aceite:1|
+merluza-al-horno-con-macarrones-y-pimientos|Merluza al horno con macarrones y pimientos|CN|merluza:1.5,pasta:2,pimiento:1,aceite:1|
+merluza-al-horno-con-patata-y-calabaza|Merluza al horno con patata y calabaza|CN|merluza:1.5,patata:1.5,calabaza:1,aceite:1|
+merluza-al-horno-con-patata-y-champinones|Merluza al horno con patata y champiñones|CN|merluza:1.5,patata:1.5,champinones:1,aceite:1|
+merluza-al-horno-con-boniato-y-calabacin|Merluza al horno con boniato y calabacín|CN|merluza:1.5,boniato:1.5,calabacin:1,aceite:1|
+merluza-al-horno-con-boniato-y-berenjena|Merluza al horno con boniato y berenjena|CN|merluza:1.5,boniato:1.5,berenjena:1,aceite:1|
+merluza-al-horno-con-cuscus-y-esparragos|Merluza al horno con cuscús y espárragos|CN|merluza:1.5,cuscus:2,esparragos:1,aceite:1|
+merluza-al-horno-con-cuscus-y-alcachofas|Merluza al horno con cuscús y alcachofas|CN|merluza:1.5,cuscus:2,alcachofas:1,aceite:1|
+merluza-al-horno-con-quinoa-y-zanahoria|Merluza al horno con quinoa y zanahoria|CN|merluza:1.5,quinoa:1.5,zanahoria:1,aceite:1|
+merluza-al-horno-con-quinoa-y-brocoli|Merluza al horno con quinoa y brócoli|CN|merluza:1.5,quinoa:1.5,brocoli:1,aceite:1|
+merluza-al-horno-con-bulgur-y-tomates-cherry|Merluza al horno con bulgur y tomates cherry|CN|merluza:1.5,bulgur:1.5,cherry:1,aceite:1|
+merluza-al-horno-con-bulgur-y-judias-verdes|Merluza al horno con bulgur y judías verdes|CN|merluza:1.5,bulgur:1.5,judias_verdes:1,aceite:1|
+merluza-al-horno-con-fideos-de-arroz-y-col|Merluza al horno con fideos de arroz y col|CN|merluza:1.5,fideos_arroz:2,repollo:1,aceite:1|
+merluza-al-horno-con-fideos-de-arroz-y-espinacas|Merluza al horno con fideos de arroz y espinacas|CN|merluza:1.5,fideos_arroz:2,espinacas:1,aceite:1|
+bacalao-al-horno-con-arroz-y-berenjena|Bacalao al horno con arroz y berenjena|CN|bacalao:1.5,arroz:2,berenjena:1,aceite:1|
+bacalao-al-horno-con-arroz-y-calabacin|Bacalao al horno con arroz y calabacín|CN|bacalao:1.5,arroz:2,calabacin:1,aceite:1|
+bacalao-al-horno-con-arroz-integral-y-alcachofas|Bacalao al horno con arroz integral y alcachofas|CN|bacalao:1.5,arroz_integral:2,alcachofas:1,aceite:1|
+bacalao-al-horno-con-arroz-integral-y-esparragos|Bacalao al horno con arroz integral y espárragos|CN|bacalao:1.5,arroz_integral:2,esparragos:1,aceite:1|
+bacalao-al-horno-con-macarrones-y-brocoli|Bacalao al horno con macarrones y brócoli|CN|bacalao:1.5,pasta:2,brocoli:1,aceite:1|
+bacalao-al-horno-con-macarrones-y-zanahoria|Bacalao al horno con macarrones y zanahoria|CN|bacalao:1.5,pasta:2,zanahoria:1,aceite:1|
+bacalao-al-horno-con-patata-y-judias-verdes|Bacalao al horno con patata y judías verdes|CN|bacalao:1.5,patata:1.5,judias_verdes:1,aceite:1|
+bacalao-al-horno-con-patata-y-tomates-cherry|Bacalao al horno con patata y tomates cherry|CN|bacalao:1.5,patata:1.5,cherry:1,aceite:1|
+bacalao-al-horno-con-boniato-y-espinacas|Bacalao al horno con boniato y espinacas|CN|bacalao:1.5,boniato:1.5,espinacas:1,aceite:1|
+bacalao-al-horno-con-boniato-y-col|Bacalao al horno con boniato y col|CN|bacalao:1.5,boniato:1.5,repollo:1,aceite:1|
+bacalao-al-horno-con-cuscus-y-coliflor|Bacalao al horno con cuscús y coliflor|CN|bacalao:1.5,cuscus:2,coliflor:1,aceite:1|
+bacalao-al-horno-con-cuscus-y-pimientos|Bacalao al horno con cuscús y pimientos|CN|bacalao:1.5,cuscus:2,pimiento:1,aceite:1|
+bacalao-al-horno-con-quinoa-y-calabaza|Bacalao al horno con quinoa y calabaza|CN|bacalao:1.5,quinoa:1.5,calabaza:1,aceite:1|
+bacalao-al-horno-con-quinoa-y-champinones|Bacalao al horno con quinoa y champiñones|CN|bacalao:1.5,quinoa:1.5,champinones:1,aceite:1|
+bacalao-al-horno-con-bulgur-y-calabacin|Bacalao al horno con bulgur y calabacín|CN|bacalao:1.5,bulgur:1.5,calabacin:1,aceite:1|
+bacalao-al-horno-con-bulgur-y-berenjena|Bacalao al horno con bulgur y berenjena|CN|bacalao:1.5,bulgur:1.5,berenjena:1,aceite:1|
+bacalao-al-horno-con-fideos-de-arroz-y-esparragos|Bacalao al horno con fideos de arroz y espárragos|CN|bacalao:1.5,fideos_arroz:2,esparragos:1,aceite:1|
+bacalao-al-horno-con-fideos-de-arroz-y-alcachofas|Bacalao al horno con fideos de arroz y alcachofas|CN|bacalao:1.5,fideos_arroz:2,alcachofas:1,aceite:1|
+lubina-o-dorada-al-horno-con-arroz-y-col|Lubina o dorada al horno con arroz y col|CN|lubina:1.5,arroz:2,repollo:1,aceite:1|
+lubina-o-dorada-al-horno-con-arroz-y-espinacas|Lubina o dorada al horno con arroz y espinacas|CN|lubina:1.5,arroz:2,espinacas:1,aceite:1|
+lubina-o-dorada-al-horno-con-arroz-integral-y-pimientos|Lubina o dorada al horno con arroz integral y pimientos|CN|lubina:1.5,arroz_integral:2,pimiento:1,aceite:1|
+lubina-o-dorada-al-horno-con-arroz-integral-y-coliflor|Lubina o dorada al horno con arroz integral y coliflor|CN|lubina:1.5,arroz_integral:2,coliflor:1,aceite:1|
+lubina-o-dorada-al-horno-con-macarrones-y-champinones|Lubina o dorada al horno con macarrones y champiñones|CN|lubina:1.5,pasta:2,champinones:1,aceite:1|
+lubina-o-dorada-al-horno-con-macarrones-y-calabaza|Lubina o dorada al horno con macarrones y calabaza|CN|lubina:1.5,pasta:2,calabaza:1,aceite:1|
+lubina-o-dorada-al-horno-con-patata-y-berenjena|Lubina o dorada al horno con patata y berenjena|CN|lubina:1.5,patata:1.5,berenjena:1,aceite:1|
+lubina-o-dorada-al-horno-con-patata-y-calabacin|Lubina o dorada al horno con patata y calabacín|CN|lubina:1.5,patata:1.5,calabacin:1,aceite:1|
+lubina-o-dorada-al-horno-con-boniato-y-alcachofas|Lubina o dorada al horno con boniato y alcachofas|CN|lubina:1.5,boniato:1.5,alcachofas:1,aceite:1|
+lubina-o-dorada-al-horno-con-boniato-y-esparragos|Lubina o dorada al horno con boniato y espárragos|CN|lubina:1.5,boniato:1.5,esparragos:1,aceite:1|
+lubina-o-dorada-al-horno-con-cuscus-y-brocoli|Lubina o dorada al horno con cuscús y brócoli|CN|lubina:1.5,cuscus:2,brocoli:1,aceite:1|
+lubina-o-dorada-al-horno-con-cuscus-y-zanahoria|Lubina o dorada al horno con cuscús y zanahoria|CN|lubina:1.5,cuscus:2,zanahoria:1,aceite:1|
+lubina-o-dorada-al-horno-con-quinoa-y-judias-verdes|Lubina o dorada al horno con quinoa y judías verdes|CN|lubina:1.5,quinoa:1.5,judias_verdes:1,aceite:1|
+lubina-o-dorada-al-horno-con-quinoa-y-tomates-cherry|Lubina o dorada al horno con quinoa y tomates cherry|CN|lubina:1.5,quinoa:1.5,cherry:1,aceite:1|
+lubina-o-dorada-al-horno-con-bulgur-y-espinacas|Lubina o dorada al horno con bulgur y espinacas|CN|lubina:1.5,bulgur:1.5,espinacas:1,aceite:1|
+lubina-o-dorada-al-horno-con-bulgur-y-col|Lubina o dorada al horno con bulgur y col|CN|lubina:1.5,bulgur:1.5,repollo:1,aceite:1|
+lubina-o-dorada-al-horno-con-fideos-de-arroz-y-coliflor|Lubina o dorada al horno con fideos de arroz y coliflor|CN|lubina:1.5,fideos_arroz:2,coliflor:1,aceite:1|
+lubina-o-dorada-al-horno-con-fideos-de-arroz-y-pimientos|Lubina o dorada al horno con fideos de arroz y pimientos|CN|lubina:1.5,fideos_arroz:2,pimiento:1,aceite:1|
+atun-a-la-plancha-con-arroz-y-esparragos|Atún a la plancha con arroz y espárragos|CN|atun_fresco:1.5,arroz:2,esparragos:1,aceite:1|
+atun-a-la-plancha-con-arroz-y-alcachofas|Atún a la plancha con arroz y alcachofas|CN|atun_fresco:1.5,arroz:2,alcachofas:1,aceite:1|
+atun-a-la-plancha-con-arroz-integral-y-zanahoria|Atún a la plancha con arroz integral y zanahoria|CN|atun_fresco:1.5,arroz_integral:2,zanahoria:1,aceite:1|
+atun-a-la-plancha-con-arroz-integral-y-brocoli|Atún a la plancha con arroz integral y brócoli|CN|atun_fresco:1.5,arroz_integral:2,brocoli:1,aceite:1|
+atun-a-la-plancha-con-macarrones-y-tomates-cherry|Atún a la plancha con macarrones y tomates cherry|CN|atun_fresco:1.5,pasta:2,cherry:1,aceite:1|
+atun-a-la-plancha-con-macarrones-y-judias-verdes|Atún a la plancha con macarrones y judías verdes|CN|atun_fresco:1.5,pasta:2,judias_verdes:1,aceite:1|
+atun-a-la-plancha-con-patata-y-col|Atún a la plancha con patata y col|CN|atun_fresco:1.5,patata:1.5,repollo:1,aceite:1|
+atun-a-la-plancha-con-patata-y-espinacas|Atún a la plancha con patata y espinacas|CN|atun_fresco:1.5,patata:1.5,espinacas:1,aceite:1|
+atun-a-la-plancha-con-boniato-y-pimientos|Atún a la plancha con boniato y pimientos|CN|atun_fresco:1.5,boniato:1.5,pimiento:1,aceite:1|
+atun-a-la-plancha-con-boniato-y-coliflor|Atún a la plancha con boniato y coliflor|CN|atun_fresco:1.5,boniato:1.5,coliflor:1,aceite:1|
+atun-a-la-plancha-con-cuscus-y-champinones|Atún a la plancha con cuscús y champiñones|CN|atun_fresco:1.5,cuscus:2,champinones:1,aceite:1|
+atun-a-la-plancha-con-cuscus-y-calabaza|Atún a la plancha con cuscús y calabaza|CN|atun_fresco:1.5,cuscus:2,calabaza:1,aceite:1|
+atun-a-la-plancha-con-quinoa-y-berenjena|Atún a la plancha con quinoa y berenjena|CN|atun_fresco:1.5,quinoa:1.5,berenjena:1,aceite:1|
+atun-a-la-plancha-con-quinoa-y-calabacin|Atún a la plancha con quinoa y calabacín|CN|atun_fresco:1.5,quinoa:1.5,calabacin:1,aceite:1|
+atun-a-la-plancha-con-bulgur-y-alcachofas|Atún a la plancha con bulgur y alcachofas|CN|atun_fresco:1.5,bulgur:1.5,alcachofas:1,aceite:1|
+atun-a-la-plancha-con-bulgur-y-esparragos|Atún a la plancha con bulgur y espárragos|CN|atun_fresco:1.5,bulgur:1.5,esparragos:1,aceite:1|
+atun-a-la-plancha-con-fideos-de-arroz-y-brocoli|Atún a la plancha con fideos de arroz y brócoli|CN|atun_fresco:1.5,fideos_arroz:2,brocoli:1,aceite:1|
+atun-a-la-plancha-con-fideos-de-arroz-y-zanahoria|Atún a la plancha con fideos de arroz y zanahoria|CN|atun_fresco:1.5,fideos_arroz:2,zanahoria:1,aceite:1|
+gambas-salteadas-con-arroz-y-coliflor|Gambas salteadas con arroz y coliflor|CN|gambas:1.5,arroz:2,coliflor:1,aceite:1|
+gambas-salteadas-con-arroz-y-pimientos|Gambas salteadas con arroz y pimientos|CN|gambas:1.5,arroz:2,pimiento:1,aceite:1|
+gambas-salteadas-con-arroz-integral-y-calabaza|Gambas salteadas con arroz integral y calabaza|CN|gambas:1.5,arroz_integral:2,calabaza:1,aceite:1|
+gambas-salteadas-con-arroz-integral-y-champinones|Gambas salteadas con arroz integral y champiñones|CN|gambas:1.5,arroz_integral:2,champinones:1,aceite:1|
+gambas-salteadas-con-macarrones-y-calabacin|Gambas salteadas con macarrones y calabacín|CN|gambas:1.5,pasta:2,calabacin:1,aceite:1|
+gambas-salteadas-con-macarrones-y-berenjena|Gambas salteadas con macarrones y berenjena|CN|gambas:1.5,pasta:2,berenjena:1,aceite:1|
+gambas-salteadas-con-patata-y-esparragos|Gambas salteadas con patata y espárragos|CN|gambas:1.5,patata:1.5,esparragos:1,aceite:1|
+gambas-salteadas-con-patata-y-alcachofas|Gambas salteadas con patata y alcachofas|CN|gambas:1.5,patata:1.5,alcachofas:1,aceite:1|
+gambas-salteadas-con-boniato-y-zanahoria|Gambas salteadas con boniato y zanahoria|CN|gambas:1.5,boniato:1.5,zanahoria:1,aceite:1|
+gambas-salteadas-con-boniato-y-brocoli|Gambas salteadas con boniato y brócoli|CN|gambas:1.5,boniato:1.5,brocoli:1,aceite:1|
+gambas-salteadas-con-cuscus-y-tomates-cherry|Gambas salteadas con cuscús y tomates cherry|CN|gambas:1.5,cuscus:2,cherry:1,aceite:1|
+gambas-salteadas-con-cuscus-y-judias-verdes|Gambas salteadas con cuscús y judías verdes|CN|gambas:1.5,cuscus:2,judias_verdes:1,aceite:1|
+gambas-salteadas-con-quinoa-y-col|Gambas salteadas con quinoa y col|CN|gambas:1.5,quinoa:1.5,repollo:1,aceite:1|
+gambas-salteadas-con-quinoa-y-espinacas|Gambas salteadas con quinoa y espinacas|CN|gambas:1.5,quinoa:1.5,espinacas:1,aceite:1|
+gambas-salteadas-con-bulgur-y-pimientos|Gambas salteadas con bulgur y pimientos|CN|gambas:1.5,bulgur:1.5,pimiento:1,aceite:1|
+gambas-salteadas-con-bulgur-y-coliflor|Gambas salteadas con bulgur y coliflor|CN|gambas:1.5,bulgur:1.5,coliflor:1,aceite:1|
+gambas-salteadas-con-fideos-de-arroz-y-champinones|Gambas salteadas con fideos de arroz y champiñones|CN|gambas:1.5,fideos_arroz:2,champinones:1,aceite:1|
+gambas-salteadas-con-fideos-de-arroz-y-calabaza|Gambas salteadas con fideos de arroz y calabaza|CN|gambas:1.5,fideos_arroz:2,calabaza:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-arroz-y-brocoli|Sepia o calamar a la plancha con arroz y brócoli|CN|calamar:1.5,arroz:2,brocoli:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-arroz-y-zanahoria|Sepia o calamar a la plancha con arroz y zanahoria|CN|calamar:1.5,arroz:2,zanahoria:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-arroz-integral-y-judias-verdes|Sepia o calamar a la plancha con arroz integral y judías verdes|CN|calamar:1.5,arroz_integral:2,judias_verdes:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-arroz-integral-y-tomates-cherry|Sepia o calamar a la plancha con arroz integral y tomates cherry|CN|calamar:1.5,arroz_integral:2,cherry:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-macarrones-y-espinacas|Sepia o calamar a la plancha con macarrones y espinacas|CN|calamar:1.5,pasta:2,espinacas:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-macarrones-y-col|Sepia o calamar a la plancha con macarrones y col|CN|calamar:1.5,pasta:2,repollo:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-patata-y-coliflor|Sepia o calamar a la plancha con patata y coliflor|CN|calamar:1.5,patata:1.5,coliflor:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-patata-y-pimientos|Sepia o calamar a la plancha con patata y pimientos|CN|calamar:1.5,patata:1.5,pimiento:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-boniato-y-calabaza|Sepia o calamar a la plancha con boniato y calabaza|CN|calamar:1.5,boniato:1.5,calabaza:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-boniato-y-champinones|Sepia o calamar a la plancha con boniato y champiñones|CN|calamar:1.5,boniato:1.5,champinones:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-cuscus-y-calabacin|Sepia o calamar a la plancha con cuscús y calabacín|CN|calamar:1.5,cuscus:2,calabacin:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-cuscus-y-berenjena|Sepia o calamar a la plancha con cuscús y berenjena|CN|calamar:1.5,cuscus:2,berenjena:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-quinoa-y-esparragos|Sepia o calamar a la plancha con quinoa y espárragos|CN|calamar:1.5,quinoa:1.5,esparragos:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-quinoa-y-alcachofas|Sepia o calamar a la plancha con quinoa y alcachofas|CN|calamar:1.5,quinoa:1.5,alcachofas:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-bulgur-y-zanahoria|Sepia o calamar a la plancha con bulgur y zanahoria|CN|calamar:1.5,bulgur:1.5,zanahoria:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-bulgur-y-brocoli|Sepia o calamar a la plancha con bulgur y brócoli|CN|calamar:1.5,bulgur:1.5,brocoli:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-fideos-de-arroz-y-tomates-cherry|Sepia o calamar a la plancha con fideos de arroz y tomates cherry|CN|calamar:1.5,fideos_arroz:2,cherry:1,aceite:1|
+sepia-o-calamar-a-la-plancha-con-fideos-de-arroz-y-judias-verdes|Sepia o calamar a la plancha con fideos de arroz y judías verdes|CN|calamar:1.5,fideos_arroz:2,judias_verdes:1,aceite:1|
+pulpo-a-la-plancha-con-arroz-y-champinones|Pulpo a la plancha con arroz y champiñones|CN|pulpo:1.5,arroz:2,champinones:1,aceite:1|
+pulpo-a-la-plancha-con-arroz-y-calabaza|Pulpo a la plancha con arroz y calabaza|CN|pulpo:1.5,arroz:2,calabaza:1,aceite:1|
+pulpo-a-la-plancha-con-arroz-integral-y-berenjena|Pulpo a la plancha con arroz integral y berenjena|CN|pulpo:1.5,arroz_integral:2,berenjena:1,aceite:1|
+pulpo-a-la-plancha-con-arroz-integral-y-calabacin|Pulpo a la plancha con arroz integral y calabacín|CN|pulpo:1.5,arroz_integral:2,calabacin:1,aceite:1|
+pulpo-a-la-plancha-con-macarrones-y-alcachofas|Pulpo a la plancha con macarrones y alcachofas|CN|pulpo:1.5,pasta:2,alcachofas:1,aceite:1|
+pulpo-a-la-plancha-con-macarrones-y-esparragos|Pulpo a la plancha con macarrones y espárragos|CN|pulpo:1.5,pasta:2,esparragos:1,aceite:1|
+pulpo-a-la-plancha-con-patata-y-brocoli|Pulpo a la plancha con patata y brócoli|CN|pulpo:1.5,patata:1.5,brocoli:1,aceite:1|
+pulpo-a-la-plancha-con-patata-y-zanahoria|Pulpo a la plancha con patata y zanahoria|CN|pulpo:1.5,patata:1.5,zanahoria:1,aceite:1|
+pulpo-a-la-plancha-con-boniato-y-judias-verdes|Pulpo a la plancha con boniato y judías verdes|CN|pulpo:1.5,boniato:1.5,judias_verdes:1,aceite:1|
+pulpo-a-la-plancha-con-boniato-y-tomates-cherry|Pulpo a la plancha con boniato y tomates cherry|CN|pulpo:1.5,boniato:1.5,cherry:1,aceite:1|
+pulpo-a-la-plancha-con-cuscus-y-espinacas|Pulpo a la plancha con cuscús y espinacas|CN|pulpo:1.5,cuscus:2,espinacas:1,aceite:1|
+pulpo-a-la-plancha-con-cuscus-y-col|Pulpo a la plancha con cuscús y col|CN|pulpo:1.5,cuscus:2,repollo:1,aceite:1|
+pulpo-a-la-plancha-con-quinoa-y-coliflor|Pulpo a la plancha con quinoa y coliflor|CN|pulpo:1.5,quinoa:1.5,coliflor:1,aceite:1|
+pulpo-a-la-plancha-con-quinoa-y-pimientos|Pulpo a la plancha con quinoa y pimientos|CN|pulpo:1.5,quinoa:1.5,pimiento:1,aceite:1|
+pulpo-a-la-plancha-con-bulgur-y-calabaza|Pulpo a la plancha con bulgur y calabaza|CN|pulpo:1.5,bulgur:1.5,calabaza:1,aceite:1|
+pulpo-a-la-plancha-con-bulgur-y-champinones|Pulpo a la plancha con bulgur y champiñones|CN|pulpo:1.5,bulgur:1.5,champinones:1,aceite:1|
+pulpo-a-la-plancha-con-fideos-de-arroz-y-calabacin|Pulpo a la plancha con fideos de arroz y calabacín|CN|pulpo:1.5,fideos_arroz:2,calabacin:1,aceite:1|
+pulpo-a-la-plancha-con-fideos-de-arroz-y-berenjena|Pulpo a la plancha con fideos de arroz y berenjena|CN|pulpo:1.5,fideos_arroz:2,berenjena:1,aceite:1|
+tofu-dorado-con-arroz-y-tomates-cherry|Tofu dorado con arroz y tomates cherry|CN|tofu:1.25,arroz:2,cherry:1|
+tofu-dorado-con-arroz-y-judias-verdes|Tofu dorado con arroz y judías verdes|CN|tofu:1.25,arroz:2,judias_verdes:1|
+tofu-dorado-con-arroz-integral-y-col|Tofu dorado con arroz integral y col|CN|tofu:1.25,arroz_integral:2,repollo:1|
+tofu-dorado-con-arroz-integral-y-espinacas|Tofu dorado con arroz integral y espinacas|CN|tofu:1.25,arroz_integral:2,espinacas:1|
+tofu-dorado-con-macarrones-y-pimientos|Tofu dorado con macarrones y pimientos|CN|tofu:1.25,pasta:2,pimiento:1|
+tofu-dorado-con-macarrones-y-coliflor|Tofu dorado con macarrones y coliflor|CN|tofu:1.25,pasta:2,coliflor:1|
+tofu-dorado-con-patata-y-champinones|Tofu dorado con patata y champiñones|CN|tofu:1.25,patata:1.5,champinones:1|
+tofu-dorado-con-patata-y-calabaza|Tofu dorado con patata y calabaza|CN|tofu:1.25,patata:1.5,calabaza:1|
+tofu-dorado-con-boniato-y-berenjena|Tofu dorado con boniato y berenjena|CN|tofu:1.25,boniato:1.5,berenjena:1|
+tofu-dorado-con-boniato-y-calabacin|Tofu dorado con boniato y calabacín|CN|tofu:1.25,boniato:1.5,calabacin:1|
+tofu-dorado-con-cuscus-y-alcachofas|Tofu dorado con cuscús y alcachofas|CN|tofu:1.25,cuscus:2,alcachofas:1|
+tofu-dorado-con-cuscus-y-esparragos|Tofu dorado con cuscús y espárragos|CN|tofu:1.25,cuscus:2,esparragos:1|
+tofu-dorado-con-quinoa-y-brocoli|Tofu dorado con quinoa y brócoli|CN|tofu:1.25,quinoa:1.5,brocoli:1|
+tofu-dorado-con-quinoa-y-zanahoria|Tofu dorado con quinoa y zanahoria|CN|tofu:1.25,quinoa:1.5,zanahoria:1|
+tofu-dorado-con-bulgur-y-judias-verdes|Tofu dorado con bulgur y judías verdes|CN|tofu:1.25,bulgur:1.5,judias_verdes:1|
+tofu-dorado-con-bulgur-y-tomates-cherry|Tofu dorado con bulgur y tomates cherry|CN|tofu:1.25,bulgur:1.5,cherry:1|
+tofu-dorado-con-fideos-de-arroz-y-espinacas|Tofu dorado con fideos de arroz y espinacas|CN|tofu:1.25,fideos_arroz:2,espinacas:1|
+tofu-dorado-con-fideos-de-arroz-y-col|Tofu dorado con fideos de arroz y col|CN|tofu:1.25,fideos_arroz:2,repollo:1|
+tempeh-dorado-con-arroz-y-calabacin|Tempeh dorado con arroz y calabacín|CN|tempeh:1.25,arroz:2,calabacin:1|
+tempeh-dorado-con-arroz-y-berenjena|Tempeh dorado con arroz y berenjena|CN|tempeh:1.25,arroz:2,berenjena:1|
+tempeh-dorado-con-arroz-integral-y-esparragos|Tempeh dorado con arroz integral y espárragos|CN|tempeh:1.25,arroz_integral:2,esparragos:1|
+tempeh-dorado-con-arroz-integral-y-alcachofas|Tempeh dorado con arroz integral y alcachofas|CN|tempeh:1.25,arroz_integral:2,alcachofas:1|
+tempeh-dorado-con-macarrones-y-zanahoria|Tempeh dorado con macarrones y zanahoria|CN|tempeh:1.25,pasta:2,zanahoria:1|
+tempeh-dorado-con-macarrones-y-brocoli|Tempeh dorado con macarrones y brócoli|CN|tempeh:1.25,pasta:2,brocoli:1|
+tempeh-dorado-con-patata-y-tomates-cherry|Tempeh dorado con patata y tomates cherry|CN|tempeh:1.25,patata:1.5,cherry:1|
+tempeh-dorado-con-patata-y-judias-verdes|Tempeh dorado con patata y judías verdes|CN|tempeh:1.25,patata:1.5,judias_verdes:1|
+tempeh-dorado-con-boniato-y-col|Tempeh dorado con boniato y col|CN|tempeh:1.25,boniato:1.5,repollo:1|
+tempeh-dorado-con-boniato-y-espinacas|Tempeh dorado con boniato y espinacas|CN|tempeh:1.25,boniato:1.5,espinacas:1|
+tempeh-dorado-con-cuscus-y-pimientos|Tempeh dorado con cuscús y pimientos|CN|tempeh:1.25,cuscus:2,pimiento:1|
+tempeh-dorado-con-cuscus-y-coliflor|Tempeh dorado con cuscús y coliflor|CN|tempeh:1.25,cuscus:2,coliflor:1|
+tempeh-dorado-con-quinoa-y-champinones|Tempeh dorado con quinoa y champiñones|CN|tempeh:1.25,quinoa:1.5,champinones:1|
+tempeh-dorado-con-quinoa-y-calabaza|Tempeh dorado con quinoa y calabaza|CN|tempeh:1.25,quinoa:1.5,calabaza:1|
+tempeh-dorado-con-bulgur-y-berenjena|Tempeh dorado con bulgur y berenjena|CN|tempeh:1.25,bulgur:1.5,berenjena:1|
+tempeh-dorado-con-bulgur-y-calabacin|Tempeh dorado con bulgur y calabacín|CN|tempeh:1.25,bulgur:1.5,calabacin:1|
+tempeh-dorado-con-fideos-de-arroz-y-alcachofas|Tempeh dorado con fideos de arroz y alcachofas|CN|tempeh:1.25,fideos_arroz:2,alcachofas:1|
+tempeh-dorado-con-fideos-de-arroz-y-esparragos|Tempeh dorado con fideos de arroz y espárragos|CN|tempeh:1.25,fideos_arroz:2,esparragos:1|
+seitan-salteado-con-arroz-y-espinacas|Seitán salteado con arroz y espinacas|CN|seitan:1.5,arroz:2,espinacas:1,aceite:1|
+seitan-salteado-con-arroz-y-col|Seitán salteado con arroz y col|CN|seitan:1.5,arroz:2,repollo:1,aceite:1|
+seitan-salteado-con-arroz-integral-y-coliflor|Seitán salteado con arroz integral y coliflor|CN|seitan:1.5,arroz_integral:2,coliflor:1,aceite:1|
+seitan-salteado-con-arroz-integral-y-pimientos|Seitán salteado con arroz integral y pimientos|CN|seitan:1.5,arroz_integral:2,pimiento:1,aceite:1|
+seitan-salteado-con-macarrones-y-calabaza|Seitán salteado con macarrones y calabaza|CN|seitan:1.5,pasta:2,calabaza:1,aceite:1|
+seitan-salteado-con-macarrones-y-champinones|Seitán salteado con macarrones y champiñones|CN|seitan:1.5,pasta:2,champinones:1,aceite:1|
+seitan-salteado-con-patata-y-calabacin|Seitán salteado con patata y calabacín|CN|seitan:1.5,patata:1.5,calabacin:1,aceite:1|
+seitan-salteado-con-patata-y-berenjena|Seitán salteado con patata y berenjena|CN|seitan:1.5,patata:1.5,berenjena:1,aceite:1|
+seitan-salteado-con-boniato-y-esparragos|Seitán salteado con boniato y espárragos|CN|seitan:1.5,boniato:1.5,esparragos:1,aceite:1|
+seitan-salteado-con-boniato-y-alcachofas|Seitán salteado con boniato y alcachofas|CN|seitan:1.5,boniato:1.5,alcachofas:1,aceite:1|
+seitan-salteado-con-cuscus-y-zanahoria|Seitán salteado con cuscús y zanahoria|CN|seitan:1.5,cuscus:2,zanahoria:1,aceite:1|
+seitan-salteado-con-cuscus-y-brocoli|Seitán salteado con cuscús y brócoli|CN|seitan:1.5,cuscus:2,brocoli:1,aceite:1|
+seitan-salteado-con-quinoa-y-tomates-cherry|Seitán salteado con quinoa y tomates cherry|CN|seitan:1.5,quinoa:1.5,cherry:1,aceite:1|
+seitan-salteado-con-quinoa-y-judias-verdes|Seitán salteado con quinoa y judías verdes|CN|seitan:1.5,quinoa:1.5,judias_verdes:1,aceite:1|
+seitan-salteado-con-bulgur-y-col|Seitán salteado con bulgur y col|CN|seitan:1.5,bulgur:1.5,repollo:1,aceite:1|
+seitan-salteado-con-bulgur-y-espinacas|Seitán salteado con bulgur y espinacas|CN|seitan:1.5,bulgur:1.5,espinacas:1,aceite:1|
+seitan-salteado-con-fideos-de-arroz-y-pimientos|Seitán salteado con fideos de arroz y pimientos|CN|seitan:1.5,fideos_arroz:2,pimiento:1,aceite:1|
+seitan-salteado-con-fideos-de-arroz-y-coliflor|Seitán salteado con fideos de arroz y coliflor|CN|seitan:1.5,fideos_arroz:2,coliflor:1,aceite:1|
+skyr-con-platano-y-almendras|Skyr con plátano y almendras|DM|skyr:1,platano:0.5,almendras:1|
+skyr-con-manzana-y-avellanas|Skyr con manzana y avellanas|DM|skyr:1,manzana:0.5,avellanas:1|
+skyr-con-naranja-y-avellanas|Skyr con naranja y avellanas|DM|skyr:1,naranja:0.333333,avellanas:1|
+skyr-con-mandarinas-y-pistachos|Skyr con mandarinas y pistachos|DM|skyr:1,mandarina:0.4,pistachos:1|
+skyr-con-pera-y-anacardos|Skyr con pera y anacardos|DM|skyr:1,pera:0.5,anacardos:1|
+skyr-con-melocoton-y-cacahuetes|Skyr con melocotón y cacahuetes|DM|skyr:1,melocoton:0.333333,cacahuetes:1|
+skyr-con-uvas-y-pipas|Skyr con uvas y pipas|DM|skyr:1,uvas:0.5,pipas:1|
+skyr-con-fresas-y-almendras|Skyr con fresas y almendras|DM|skyr:1,fresas:0.25,almendras:1|
+skyr-con-kiwi-y-nueces|Skyr con kiwi y nueces|DM|skyr:1,kiwi:0.5,nueces:1|
+skyr-con-arandanos-y-avellanas|Skyr con arándanos y avellanas|DM|skyr:1,arandanos:0.25,avellanas:1|
+skyr-con-mango-y-pistachos|Skyr con mango y pistachos|DM|skyr:1,mango:0.5,pistachos:1|
+skyr-con-pina-y-anacardos|Skyr con piña y anacardos|DM|skyr:1,pina:0.5,anacardos:1|
+queso-batido-con-platano-y-pistachos|Queso batido con plátano y pistachos|DM|queso_batido:1,platano:0.5,pistachos:1|
+queso-batido-con-manzana-y-anacardos|Queso batido con manzana y anacardos|DM|queso_batido:1,manzana:0.5,anacardos:1|
+queso-batido-con-naranja-y-cacahuetes|Queso batido con naranja y cacahuetes|DM|queso_batido:1,naranja:0.333333,cacahuetes:1|
+queso-batido-con-mandarinas-y-pipas|Queso batido con mandarinas y pipas|DM|queso_batido:1,mandarina:0.4,pipas:1|
+queso-batido-con-pera-y-almendras|Queso batido con pera y almendras|DM|queso_batido:1,pera:0.5,almendras:1|
+queso-batido-con-melocoton-y-nueces|Queso batido con melocotón y nueces|DM|queso_batido:1,melocoton:0.333333,nueces:1|
+queso-batido-con-uvas-y-avellanas|Queso batido con uvas y avellanas|DM|queso_batido:1,uvas:0.5,avellanas:1|
+queso-batido-con-fresas-y-pistachos|Queso batido con fresas y pistachos|DM|queso_batido:1,fresas:0.25,pistachos:1|
+queso-batido-con-kiwi-y-anacardos|Queso batido con kiwi y anacardos|DM|queso_batido:1,kiwi:0.5,anacardos:1|
+queso-batido-con-arandanos-y-cacahuetes|Queso batido con arándanos y cacahuetes|DM|queso_batido:1,arandanos:0.25,cacahuetes:1|
+queso-batido-con-mango-y-pipas|Queso batido con mango y pipas|DM|queso_batido:1,mango:0.5,pipas:1|
+queso-batido-con-pina-y-almendras|Queso batido con piña y almendras|DM|queso_batido:1,pina:0.5,almendras:1|
+requeson-con-platano-y-pipas|Requesón con plátano y pipas|DM|requeson:1,platano:0.5,pipas:1|
+requeson-con-manzana-y-almendras|Requesón con manzana y almendras|DM|requeson:1,manzana:0.5,almendras:1|
+requeson-con-naranja-y-nueces|Requesón con naranja y nueces|DM|requeson:1,naranja:0.333333,nueces:1|
+requeson-con-mandarinas-y-avellanas|Requesón con mandarinas y avellanas|DM|requeson:1,mandarina:0.4,avellanas:1|
+requeson-con-pera-y-pistachos|Requesón con pera y pistachos|DM|requeson:1,pera:0.5,pistachos:1|
+requeson-con-melocoton-y-anacardos|Requesón con melocotón y anacardos|DM|requeson:1,melocoton:0.333333,anacardos:1|
+requeson-con-uvas-y-cacahuetes|Requesón con uvas y cacahuetes|DM|requeson:1,uvas:0.5,cacahuetes:1|
+requeson-con-fresas-y-pipas|Requesón con fresas y pipas|DM|requeson:1,fresas:0.25,pipas:1|
+requeson-con-kiwi-y-almendras|Requesón con kiwi y almendras|DM|requeson:1,kiwi:0.5,almendras:1|
+requeson-con-arandanos-y-nueces|Requesón con arándanos y nueces|DM|requeson:1,arandanos:0.25,nueces:1|
+requeson-con-mango-y-avellanas|Requesón con mango y avellanas|DM|requeson:1,mango:0.5,avellanas:1|
+requeson-con-pina-y-pistachos|Requesón con piña y pistachos|DM|requeson:1,pina:0.5,pistachos:1|

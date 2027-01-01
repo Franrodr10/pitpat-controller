@@ -13,12 +13,17 @@ import androidx.room.RoomDatabase
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import io.github.franrodr10.entrenos.motor.Alimento
+import io.github.franrodr10.entrenos.motor.Catalogo
 import io.github.franrodr10.entrenos.motor.Diario
 import io.github.franrodr10.entrenos.motor.Dolor
 import io.github.franrodr10.entrenos.motor.Foco
+import io.github.franrodr10.entrenos.motor.Grupo
 import io.github.franrodr10.entrenos.motor.Hecha
+import io.github.franrodr10.entrenos.motor.Momento
 import io.github.franrodr10.entrenos.motor.PlanDieta
 import io.github.franrodr10.entrenos.motor.Planificada
+import io.github.franrodr10.entrenos.motor.Plato
 import io.github.franrodr10.entrenos.motor.SesionTipo
 import io.github.franrodr10.entrenos.motor.Tipo
 import kotlinx.coroutines.flow.Flow
@@ -89,9 +94,34 @@ data class FilaPropuesta(
     val respuesta: String? = null, val decidida: String? = null,
 )
 
-/** Los pasos de cada día, tal como los da Health Connect. El de hoy se va poniendo al día. */
+/** Los pasos de cada día, tal como los da Health Connect. El de hoy se va poniendo al día. [fuente] es la app que los contó. */
 @Entity(tableName = "paso")
-data class FilaPaso(@PrimaryKey val fecha: String, val pasos: Int)
+data class FilaPaso(@PrimaryKey val fecha: String, val pasos: Int, val fuente: String? = null)
+
+/** Un alimento que ha añadido Fran, con los datos de la etiqueta por 100 g. [queda]: lo que pesan, cocinados, 100 g en crudo. */
+@Entity(tableName = "alimento")
+data class FilaAlimento(@PrimaryKey(autoGenerate = true) val id: Long = 0, val nombre: String, val grupo: String, val proteina: Double, val hidratos: Double, val grasa: Double, val queda: Int? = null) {
+    val clave get() = "$MIO$id"
+    fun motor(): Alimento? = Alimento.propio(clave, nombre, Grupo.valueOf(grupo), proteina, hidratos, grasa, queda)
+}
+
+/** Un plato de Fran. Los ingredientes van como «arroz:2,pollo:1.5», en porciones. */
+@Entity(tableName = "plato")
+data class FilaPlato(@PrimaryKey(autoGenerate = true) val id: Long = 0, val nombre: String, val momentos: String, val ingredientes: String, val nota: String = "") {
+    val clave get() = "$MIO$id"
+    fun motor(c: Catalogo) = Plato(clave, nombre, Catalogo.momentos(momentos), Catalogo.leerIngredientes(ingredientes, c::alimento), nota, propio = true)
+}
+
+@Entity(tableName = "favorito")
+data class FilaFavorito(@PrimaryKey val plato: String)
+
+/** Lo que toca en una comida de un día, ya con sus cantidades. [firma] dice para qué reparto se calculó. */
+@Entity(tableName = "menu", primaryKeys = ["fecha", "momento"])
+data class FilaMenu(val fecha: String, val momento: String, val plato: String, val nombre: String, val ingredientes: String, /** Lo ha elegido Fran. */ val elegido: Boolean, val firma: String) {
+    fun motor(c: Catalogo): Plato { val m = Momento.valueOf(momento); return Plato(plato, nombre, setOf(m), Catalogo.leerIngredientes(ingredientes, c::alimento), c.plato(plato)?.nota.orEmpty(), plato.startsWith(MIO)) }
+}
+
+const val MIO = "mio-"
 
 /** Meta, fase, umbrales y avisos. Van en la base para que entren en la copia. */
 @Entity(tableName = "ajuste")
@@ -137,6 +167,7 @@ interface Consultas {
     @Query("DELETE FROM dieta WHERE desde > :hoy") suspend fun borrarDietasFuturas(hoy: String)
 
     @Query("SELECT * FROM cena ORDER BY fecha") fun verCenas(): Flow<List<FilaCena>>
+    @Query("SELECT * FROM cena ORDER BY fecha") suspend fun cenas(): List<FilaCena>
     @Upsert suspend fun guardar(fila: FilaCena)
     @Query("DELETE FROM cena WHERE fecha = :fecha") suspend fun borrarCena(fecha: String)
 
@@ -150,6 +181,27 @@ interface Consultas {
     @Upsert suspend fun guardarPasos(filas: List<FilaPaso>)
     @Query("DELETE FROM paso") suspend fun borrarPasos()
 
+    @Query("SELECT * FROM alimento ORDER BY nombre") fun verAlimentos(): Flow<List<FilaAlimento>>
+    @Query("SELECT * FROM alimento ORDER BY nombre") suspend fun alimentos(): List<FilaAlimento>
+    @Upsert suspend fun guardar(fila: FilaAlimento)
+    @Query("DELETE FROM alimento WHERE id = :id") suspend fun borrarAlimento(id: Long)
+
+    @Query("SELECT * FROM plato ORDER BY nombre") fun verPlatos(): Flow<List<FilaPlato>>
+    @Query("SELECT * FROM plato ORDER BY nombre") suspend fun platos(): List<FilaPlato>
+    @Upsert suspend fun guardar(fila: FilaPlato): Long
+    @Query("DELETE FROM plato WHERE id = :id") suspend fun borrarPlato(id: Long)
+
+    @Query("SELECT * FROM favorito") fun verFavoritos(): Flow<List<FilaFavorito>>
+    @Query("SELECT * FROM favorito") suspend fun favoritos(): List<FilaFavorito>
+    @Upsert suspend fun guardar(fila: FilaFavorito)
+    @Query("DELETE FROM favorito WHERE plato = :plato") suspend fun borrarFavorito(plato: String)
+
+    @Query("SELECT * FROM menu WHERE fecha >= :desde ORDER BY fecha") fun verMenus(desde: String): Flow<List<FilaMenu>>
+    @Query("SELECT * FROM menu WHERE fecha >= :desde ORDER BY fecha") suspend fun menus(desde: String): List<FilaMenu>
+    @Upsert suspend fun guardarMenu(filas: List<FilaMenu>)
+    @Query("DELETE FROM menu WHERE fecha = :fecha") suspend fun borrarMenu(fecha: String)
+    @Query("DELETE FROM menu WHERE fecha < :antes") suspend fun borrarMenusViejos(antes: String)
+
     @Query("SELECT * FROM ajuste") fun verAjustes(): Flow<List<FilaAjuste>>
     @Query("SELECT * FROM ajuste") suspend fun ajustes(): List<FilaAjuste>
     @Upsert suspend fun guardar(fila: FilaAjuste)
@@ -160,21 +212,33 @@ interface Consultas {
     entities = [
         FilaPlantilla::class, FilaSemana::class, FilaPlanificada::class, FilaHecha::class, FilaDolor::class, FilaDiario::class,
         FilaDieta::class, FilaCena::class, FilaPropuesta::class, FilaAjuste::class, FilaPaso::class,
+        FilaAlimento::class, FilaPlato::class, FilaFavorito::class, FilaMenu::class,
     ],
-    version = 2,
+    version = 3,
 )
 abstract class Base : RoomDatabase() {
     abstract fun consultas(): Consultas
 
     companion object {
         /** Todo lo que entra en la copia de seguridad. */
-        val TABLAS = listOf("plantilla", "semana", "planificada", "hecha", "dolor", "diario", "dieta", "cena", "propuesta", "ajuste", "paso")
+        val TABLAS = listOf("plantilla", "semana", "planificada", "hecha", "dolor", "diario", "dieta", "cena", "propuesta", "ajuste", "paso", "alimento", "plato", "favorito", "menu")
 
         /** De la 1.0 a la 1.1: solo se añade la tabla de pasos. */
         private val DE_1_A_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("CREATE TABLE IF NOT EXISTS `paso` (`fecha` TEXT NOT NULL, `pasos` INTEGER NOT NULL, PRIMARY KEY(`fecha`))")
         }
 
-        fun abrir(contexto: Context, nombre: String = "entrenos.db"): Base = Room.databaseBuilder(contexto, Base::class.java, nombre).addMigrations(DE_1_A_2).build()
+        /** De la 1.1 a la 1.2: de dónde salen los pasos, los platos y el menú de cada día. */
+        private val DE_2_A_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) = listOf(
+                "ALTER TABLE `paso` ADD COLUMN `fuente` TEXT",
+                "CREATE TABLE IF NOT EXISTS `alimento` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nombre` TEXT NOT NULL, `grupo` TEXT NOT NULL, `proteina` REAL NOT NULL, `hidratos` REAL NOT NULL, `grasa` REAL NOT NULL, `queda` INTEGER)",
+                "CREATE TABLE IF NOT EXISTS `plato` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nombre` TEXT NOT NULL, `momentos` TEXT NOT NULL, `ingredientes` TEXT NOT NULL, `nota` TEXT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS `favorito` (`plato` TEXT NOT NULL, PRIMARY KEY(`plato`))",
+                "CREATE TABLE IF NOT EXISTS `menu` (`fecha` TEXT NOT NULL, `momento` TEXT NOT NULL, `plato` TEXT NOT NULL, `nombre` TEXT NOT NULL, `ingredientes` TEXT NOT NULL, `elegido` INTEGER NOT NULL, `firma` TEXT NOT NULL, PRIMARY KEY(`fecha`, `momento`))",
+            ).forEach(db::execSQL)
+        }
+
+        fun abrir(contexto: Context, nombre: String = "entrenos.db"): Base = Room.databaseBuilder(contexto, Base::class.java, nombre).addMigrations(DE_1_A_2, DE_2_A_3).build()
     }
 }

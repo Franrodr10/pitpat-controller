@@ -28,11 +28,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,35 @@ private enum class Seccion(val texto: String) { HOY("Hoy"), SEMANA("Semana"), PR
 sealed interface Encima {
     data class Registrar(val planificada: Long? = null, val hecha: Long? = null) : Encima
     data object Propuestas : Encima
+    /** Un plato del catálogo o, con [fecha] y [momento], el que toca ese día. */
+    data class Plato(val id: String, val fecha: String? = null, val momento: String? = null) : Encima
+    data class Cambiar(val fecha: String, val momento: String) : Encima
+    data class EditarPlato(val id: String?, val copia: Boolean = false) : Encima
+    data class EditarAlimento(val id: String?) : Encima
+
+    /** Como texto, para que Android lo recuerde si cierra la app por detrás. */
+    fun escribir(): String = when (this) {
+        is Registrar -> "registrar|${planificada ?: ""}|${hecha ?: ""}"
+        Propuestas -> "propuestas"
+        is Plato -> "plato|$id|${fecha ?: ""}|${momento ?: ""}"
+        is Cambiar -> "cambiar|$fecha|$momento"
+        is EditarPlato -> "editar|${id ?: ""}|${if (copia) "copia" else ""}"
+        is EditarAlimento -> "alimento|${id ?: ""}"
+    }
+
+    companion object {
+        fun leer(t: String): Encima {
+            val c = t.split("|"); fun o(i: Int) = c[i].takeIf { it.isNotEmpty() }
+            return when (c[0]) {
+                "registrar" -> Registrar(o(1)?.toLong(), o(2)?.toLong())
+                "plato" -> Plato(c[1], o(2), o(3))
+                "cambiar" -> Cambiar(c[1], c[2])
+                "editar" -> EditarPlato(o(1), c[2] == "copia")
+                "alimento" -> EditarAlimento(o(1))
+                else -> Propuestas
+            }
+        }
+    }
 }
 
 @Composable
@@ -70,8 +101,12 @@ fun Pantalla(modelo: ModeloVista) = Tema {
         val pedida by modelo.registrar.collectAsStateWithLifecycle()
         val d = datos ?: return@Surface
         var seccion by rememberSaveable { mutableStateOf(Seccion.HOY) }
-        var registro by rememberSaveable { mutableStateOf<String?>(null) }
-        fun abrir(e: Encima?) { registro = when (e) { null -> null; Encima.Propuestas -> "propuestas"; is Encima.Registrar -> "${e.planificada ?: ""}|${e.hecha ?: ""}" } }
+        // Lo abierto encima, una pantalla por línea: atrás quita la última.
+        var pila by rememberSaveable { mutableStateOf("") }
+        val encima = pila.substringAfterLast('\n').takeIf { it.isNotEmpty() }
+        fun abrir(e: Encima) { pila = if (pila.isEmpty()) e.escribir() else "$pila\n${e.escribir()}" }
+        fun cerrar() { pila = pila.substringBeforeLast('\n', "") }
+        val guardado = rememberSaveableStateHolder()
 
         LaunchedEffect(pedida, d.ajustes.meta) {
             pedida?.let { id ->
@@ -85,13 +120,19 @@ fun Pantalla(modelo: ModeloVista) = Tema {
         when {
             d.ajustes.meta == null -> Principio(modelo)
             !d.ajustes.semanaRevisada -> RevisarSemana(d, modelo)
-            registro == "propuestas" -> { BackHandler { registro = null }; PantallaPropuestas(d, modelo) { registro = null } }
-            registro != null -> {
-                BackHandler { registro = null }
-                val (p, h) = registro!!.split("|").map { it.toLongOrNull() }
-                Registrar(d, modelo, p, h) { registro = null }
+            encima != null -> guardado.SaveableStateProvider(pila) {
+                BackHandler { cerrar() }
+                when (val e = Encima.leer(encima)) {
+                    Encima.Propuestas -> PantallaPropuestas(d, modelo) { cerrar() }
+                    is Encima.Registrar -> Registrar(d, modelo, e.planificada, e.hecha) { cerrar() }
+                    is Encima.Plato -> VerPlato(d, modelo, e, ::abrir) { cerrar() }
+                    is Encima.Cambiar -> CambiarComida(d, modelo, e) { cerrar() }
+                    is Encima.EditarPlato -> EditarPlato(d, modelo, e, ::abrir) { cerrar() }
+                    is Encima.EditarAlimento -> EditarAlimento(d, modelo, e.id) { cerrar() }
+                }
+                DisposableEffect(Unit) { val suya = pila; onDispose { if (!pila.startsWith(suya)) guardado.removeState(suya) } }
             }
-            else -> Scaffold(
+            else -> guardado.SaveableStateProvider("secciones") { Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
@@ -101,14 +142,14 @@ fun Pantalla(modelo: ModeloVista) = Tema {
             ) { margen ->
                 Box(Modifier.padding(margen).consumeWindowInsets(margen)) {
                     when (seccion) {
-                        Seccion.HOY -> PantallaHoy(d, modelo, ::abrir) { seccion = Seccion.AJUSTES }
+                        Seccion.HOY -> PantallaHoy(d, modelo, ::abrir, { seccion = Seccion.DIETA }) { seccion = Seccion.AJUSTES }
                         Seccion.SEMANA -> PantallaSemana(d, modelo, ::abrir)
                         Seccion.PROGRESO -> PantallaProgreso(d)
-                        Seccion.DIETA -> PantallaDieta(d, modelo)
+                        Seccion.DIETA -> PantallaDieta(d, modelo, ::abrir)
                         Seccion.AJUSTES -> PantallaAjustes(d, modelo) { abrir(Encima.Propuestas) }
                     }
                 }
-            }
+            } }
         }
 
         // Lo que acaba de cambiar un botón, con la opción de volver atrás.
@@ -121,7 +162,7 @@ fun Pantalla(modelo: ModeloVista) = Tema {
                 if (r == SnackbarResult.ActionPerformed) modelo.deshacer()
             }
         }
-        Box(Modifier.fillMaxSize().systemBarsPadding().padding(bottom = if (registro == null) 80.dp else 0.dp), Alignment.BottomCenter) { SnackbarHost(franja) }
+        Box(Modifier.fillMaxSize().systemBarsPadding().padding(bottom = if (encima == null) 80.dp else 0.dp), Alignment.BottomCenter) { SnackbarHost(franja) }
 
         // Cifrar tarda un momento a propósito: así probar contraseñas al azar sale carísimo.
         if (ocupado) AlertDialog({}, confirmButton = {}, text = { Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Text("Un momento…", style = MaterialTheme.typography.bodyLarge) } })

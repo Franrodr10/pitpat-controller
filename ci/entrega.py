@@ -40,4 +40,9 @@ for i in range(6):
     time.sleep(3); foto(f'94-permiso-{i}')
 time.sleep(3); foto('95-tras-el-permiso'); t = [n.get('text') for n in nodos() if n.get('text')]; print('Después:', t)
 ok = any('Todavía no ha llegado ninguno' in x or 'lo que es normal para ti' in x or 'sumo una mano' in x or 'por encima' in x for x in t)
-print('BIEN: el permiso de pasos se da desde la app' if ok else 'MAL: el permiso de pasos'); sys.exit(0 if ok else 1)
+if not ok: print('MAL: el permiso de pasos'); sys.exit(1)
+tocar('Dieta'); time.sleep(3); foto('96-entrega-menu'); menu = [n.get('text') for n in nodos() if n.get('text')]; print('Menú:', menu)
+tocar('Platos'); time.sleep(2); foto('97-entrega-platos'); platos = [n.get('text') for n in nodos() if n.get('text')]
+tocar('Porciones'); time.sleep(2); foto('98-entrega-porciones')
+ok = 'Desayuno' in menu and any(' g ' in x for x in menu) and '638 platos' in platos
+print('BIEN: el permiso de pasos se da desde la app, y hay menú y platos' if ok else 'MAL: menú o platos'); sys.exit(0 if ok else 1)

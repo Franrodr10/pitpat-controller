@@ -88,6 +88,8 @@ internal fun PantallaSemana(d: Datos, modelo: ModeloVista, abrir: (Encima) -> Un
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(DIAS[dia.dayOfWeek.value - 1], style = MaterialTheme.typography.titleMedium, color = if (dia == d.hoy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                     Secundario(if (dia == d.hoy) "  ${dia.dayOfMonth} · hoy" else "  ${dia.dayOfMonth}", Modifier.weight(1f))
+                    if (d.ajustes.usarPasos && dia <= d.hoy) (d.andado.dias[dia] ?: if (dia == d.hoy) 0 else null)?.let { n -> Text("${miles(n)} pasos", Modifier.padding(end = if (dia < d.hoy) 0.dp else 4.dp), style = MaterialTheme.typography.bodyMedium.merge(Cifras)) }
+                        ?: Secundario("sin pasos guardados")
                     if (dia >= d.hoy) IconButton({ editando = -dia.dayOfWeek.value.toLong() }) { Icon(Icons.Filled.Add, "Añadir sesión el ${DIAS[dia.dayOfWeek.value - 1].lowercase()}") }
                 }
                 if (hechas.isEmpty() && planes.isEmpty()) Secundario("Descanso", Modifier.padding(bottom = 12.dp))
