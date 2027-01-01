@@ -20,7 +20,7 @@ jobs:
       - name: Pruebas, revisión de código y APK
         run: |
           set -o pipefail; mkdir -p salida
-          ./gradlew :motor-entrenos:test :comun:testReleaseUnitTest :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest :entrenos:assembleRelease :entrenos:lintRelease --stacktrace 2>&1 | tee salida/compilacion.txt
+          ./gradlew :motor-entrenos:test :comun:testDebugUnitTest :entrenos:assembleDebug :entrenos:assembleDebugAndroidTest :entrenos:assembleRelease :entrenos:lintRelease --stacktrace 2>&1 | tee salida/compilacion.txt
       - name: Permisos del APK de entrega
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/3* | sort -V | tail -1)
@@ -47,7 +47,7 @@ jobs:
       - name: Devolver los resultados
         if: always()
         run: |
-          mkdir -p salida; cp motor-entrenos/build/test-results/test/*.xml comun/build/test-results/testReleaseUnitTest/*.xml salida/ 2>/dev/null || true
+          mkdir -p salida; cp motor-entrenos/build/test-results/test/*.xml comun/build/test-results/testDebugUnitTest/*.xml salida/ 2>/dev/null || true
           cp entrenos/build/reports/lint-results-release.txt salida/lint.txt 2>/dev/null || true
           cp -r entrenos/schemas salida/ 2>/dev/null || true
           rm -f salida/entrega-prueba.apk*; cd salida && git init -q -b apps-fran-salida-entrenos && git add -A
