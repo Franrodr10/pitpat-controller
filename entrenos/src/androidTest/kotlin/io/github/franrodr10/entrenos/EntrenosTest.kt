@@ -71,6 +71,8 @@ class EntrenosTest {
     }
 
     private val avisos get() = app.getSystemService(NotificationManager::class.java)
+    /** Android los quita con un poco de retraso. */
+    private fun quitarAvisos() { avisos.cancelAll(); regla.waitUntil(5_000) { avisos.activeNotifications.isEmpty() } }
     private fun ponerHora(dia: LocalDate, h: Int, m: Int) { EntrenosApp.reloj = ZoneId.systemDefault().let { Clock.fixed(dia.atTime(h, m).atZone(it).toInstant(), it) } }
     private fun abrir() { actividad = instrumentacion.startActivitySync(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity }
     private fun cerrar() { actividad?.let { a -> instrumentacion.runOnMainSync { a.finishAndRemoveTask() } }; actividad = null; instrumentacion.waitForIdleSync() }
@@ -250,7 +252,7 @@ class EntrenosTest {
         }
         regla.waitUntil(5_000) { avisos.activeNotifications.isNotEmpty() }
         assertEquals("¿Qué tal el BJJ?", avisos.activeNotifications.single().notification.extras.getString("android.title"))
-        runBlocking { avisos.cancelAll(); Recordatorio.avisar(app); assertEquals("solo una vez", 0, avisos.activeNotifications.size) }
+        runBlocking { quitarAvisos(); Recordatorio.avisar(app); assertEquals("solo una vez", 0, avisos.activeNotifications.size) }
 
         // Tocarlo desde la cortina abre el registro de esa sesión.
         runBlocking { consultas.planificadas().first().let { consultas.guardar(it.copy(avisada = false)) }; Recordatorio.avisar(app) }
@@ -266,9 +268,10 @@ class EntrenosTest {
 
         // Aviso diario: apagado al principio; encendido, a su hora y solo si falta el registro.
         runBlocking {
-            avisos.cancelAll(); ponerHora(martes.plusDays(1), 8, 0); app.gestor.ponerAvisoDiario(LocalTime.of(8, 0)); Recordatorio.avisar(app)
+            quitarAvisos(); ponerHora(martes.plusDays(1), 8, 0); app.gestor.ponerAvisoDiario(LocalTime.of(8, 0)); Recordatorio.avisar(app)
+            regla.waitUntil(5_000) { avisos.activeNotifications.isNotEmpty() }
             assertEquals("Registro de hoy", avisos.activeNotifications.single().notification.extras.getString("android.title"))
-            avisos.cancelAll(); app.gestor.apuntarDia(martes.plusDays(1)) { it.copy(sueno = 7.0) }; Recordatorio.avisar(app); assertEquals(0, avisos.activeNotifications.size)
+            quitarAvisos(); app.gestor.apuntarDia(martes.plusDays(1)) { it.copy(sueno = 7.0) }; Recordatorio.avisar(app); assertEquals(0, avisos.activeNotifications.size)
             assertEquals("el siguiente, mañana", martes.plusDays(2).atTime(8, 0), Recordatorio.siguiente(app))
         }
     }
