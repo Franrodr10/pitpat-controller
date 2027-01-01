@@ -12,9 +12,6 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am instrument -w $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee $S/pruebas-emulador.txt
 grep -qE "^OK \(" $S/pruebas-emulador.txt || FALLO=1
-# La copia es lo único que no se puede permitir fallar a veces: se repite.
-for i in 1 2 3 4; do adb shell am instrument -w -e class $PKG.EntrenosTest $PKG.test/androidx.test.runner.AndroidJUnitRunner > $S/copia-$i.txt; grep -qE "^OK \(" $S/copia-$i.txt || { FALLO=1; echo "la copia falla en la vuelta $i"; }; done | tee $S/copia.txt
-grep -q falla $S/copia.txt && FALLO=1
 adb pull /data/media/0/Android/data/$PKG/files/fotos/. $S/capturas/ >/dev/null 2>&1 || true
 adb logcat -d -t 4000 > $S/registro.txt; grep -A25 "FATAL EXCEPTION" $S/registro.txt > $S/caidas.txt || true
 adb uninstall $PKG.test; adb uninstall $PKG

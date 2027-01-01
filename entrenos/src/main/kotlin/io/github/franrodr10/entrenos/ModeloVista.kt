@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -106,6 +107,8 @@ class ModeloVista(aplicacion: Application) : AndroidViewModel(aplicacion) {
                 Aviso("No se puede abrir", e.message.orEmpty())
             } catch (e: IllegalArgumentException) {
                 Aviso("No se puede abrir", e.message.orEmpty())
+            } catch (_: IOException) {
+                Aviso("No se puede usar ese archivo", "Elige otra carpeta y vuelve a probar. No se ha cambiado nada.")
             } catch (e: Exception) {
                 Aviso("No ha salido bien", "No se ha cambiado nada (${e.javaClass.simpleName}).")
             } finally {

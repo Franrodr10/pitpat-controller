@@ -283,6 +283,8 @@ class EntrenosTest {
         empezado(); runBlocking { historia(); app.gestor.ponerUmbral("sobrecarga", "40") }
         val antes = volcado()
         val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, "entrenos-prueba.copia"); put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream") })!!
+        // Con el archivo ya creado, como lo deja el selector de Android: una entrada sin archivo la borra el sistema al repasar el almacenamiento.
+        app.contentResolver.openOutputStream(uri)!!.use { it.write(1) }
         val guardar = elector(Intent.ACTION_CREATE_DOCUMENT, uri); val recuperar = elector(Intent.ACTION_OPEN_DOCUMENT, uri)
         try {
             abrir(); tocar("Ajustes"); esperar("Semana tipo"); foto("50-ajustes"); bajarA("Cuándo te propongo algo"); foto("51-umbrales"); bajarA("Borrar todo"); foto("52-copia")
