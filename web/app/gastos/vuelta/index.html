@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Volver a Gastos</title>
+    <link rel="stylesheet" href="../estilo.css" />
+  </head>
+  <body>
+    <main>
+      <div id="lista" hidden>
+        <h1 id="titulo">Permiso concedido</h1>
+        <p id="texto">Falta un paso: vuelve a la app para que lea tus movimientos.</p>
+        <a class="boton" id="volver" href="#">Volver a Gastos</a>
+        <button class="boton segundo" id="copiar" type="button">Copiar la dirección</button>
+        <p class="apagado" id="ayuda">Si el primer botón no hace nada, copia la dirección y pégala en la app, en «He dado permiso y no he vuelto a la app».</p>
+      </div>
+      <div id="vacia">
+        <h1>Gastos</h1>
+        <p>Esta página solo sirve para volver a la app Gastos después de dar permiso en la web del banco.</p>
+      </div>
+    </main>
+    <script src="vuelta.js"></script>
+  </body>
+</html>
