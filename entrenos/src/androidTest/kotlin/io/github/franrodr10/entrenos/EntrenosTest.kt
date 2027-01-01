@@ -239,8 +239,8 @@ class EntrenosTest {
 
         // Cena el viernes: se compensa el miércoles... y el domingo, que son los descansos más cercanos.
         regla.waitUntil(15_000) { !hay("Deshacer") }
-        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("150 g cocido"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
-        bajarA("Una palma de proteína"); foto("37-porciones-2"); bajarA("Un puño de verdura"); foto("38-porciones-3"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
+        tocar("Dieta"); esperar("Día de entreno"); foto("30-dieta"); bajarA("Una palma de proteína"); foto("35-porciones"); tocar("Arroz"); esperar("Una mano de hidratos: 150 g cocido"); foto("36-porcion-grande"); tocar("Una mano de hidratos: 150 g cocido", true); regla.waitUntil(5_000) { !hay("Una mano de hidratos: 150") }
+        bajarA("Un pulgar de grasa"); foto("37-porciones-2"); bajarA("Una copa de vino cuenta"); foto("38-porciones-3"); bajarA("Tengo una cena"); tocar("Tengo una cena"); esperar("¿Qué día?"); foto("31-cena"); tocar("Vie 12"); tocar("Guardar")
         esperar("Disfruta la cena"); foto("32-cena-guardada"); tocar("Entendido")
         assertEquals(listOf(LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 14)), compensaciones())
         bajarA("Comidas que siempre valen"); foto("33-dieta-abajo")
