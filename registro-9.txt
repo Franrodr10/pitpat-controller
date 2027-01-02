@@ -1,0 +1,6 @@
+00:20:57 | INFO: Data are loaded, start creating Blender stuff
+00:20:57 | INFO: Blender create Mesh node Mesh
+00:20:57 | INFO: glTF import finished in 0.02s
+01:02.701  render           | Saved: 'f_sardinas.png'
+sardina 20.1 g
+LISTO sardinas 62 s

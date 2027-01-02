@@ -1,0 +1,6 @@
+00:21:03 | INFO: Data are loaded, start creating Blender stuff
+00:21:03 | INFO: Blender create Mesh node Mesh
+00:21:03 | INFO: glTF import finished in 0.02s
+01:12.728  render           | Saved: 'f_melon.png'
+tajada de melón 5192 ml
+LISTO melon 72 s

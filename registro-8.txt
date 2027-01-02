@@ -1,0 +1,6 @@
+00:20:57 | INFO: Data are loaded, start creating Blender stuff
+00:20:57 | INFO: Blender create Mesh node Mesh
+00:20:57 | INFO: glTF import finished in 0.02s
+04:16.745  render           | Saved: 'f_alubias.png'
+alubia 0.71 g
+LISTO alubias 256 s

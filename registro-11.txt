@@ -1,0 +1,6 @@
+00:20:59 | INFO: Data are loaded, start creating Blender stuff
+00:20:59 | INFO: Blender create Mesh node Mesh
+00:20:59 | INFO: glTF import finished in 0.02s
+01:35.750  render           | Saved: 'f_gnocchi.png'
+ñoqui 6.0 g
+LISTO gnocchi 95 s

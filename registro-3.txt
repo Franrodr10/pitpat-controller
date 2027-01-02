@@ -1,0 +1,6 @@
+00:20:59 | INFO: Data are loaded, start creating Blender stuff
+00:20:59 | INFO: Blender create Mesh node Mesh
+00:20:59 | INFO: glTF import finished in 0.02s
+01:02.428  render           | Saved: 'f_berenjena.png'
+berenjena 106 g
+LISTO berenjena 62 s

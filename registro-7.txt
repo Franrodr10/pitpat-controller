@@ -1,0 +1,6 @@
+00:21:01 | INFO: Data are loaded, start creating Blender stuff
+00:21:01 | INFO: Blender create Mesh node Mesh
+00:21:01 | INFO: glTF import finished in 0.01s
+00:46.495  render           | Saved: 'f_kiwi.png'
+kiwi entero 81 g con piel
+LISTO kiwi 46 s

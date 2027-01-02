@@ -1,0 +1,6 @@
+00:21:04 | INFO: Data are loaded, start creating Blender stuff
+00:21:04 | INFO: Blender create Mesh node Mesh
+00:21:04 | INFO: glTF import finished in 0.02s
+01:05.647  render           | Saved: 'f_pepino.png'
+pepino 116 g
+LISTO pepino 65 s

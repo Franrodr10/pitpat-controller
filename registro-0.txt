@@ -1,0 +1,6 @@
+00:20:54 | INFO: Data are loaded, start creating Blender stuff
+00:20:54 | INFO: Blender create Mesh node Mesh
+00:20:54 | INFO: glTF import finished in 0.01s
+00:53.068  render           | Saved: 'f_nueces.png'
+media nuez 2.1 g
+LISTO nueces 53 s

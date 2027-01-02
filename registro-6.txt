@@ -1,0 +1,6 @@
+00:21:06 | INFO: Data are loaded, start creating Blender stuff
+00:21:06 | INFO: Blender create Mesh node Mesh
+00:21:06 | INFO: glTF import finished in 0.01s
+01:34.246  render           | Saved: 'f_gambas.png'
+gamba 7.1 g
+LISTO gambas 94 s

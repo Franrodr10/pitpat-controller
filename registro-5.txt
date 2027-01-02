@@ -1,0 +1,6 @@
+00:20:57 | INFO: Data are loaded, start creating Blender stuff
+00:20:57 | INFO: Blender create Mesh node Mesh
+00:20:57 | INFO: glTF import finished in 0.01s
+01:14.429  render           | Saved: 'f_anacardos.png'
+anacardo 1.26 g
+LISTO anacardos 74 s

@@ -1,0 +1,6 @@
+00:20:57 | INFO: Data are loaded, start creating Blender stuff
+00:20:57 | INFO: Blender create Mesh node Mesh
+00:20:57 | INFO: glTF import finished in 0.02s
+01:11.569  render           | Saved: 'f_judias_verdes.png'
+judía 6.8 g
+LISTO judias_verdes 71 s
