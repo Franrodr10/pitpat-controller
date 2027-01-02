@@ -1,0 +1,15 @@
+El enlace entrega el mismo archivo: Entrenos-1.2.0 233c82b0201198cf63c88a81bd9494d9eeee315ef8116377df74efefb0692c89  -
+El enlace entrega el mismo archivo: Gastos-0.2.0 df1858fc2f481f0dcc522035a6b87f5c49ce9d32cf498c9248a0300d1cb376f0  -
+El enlace entrega el mismo archivo: Lector-1.0.0 bea2597d2aba4f12aa9c953c6b188f8f13e6068be3956eef9695697d8b74193e  -
+BIEN: la 0.1 había creado sus datos
+BIEN: Gastos 0.2 se instala encima de la 0.1
+BIEN: Gastos abre y avisa de que falta el lector
+BIEN: no queda nada de la 0.1
+BIEN: la línea del ordenador llega al final
+BIEN: el lector queda leyendo y con los textos completos
+BIEN: Gastos ve el lector
+BIEN: la 1.1 está en marcha y con datos
+BIEN: Entrenos 1.2 se instala encima de la 1.1
+BIEN: y sigue donde estaba, con sus datos
+BIEN: con el menú de hoy ya puesto
+fallo=0

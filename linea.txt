@@ -1,0 +1,4 @@
+Performing Streamed Install
+Success
+Added: io.github.franrodr10.lector
+LISTO
