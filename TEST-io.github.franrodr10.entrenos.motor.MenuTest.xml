@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.entrenos.motor.MenuTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2027-01-02T00:26:53.395Z" hostname="runnervmtxfie" time="0.988">
+  <properties/>
+  <testcase name="arroz y pollo con los gramos en crudo y cocinados" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.032"/>
+  <testcase name="un plato propio se guarda y se lee igual" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.006"/>
+  <testcase name="el catalogo es grande y esta entero" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.009"/>
+  <testcase name="el reparto suma lo del dia y no pone grasa antes de entrenar" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.021"/>
+  <testcase name="un alimento propio sale de su etiqueta" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.001"/>
+  <testcase name="cambiar una comida no mueve las demas y sigue cuadrando" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.061"/>
+  <testcase name="los favoritos salen mas y otra vuelta da otro menu" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.485"/>
+  <testcase name="la cena fuera deja esa comida libre" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.002"/>
+  <testcase name="el menu de cada dia cuadra con las porciones" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.367"/>
+  <testcase name="las piezas se dicen como en la cocina" classname="io.github.franrodr10.entrenos.motor.MenuTest" time="0.002"/>
+  <system-out><![CDATA[encajan 434 de 455
+favoritos: 12 frente a 5
+2027-01-04 Desayuno: Boniato asado con skyr y nueces · Boniato 450/430, Skyr o yogur griego 0 % 335, Nueces 30 Cuenta(proteina=1.0, carbohidrato=2.0, grasa=1.6, verdura=0.0)
+2027-01-04 Comida: Ternera a la plancha con macarrones y brócoli · Filete de ternera magra 220/175, Macarrones 150/365, Brócoli 195/180, Aceite de oliva 28 Cuenta(proteina=1.5, carbohidrato=2.5, grasa=2.0, verdura=1.5)
+2027-01-04 Merienda: Batido de plátano y avena · Proteína en polvo 45, Plátano 200, Copos de avena 30 Cuenta(proteina=0.999999, carbohidrato=1.5, grasa=0.0, verdura=0.0)
+2027-01-04 Cena: Sopa de pollo con fideos · Pechuga de pollo 225/165, Fideos de arroz 110/370, Zanahoria 120/110, Repollo o col 65/60, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=2.0, grasa=1.5, verdura=1.5)
+2027-01-05 Desayuno: Bol de avena proteico · Copos de avena 90, Proteína en polvo 45, Plátano 100, Nueces 30 Cuenta(proteina=0.999999, carbohidrato=2.0, grasa=1.6, verdura=0.0)
+2027-01-05 Comida: Arroz con pollo y brócoli · Pechuga de pollo 225/165, Arroz blanco 140/390, Brócoli 195/180, Aceite de oliva 28 Cuenta(proteina=1.5, carbohidrato=2.5, grasa=2.0, verdura=1.5)
+2027-01-05 Merienda: Skyr con mandarinas y avena · Skyr o yogur griego 0 % 335, Mandarinas 270, Copos de avena 45 Cuenta(proteina=1.0, carbohidrato=1.55, grasa=0.0, verdura=0.0)
+2027-01-05 Cena: Salmón con patata y espárragos · Salmón 165/155, Patata 500/430, Espárragos 195/175, Merluza 95/75 Cuenta(proteina=1.5, carbohidrato=2.0, grasa=1.5, verdura=1.5)
+2027-01-06 Desayuno: Avena con manzana y nueces · Copos de avena 60, Claras de huevo 310, Manzana 165, Nueces 20 Cuenta(proteina=1.0, carbohidrato=1.5, grasa=1.0, verdura=0.0)
+2027-01-06 Comida: Atún a la plancha con quinoa y berenjena · Atún fresco 210/175, Quinoa 175/525, Berenjena 320/250, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=2.5, grasa=1.5, verdura=2.0)
+2027-01-06 Merienda: Batido con crema de cacahuete · Proteína en polvo 45, Plátano 100, Crema de cacahuete 25 Cuenta(proteina=0.999999, carbohidrato=0.5, grasa=1.0, verdura=0.0)
+2027-01-06 Cena: Hamburguesa de pollo completa · Pechuga de pollo 225/165, Pan de barra 120, Lechuga y hojas 70, Tomate 150, Queso curado 60 Cuenta(proteina=1.5, carbohidrato=1.5, grasa=1.5, verdura=2.0)
+2027-01-07 Desayuno: Tostadas de jamón serrano y tomate · Pan de barra 160, Jamón serrano 115, Tomate 75, Aceite de oliva 7 Cuenta(proteina=0.999999, carbohidrato=2.0, grasa=1.4999989999999999, verdura=0.5)
+2027-01-07 Comida: Bol de atún · Atún al natural 215, Arroz blanco 125/350, Maíz dulce 75, Tomate 75, Lechuga y hojas 35, Aguacate 180 Cuenta(proteina=1.6, carbohidrato=2.5, grasa=2.0, verdura=1.0)
+2027-01-07 Merienda: Boniato con queso cottage · Boniato 340/325, Queso cottage 275 Cuenta(proteina=1.0, carbohidrato=1.5, grasa=0.0, verdura=0.0)
+2027-01-07 Cena: Huevos rotos con jamón al horno · Huevos 160, Jamón serrano 40, Patata 500/430, Lechuga y hojas 105, Claras de huevo 155 Cuenta(proteina=1.4333330000000002, carbohidrato=2.0, grasa=1.5333330000000003, verdura=1.5)
+2027-01-08 Desayuno: Avena con chocolate y fresas · Copos de avena 75, Proteína en polvo 45, Fresas 145, Chocolate negro 85 % 25 Cuenta(proteina=0.999999, carbohidrato=1.5, grasa=0.999999, verdura=0.0)
+2027-01-08 Comida: Estofado de ternera con patatas · Filete de ternera magra 180/145, Patata 500/430, Zanahoria 240/220, Guisantes 160/145, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=2.5, grasa=1.5, verdura=2.0)
+2027-01-08 Merienda: Skyr con almendras y pera · Skyr o yogur griego 0 % 335, Pera 150, Almendras 25 Cuenta(proteina=1.0, carbohidrato=0.5, grasa=1.0, verdura=0.0)
+2027-01-08 Cena: Atún a la plancha con boniato y pimientos · Atún fresco 210/175, Boniato 340/325, Pimiento 300/250, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=1.5, grasa=1.5, verdura=2.0)
+2027-01-09 Desayuno: Tortitas de avena con fresas y chocolate · Copos de avena 90, Claras de huevo 310, Fresas 290, Chocolate negro 85 % 8 Cuenta(proteina=1.0, carbohidrato=2.0, grasa=0.333333, verdura=0.0)
+2027-01-09 Comida: Espaguetis carbonara ligera · Espaguetis 150/365, Huevos 160, Claras de huevo 80, Jamón cocido extra 115, Queso curado 40, Champiñones 225/145 Cuenta(proteina=1.516666, carbohidrato=2.5, grasa=2.5333330000000003, verdura=1.5)
+2027-01-09 Merienda: Batido de fresas y avena · Proteína en polvo 45, Fresas 145, Copos de avena 75 Cuenta(proteina=0.999999, carbohidrato=1.5, grasa=0.0, verdura=0.0)
+2027-01-09 Cena: Salteado de ternera con fideos · Filete de ternera magra 220/175, Fideos de arroz 110/370, Brócoli 130/120, Zanahoria 60/55, Aceite de oliva 28 Cuenta(proteina=1.5, carbohidrato=2.0, grasa=2.0, verdura=1.5)
+2027-01-10 Desayuno: Gachas de arroz con canela · Arroz blanco 85/235, Proteína en polvo 45, Almendras 25 Cuenta(proteina=0.999999, carbohidrato=1.5, grasa=1.0, verdura=0.0)
+2027-01-10 Comida: Bacalao al horno con quinoa y champiñones · Bacalao fresco 285/225, Quinoa 175/525, Champiñones 300/190, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=2.5, grasa=1.5, verdura=2.0)
+2027-01-10 Merienda: Skyr con fresas y almendras · Skyr o yogur griego 0 % 335, Fresas 290, Almendras 25 Cuenta(proteina=1.0, carbohidrato=0.5, grasa=1.0, verdura=0.0)
+2027-01-10 Cena: Pulpo con patata · Pulpo cocido 175, Patata 375/325, Lechuga y hojas 140, Aceite de oliva 21 Cuenta(proteina=1.5, carbohidrato=1.5, grasa=1.5, verdura=2.0)
+112 días, peor 0.20000000000000018, flojos 0, raciones enormes 0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

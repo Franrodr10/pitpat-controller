@@ -1,0 +1,269 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :gastos
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/gastos/build.gradle.kts:45:38: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Task :motor-entrenos:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :motor-entrenos:processResources
+> Task :motor-entrenos:processTestResources NO-SOURCE
+> Task :comun:preBuild UP-TO-DATE
+> Task :comun:preDebugBuild UP-TO-DATE
+> Task :comun:generateDebugResources
+> Task :comun:packageDebugResources
+> Task :comun:processDebugNavigationResources
+> Task :comun:preDebugUnitTestBuild UP-TO-DATE
+> Task :comun:javaPreCompileDebug
+> Task :entrenos:preBuild UP-TO-DATE
+> Task :entrenos:preDebugBuild UP-TO-DATE
+> Task :comun:javaPreCompileDebugUnitTest
+> Task :entrenos:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :entrenos:generateDebugBuildConfig
+> Task :entrenos:generateDebugResources
+> Task :comun:parseDebugLocalResources
+> Task :entrenos:packageDebugResources
+> Task :comun:generateDebugRFile
+> Task :entrenos:processDebugNavigationResources
+> Task :entrenos:parseDebugLocalResources
+> Task :comun:generateDebugUnitTestStubRFile
+> Task :entrenos:generateDebugRFile
+> Task :comun:compileDebugKotlin
+> Task :comun:compileDebugJavaWithJavac NO-SOURCE
+> Task :entrenos:javaPreCompileDebug
+> Task :comun:bundleLibRuntimeToJarDebug
+> Task :comun:processDebugJavaRes
+> Task :comun:generateDebugAssets UP-TO-DATE
+> Task :comun:bundleLibCompileToJarDebug
+> Task :comun:mergeDebugAssets
+> Task :entrenos:generateDebugAssets UP-TO-DATE
+> Task :entrenos:mergeDebugAssets
+> Task :entrenos:compressDebugAssets
+
+> Task :motor-entrenos:compileKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/motor-entrenos/src/main/kotlin/io/github/franrodr10/entrenos/motor/Reglas.kt:155:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/motor-entrenos/src/main/kotlin/io/github/franrodr10/entrenos/motor/Reglas.kt:155:131 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :comun:compileDebugUnitTestKotlin
+> Task :entrenos:generateDebugGlobalSynthetics
+> Task :motor-entrenos:compileJava NO-SOURCE
+> Task :motor-entrenos:classes
+> Task :motor-entrenos:jar
+> Task :comun:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :comun:processDebugUnitTestJavaRes
+> Task :motor-entrenos:compileTestKotlin
+> Task :comun:testDebugUnitTest
+> Task :motor-entrenos:compileTestJava NO-SOURCE
+> Task :motor-entrenos:testClasses UP-TO-DATE
+> Task :motor-entrenos:test
+> Task :entrenos:desugarDebugFileDependencies
+> Task :comun:bundleLibRuntimeToDirDebug
+> Task :entrenos:checkDebugDuplicateClasses
+> Task :comun:mapDebugSourceSetPaths
+> Task :entrenos:kspDebugKotlin
+> Task :entrenos:mergeExtDexDebug
+> Task :comun:compileDebugLibraryResources
+> Task :comun:writeDebugAarMetadata
+> Task :entrenos:mergeLibDexDebug
+> Task :entrenos:checkDebugAarMetadata
+> Task :entrenos:mapDebugSourceSetPaths
+> Task :entrenos:compileDebugNavigationResources
+> Task :entrenos:createDebugCompatibleScreenManifests
+> Task :comun:extractDeepLinksDebug
+> Task :comun:processDebugManifest
+> Task :entrenos:extractDeepLinksDebug
+> Task :entrenos:mergeDebugResources
+> Task :entrenos:processDebugMainManifest
+> Task :entrenos:processDebugManifest
+> Task :comun:mergeDebugJniLibFolders
+> Task :comun:mergeDebugNativeLibs NO-SOURCE
+> Task :entrenos:processDebugManifestForPackage
+> Task :comun:copyDebugJniLibsProjectOnly
+> Task :entrenos:mergeDebugJniLibFolders
+> Task :entrenos:mergeDebugNativeLibs
+
+> Task :entrenos:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :entrenos:processDebugResources
+> Task :entrenos:validateSigningDebug
+> Task :entrenos:writeDebugAppMetadata
+> Task :entrenos:writeDebugSigningConfigVersions
+> Task :entrenos:preDebugAndroidTestBuild SKIPPED
+> Task :entrenos:mergeDebugAndroidTestManifest
+> Task :entrenos:processDebugAndroidTestManifest
+> Task :entrenos:generateDebugAndroidTestBuildConfig
+> Task :entrenos:generateDebugAndroidTestResources FROM-CACHE
+> Task :entrenos:packageDebugAndroidTestResources
+> Task :entrenos:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :entrenos:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :entrenos:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :entrenos:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :entrenos:generateDebugAndroidTestRFile
+> Task :entrenos:mergeDebugAndroidTestAssets
+> Task :entrenos:compressDebugAndroidTestAssets FROM-CACHE
+> Task :entrenos:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :entrenos:checkDebugAndroidTestDuplicateClasses
+> Task :entrenos:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :entrenos:mergeLibDexDebugAndroidTest
+> Task :entrenos:checkDebugAndroidTestAarMetadata
+> Task :entrenos:mapDebugAndroidTestSourceSetPaths
+> Task :entrenos:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :entrenos:mergeDebugAndroidTestJniLibFolders
+> Task :entrenos:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :entrenos:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :entrenos:mergeDebugAndroidTestResources
+> Task :entrenos:validateSigningDebugAndroidTest
+> Task :entrenos:writeDebugAndroidTestSigningConfigVersions
+> Task :comun:preReleaseBuild UP-TO-DATE
+> Task :comun:mergeReleaseJniLibFolders
+> Task :comun:mergeReleaseNativeLibs NO-SOURCE
+> Task :comun:copyReleaseJniLibsProjectOnly
+> Task :entrenos:preReleaseBuild UP-TO-DATE
+> Task :entrenos:mergeReleaseJniLibFolders
+> Task :entrenos:mergeReleaseNativeLibs
+
+> Task :entrenos:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :entrenos:processDebugAndroidTestResources
+> Task :comun:generateReleaseResources FROM-CACHE
+> Task :entrenos:extractReleaseNativeSymbolTables
+> Task :comun:packageReleaseResources
+> Task :entrenos:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :comun:processReleaseNavigationResources FROM-CACHE
+> Task :comun:parseReleaseLocalResources FROM-CACHE
+> Task :entrenos:mergeExtDexDebugAndroidTest
+> Task :comun:generateReleaseRFile FROM-CACHE
+> Task :comun:javaPreCompileRelease FROM-CACHE
+> Task :entrenos:checkReleaseDuplicateClasses
+> Task :entrenos:generateReleaseBuildConfig
+> Task :entrenos:generateReleaseResources FROM-CACHE
+> Task :entrenos:packageReleaseResources
+> Task :entrenos:processReleaseNavigationResources FROM-CACHE
+> Task :entrenos:parseReleaseLocalResources FROM-CACHE
+> Task :entrenos:generateReleaseRFile FROM-CACHE
+> Task :entrenos:javaPreCompileRelease FROM-CACHE
+> Task :comun:mapReleaseSourceSetPaths
+> Task :comun:compileReleaseLibraryResources
+> Task :comun:writeReleaseAarMetadata
+> Task :entrenos:mapReleaseSourceSetPaths
+> Task :entrenos:compileReleaseNavigationResources FROM-CACHE
+> Task :entrenos:checkReleaseAarMetadata
+> Task :entrenos:createReleaseCompatibleScreenManifests
+> Task :comun:extractDeepLinksRelease FROM-CACHE
+> Task :comun:processReleaseManifest FROM-CACHE
+> Task :entrenos:extractDeepLinksRelease FROM-CACHE
+> Task :entrenos:processReleaseMainManifest
+> Task :entrenos:processReleaseManifest
+> Task :entrenos:processReleaseManifestForPackage
+> Task :entrenos:desugarReleaseFileDependencies
+> Task :entrenos:mergeReleaseStartupProfile
+> Task :entrenos:mergeReleaseResources
+> Task :comun:compileReleaseKotlin
+> Task :entrenos:compileDebugKotlin
+> Task :entrenos:mergeExtDexRelease
+> Task :entrenos:compileDebugJavaWithJavac
+> Task :entrenos:processDebugJavaRes
+> Task :entrenos:mergeDebugJavaResource
+> Task :entrenos:dexBuilderDebug
+> Task :comun:compileReleaseJavaWithJavac NO-SOURCE
+> Task :comun:bundleLibRuntimeToDirRelease
+> Task :entrenos:bundleDebugClassesToCompileJar
+> Task :comun:bundleLibCompileToJarRelease
+> Task :entrenos:mergeProjectDexDebug
+> Task :entrenos:kspDebugAndroidTestKotlin
+> Task :entrenos:packageDebug
+> Task :entrenos:createDebugApkListingFileRedirect
+> Task :entrenos:assembleDebug
+> Task :comun:prepareReleaseArtProfile
+> Task :entrenos:mergeReleaseArtProfile
+> Task :comun:bundleLibRuntimeToJarRelease
+> Task :comun:generateReleaseAssets UP-TO-DATE
+> Task :comun:mergeReleaseAssets
+> Task :entrenos:generateReleaseAssets UP-TO-DATE
+> Task :entrenos:mergeReleaseAssets
+> Task :entrenos:compressReleaseAssets
+> Task :entrenos:processReleaseResources
+> Task :entrenos:extractReleaseVersionControlInfo
+> Task :comun:extractProguardFiles
+> Task :comun:generateReleaseLintVitalModel
+> Task :comun:prepareLintJarForPublish
+> Task :comun:processReleaseJavaRes
+> Task :comun:createFullJarRelease
+> Task :comun:generateReleaseLintModel
+> Task :entrenos:extractProguardFiles
+> Task :comun:checkReleaseAarMetadata
+> Task :comun:extractDeepLinksForAarRelease
+> Task :comun:extractReleaseAnnotations
+> Task :comun:mergeReleaseGeneratedProguardFiles
+> Task :comun:mergeReleaseConsumerProguardFiles
+> Task :comun:mergeReleaseJavaResource
+> Task :comun:syncReleaseLibJars
+> Task :comun:bundleReleaseLocalLintAar
+> Task :comun:writeReleaseLintModelMetadata
+> Task :entrenos:optimizeReleaseResources
+> Task :entrenos:collectReleaseDependencies
+> Task :entrenos:sdkReleaseDependencyData
+> Task :entrenos:writeReleaseAppMetadata
+> Task :entrenos:writeReleaseSigningConfigVersions
+
+> Task :entrenos:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/EntrenosTest.kt:70:27 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/src/androidTest/kotlin/io/github/franrodr10/entrenos/EntrenosTest.kt:279:197 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+
+> Task :entrenos:compileDebugAndroidTestJavaWithJavac
+> Task :entrenos:processDebugAndroidTestJavaRes
+> Task :entrenos:mergeDebugAndroidTestJavaResource
+> Task :entrenos:kspReleaseKotlin
+> Task :entrenos:dexBuilderDebugAndroidTest
+> Task :entrenos:mergeProjectDexDebugAndroidTest
+> Task :entrenos:packageDebugAndroidTest
+> Task :entrenos:createDebugAndroidTestApkListingFileRedirect
+> Task :entrenos:assembleDebugAndroidTest
+> Task :comun:lintVitalAnalyzeRelease
+> Task :comun:lintAnalyzeRelease
+> Task :entrenos:compileReleaseKotlin
+> Task :entrenos:compileReleaseJavaWithJavac
+> Task :entrenos:dexBuilderRelease
+> Task :entrenos:mergeReleaseGlobalSynthetics
+
+> Task :entrenos:generateReleaseLintVitalReportModel
+Warning: Lint will treat :motor-entrenos as an external dependency and not analyze it.
+ * Recommended Action: Apply the 'com.android.lint' plugin to java library project :motor-entrenos. to enable lint to analyze those sources.
+
+
+> Task :entrenos:processReleaseJavaRes
+
+> Task :entrenos:generateReleaseLintReportModel
+Warning: Lint will treat :motor-entrenos as an external dependency and not analyze it.
+ * Recommended Action: Apply the 'com.android.lint' plugin to java library project :motor-entrenos. to enable lint to analyze those sources.
+
+
+> Task :entrenos:mergeReleaseJavaResource
+> Task :entrenos:mergeDexRelease
+> Task :entrenos:compileReleaseArtProfile
+> Task :entrenos:lintVitalAnalyzeRelease
+> Task :entrenos:lintVitalReportRelease SKIPPED
+> Task :entrenos:lintVitalRelease SKIPPED
+> Task :entrenos:packageRelease
+> Task :entrenos:createReleaseApkListingFileRedirect
+> Task :entrenos:assembleRelease
+> Task :entrenos:lintAnalyzeRelease
+
+> Task :entrenos:lintReportRelease
+Wrote HTML report to file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/build/reports/lint-results-release.html
+Wrote SARIF report to file:///home/runner/work/pitpat-controller/pitpat-controller/entrenos/build/reports/lint-results-release.sarif
+
+> Task :entrenos:lintRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798849565230.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/pitpat-controller/pitpat-controller/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 32s
+190 actionable tasks: 168 executed, 22 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html

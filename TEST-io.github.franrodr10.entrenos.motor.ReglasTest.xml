@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.entrenos.motor.ReglasTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2027-01-02T00:26:54.389Z" hostname="runnervmtxfie" time="0.076">
+  <properties/>
+  <testcase name="dormir bien, no estar cansado, faltar una noche o no tener sesion no propone nada" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.002"/>
+  <testcase name="si andar mas no basto, a las dos semanas propone menos carbohidrato en descanso" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.026"/>
+  <testcase name="en mantenimiento tambien usa los pasos" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.004"/>
+  <testcase name="semana normal o menos de cuatro semanas de datos no avisa" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="noventa minutos con intensidad siete son 630" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="con los pasos conectados sube el objetivo con cifras y se para en el tope" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="si acepto andar mas y no llega, primero cumplirlo y luego la comida" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="molestias leves, de zonas distintas, repetidas el mismo dia o antiguas no avisan" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="cuidar el hombro cambia boxeo, torso y BJJ, y nada mas" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="la pierna se mueve al descanso mas cercano que no sea vispera de BJJ" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="en mantenimiento vigila la franja" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="los cambios se guardan y se leen igual" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.004"/>
+  <testcase name="bajar rapido quita primero los pasos que acepto de mas" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="con sitio y buen sueno ofrece el BJJ de las nueve" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="dos semanas en la franja propone mantenimiento" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="molestia repetida propone evitar la zona y, si dura, consultar" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.006"/>
+  <testcase name="muy por debajo de la meta propone comer mas y ningun recorte" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.002"/>
+  <testcase name="andar de mas suma manos enteras, hasta dos, y andar poco no quita" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="cuidar la rodilla y la espalda" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="estancado propone primero andar mas" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="dormir mal y estar cansado propone descanso, y el BJJ solo se afloja" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.005"/>
+  <testcase name="bajar demasiado rapido propone comer mas los dias de entreno" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="rechazar calla la regla catorce dias y posponer dos" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="estancado tras muchos dias fuera del plan propone seguirlo antes de tocar nada" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="lo normal sale de los dias completos con datos" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="nunca propone comer por debajo del minimo" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.003"/>
+  <testcase name="bajando a buen ritmo, cerca de la meta o sin pesajes no dice nada" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="nunca quita BJJ por sobrecarga" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.003"/>
+  <testcase name="una sola propuesta de dieta cada catorce dias" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <testcase name="no lo ofrece durmiendo poco, con el dia ocupado, con la semana cargada o ya decidido" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.001"/>
+  <testcase name="sobrecarga afloja lo que no es BJJ" classname="io.github.franrodr10.entrenos.motor.ReglasTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

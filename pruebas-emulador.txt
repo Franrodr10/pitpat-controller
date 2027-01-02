@@ -1,0 +1,8 @@
+
+io.github.franrodr10.entrenos.EntrenosTest:..............
+
+Time: 235.249
+
+OK (14 tests)
+
+

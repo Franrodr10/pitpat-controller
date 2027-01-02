@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.franrodr10.entrenos.motor.CalculosTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-02T00:26:53.346Z" hostname="runnervmtxfie" time="0.046">
+  <properties/>
+  <testcase name="compara el sueno tras BJJ de noche" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.021"/>
+  <testcase name="ningun plan de bajada empieza por debajo del suelo" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.01"/>
+  <testcase name="mover una sesion cambia la carga prevista" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.004"/>
+  <testcase name="una cena se compensa en los descansos mas cercanos" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.008"/>
+  <testcase name="la media de peso exige tres pesajes en siete dias" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.0"/>
+  <testcase name="el gasto real sale de lo que baja" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.0"/>
+  <testcase name="el plan sale del peso y la meta" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.0"/>
+  <testcase name="avisa de pierna la vispera de BJJ" classname="io.github.franrodr10.entrenos.motor.CalculosTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
