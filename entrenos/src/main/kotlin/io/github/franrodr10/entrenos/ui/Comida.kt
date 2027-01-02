@@ -137,7 +137,7 @@ internal fun FilaPlatoCatalogo(p: Plato, favorito: Boolean, alFavorito: (Boolean
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(p.nombre, style = MaterialTheme.typography.titleMedium)
             Secundario(p.cuenta.texto())
-            Text(p.ingredientes.joinToString(", ") { it.corto() }.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(p.ingredientes.joinToString(", ") { it.corto() }.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
         Estrella(p.nombre, favorito, alFavorito)
     }

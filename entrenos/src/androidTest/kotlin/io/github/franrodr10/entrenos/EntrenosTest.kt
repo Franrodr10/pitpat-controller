@@ -485,7 +485,7 @@ class EntrenosTest {
         regla.onAllNodesWithText("Proteína").onLast().performTextInput("17"); regla.onAllNodesWithText("Grasa").onLast().performTextInput("20"); escribir("100 g en crudo, ya cocinados pesan", "70"); esperar("200 g en crudo · 140 g cocinado"); foto("119-alimento"); regla.onAllNodesWithText("Guardar").onLast().performScrollTo().performClick()
         esperar("Costilla"); foto("120-alimento-mio"); val a = runBlocking { consultas.alimentos() }.single(); runBlocking { app.gestor.guardarPlato(FilaPlato(0, "Costilla con patata", "C", "${a.clave}:1.0,patata:1.5")); assertEquals(listOf("Costilla con patata"), app.gestor.borrarAlimento(a)) }
         // El repositorio, por grupos y en grande.
-        regla.onAllNodesWithText("Grasa").onFirst().performClick(); esperar("Aguacate"); foto("121-porciones-grasa"); regla.onNodeWithTag("porciones").performScrollToNode(hasText("Nueces")); tocar("Nueces"); esperar("Un pulgar de grasa:"); foto("122-en-grande")
+        regla.onAllNodesWithText("Grasa").onFirst().performClick(); esperar("Almendras"); foto("121-porciones-grasa"); regla.onNodeWithTag("porciones").performScrollToNode(hasText("Nueces")); tocar("Nueces"); esperar("Un pulgar de grasa:"); foto("122-en-grande")
         assertEquals("cada alimento tiene su dibujo", emptyList<String>(), Catalogo.con().alimentos.map { it.id }.filter { it !in DIBUJOS })
     }
 

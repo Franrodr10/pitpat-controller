@@ -44,5 +44,5 @@ if not ok: print('MAL: el permiso de pasos'); sys.exit(1)
 tocar('Dieta'); time.sleep(3); foto('96-entrega-menu'); menu = [n.get('text') for n in nodos() if n.get('text')]; print('Menú:', menu)
 tocar('Platos'); time.sleep(2); foto('97-entrega-platos'); platos = [n.get('text') for n in nodos() if n.get('text')]
 tocar('Porciones'); time.sleep(2); foto('98-entrega-porciones')
-ok = 'Desayuno' in menu and any(' g ' in x for x in menu) and '638 platos' in platos
+ok = any(x.startswith('Desayuno') for x in menu) and any(' g ' in x for x in menu) and '638 platos' in platos
 print('BIEN: el permiso de pasos se da desde la app, y hay menú y platos' if ok else 'MAL: menú o platos'); sys.exit(0 if ok else 1)
