@@ -20,8 +20,8 @@ granola|Granola|C|0.5|1|1.5|0|80||||8 cucharadas|1|1|0.25|||
 lentejas|Lentejas|C|0.5|1|0|0|70|225|en seco|cocidas||2|1|0.25|||
 garbanzos|Garbanzos|C|0.5|1|0|0|70|165|en seco|cocidos||2|1|0.25|||
 alubias|Alubias blancas|C|0.5|1|0|0|75|180|en seco|cocidas||2|1|0.25|||
-maiz|Maíz dulce|C|0|1|0|0|300||escurrido||2 latas pequeñas|1|1|0.25|||
-guisantes|Guisantes|C|0.5|1|0|0|320|290|congelados|cocidos||1|1|0.25|||
+maiz|Maíz dulce|C|0|1|0|0|300||escurrido||2 latas pequeñas|1|0.5|0.25|||
+guisantes|Guisantes|C|0.5|1|0|0|320|290|congelados|cocidos||1|0.5|0.25|||
 platano|Plátano|C|0|1|0|0|200||pelado|||1|1|0.5|2|plátano pequeño|plátanos pequeños
 manzana|Manzana|C|0|1|0|0|330|||||1|1|0.5|2|manzana|manzanas
 naranja|Naranja|C|0|1|0|0|380||pelada|||1|1|0.333333|3|naranja|naranjas
